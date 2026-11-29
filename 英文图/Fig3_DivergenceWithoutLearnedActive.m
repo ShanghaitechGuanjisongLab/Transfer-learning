@@ -1,4 +1,4 @@
-% 英文图2H：光水Transfer剔除声水Learned活跃细胞前后的逐鼠相对散度。
+% 英文图3：光水Transfer剔除声水Learned活跃细胞前后的逐鼠相对散度（暂无面板字母，待定）。
 % 参照Hit/Miss Reactivation：两tile、逐鼠黑线、彩色散点和PLine配对检验。
 ThisDir = fileparts(mfilename('fullpath'));
 if ~exist('TransferLearning', 'class')
@@ -21,7 +21,7 @@ PValues = Result.Stats.PValueSignrank(StatIndices);
 assert(isequaln(PValues(:), arrayfun(@(Index)signrank(DataSets{Index,1}, DataSets{Index,2}), 1:2)'), '图中配对检验与汇总不一致。');
 %% 
 
-Figure = figure(Color='w', Name='English Fig2H divergence after active-cell removal', Units='centimeters');
+Figure = figure(Color='w', Name='English Fig3 divergence after active-cell removal', Units='centimeters');
 Figure.Position(3:4) = [6 8];
 Layout = tiledlayout(Figure, 1, 2, TileSpacing='tight', Padding='tight');
 Axes = gobjects(1, 2);
@@ -41,7 +41,7 @@ for LayerIndex = 1:2
 	Ax.XTickLabel = GroupLabels;
 	title(Ax, Layers(LayerIndex), FontWeight='normal');
 	if LayerIndex == 1
-		ylabel(Ax, 'Transfer 💡💧 divergence');
+		ylabel(Ax, 'Transfer  divergence');
 	else
 		Ax.YAxis.Visible=false;
 	end
@@ -60,11 +60,11 @@ for LayerIndex = 1:2
 	Axes(LayerIndex) = Ax;
 	fprintf('%s：n=%d，全部=%.6f±%.6f，剔除=%.6f±%.6f，配对signrank p=%.9g。\n', Layers(LayerIndex), numel(Full), mean(Full), std(Full)/sqrt(numel(Full)), mean(Removed), std(Removed)/sqrt(numel(Removed)), PValues(LayerIndex));
 end
-xlabel(Layout,'🔊💧 active cells');
+xlabel(Layout,' active cells');
 TransferLearning.ApplyStandardExportStyle(Figure, 2);
 MATLAB.Graphics.UnifyAxesLims(Axes, @xlim, @ylim);
 for LayerIndex = 1:2
 	MATLAB.Graphics.PLineRetune(findall(Axes(LayerIndex), 'Tag', 'PLine'), findall(Axes(LayerIndex), 'Tag', 'PText'));
 end
-SvgPath = TransferLearning.StandardFigureSvgPath('English_Fig2H_DivergenceWithoutLearnedActive.svg');
+SvgPath = TransferLearning.StandardFigureSvgPath('English_Fig3_DivergenceWithoutLearnedActive.svg');
 print(Figure, SvgPath, '-dsvg');

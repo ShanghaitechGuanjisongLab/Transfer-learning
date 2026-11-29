@@ -1,4 +1,5 @@
-% English Fig2B: |w| distribution (main) + per-mouse mean |w| (Inset)
+% [存档] 旧编号脚本（已去图号，不再对应正式面板），保留代码备查。
+% Fig_: hit/miss 选择解码器的 |w| 分布（main）+ 逐鼠均值 |w|（Inset）
 %
 % Choice (hit/miss) decoder trained on AudioWater (Naive + Learned);
 % per-cell weight w = (m1 - m0)/sp^2 at t = 1.0 s (see BuildCueChoiceDecoderData).
@@ -11,8 +12,8 @@
 %   overwritten with paired sign-rank p (anova/multcompare is unpaired-aware).
 %
 % Outputs (SVG):
-%   - English_Fig2B_WeightDistribution.svg        (main, white, Scale=2)
-%   - English_Fig2B_PerMouseMeanWeight_Inset.svg  (inset, transparent, Scale=2, 4x4 cm)
+%   - English_Fig_WeightDistribution.svg        (main, white, Scale=2)
+%   - English_Fig_PerMouseMeanWeight_Inset.svg  (inset, transparent, Scale=2, 4x4 cm)
 %
 % Execution (hard requirement):
 % - Keep this file as a script (do NOT convert to function).
@@ -49,7 +50,7 @@ end
 perMouseHit = perMouseHit(isfinite(perMouseHit));
 perMouseMiss = perMouseMiss(isfinite(perMouseMiss));
 pPaired = signrank(perMouseHit, perMouseMiss);
-fprintf('=== Fig2B per-mouse mean |w| (Inset) ===\n');
+fprintf('=== Fig_ per-mouse mean |w| (Inset) ===\n');
 fprintf('hit %.4f +/- %.4f vs miss %.4f +/- %.4f (n = %d mice), signrank p = %.4g\n', ...
 	mean(perMouseHit), std(perMouseHit) / sqrt(numel(perMouseHit)), ...
 	mean(perMouseMiss), std(perMouseMiss) / sqrt(numel(perMouseMiss)), ...
@@ -64,7 +65,7 @@ if ~isfolder(outDirUNC)
 end
 
 % ---------- 大图：|w| 分布折线图（有 legend → Scale=2，高 4×2 cm，宽 9 cm） ----------
-f = figure('Color', 'w', 'Name', 'English Fig2B weight distribution');
+f = figure('Color', 'w', 'Name', 'English Fig_ weight distribution (hit/miss)');
 f.Units = 'centimeters';
 f.Position(3:4) = [9, 8];
 f.PaperUnits = 'centimeters';
@@ -93,12 +94,12 @@ if isprop(ax1, 'Toolbar') && ~isempty(ax1.Toolbar)
 	ax1.Toolbar.Visible = 'off';
 end
 
-svgPath = TransferLearning.ExportStandardFigure(f, 2, 'English_Fig2B_WeightDistribution.svg');
+svgPath = TransferLearning.ExportStandardFigure(f, 2, 'English_Fig_WeightDistribution.svg');
 fprintf('Wrote: %s\n', svgPath);
-fprintf('Fig2B: total cells = %d (hit %d, miss %d)\n', totalCells, numel(wHit), numel(abs(wMiss)));
+fprintf('Fig_: total cells = %d (hit %d, miss %d)\n', totalCells, numel(wHit), numel(abs(wMiss)));
 
 % ---------- Inset 小图：每鼠 mean |w|（规范：2×缩放，图窗高宽 4 cm，透明背景） ----------
-f2 = figure('Color', 'none', 'Name', 'English Fig2B inset per-mouse mean weight');
+f2 = figure('Color', 'none', 'Name', 'English Fig_ inset per-mouse mean weight');
 f2.Units = 'centimeters';
 f2.Position(3:4) = [4, 4];
 f2.PaperUnits = 'centimeters';
@@ -174,7 +175,7 @@ if isprop(ax2, 'Toolbar') && ~isempty(ax2.Toolbar)
 	ax2.Toolbar.Visible = 'off';
 end
 
-svgInset = TransferLearning.ExportStandardFigureTransparent(f2, 2, 'English_Fig2B_PerMouseMeanWeight_Inset.svg');
+svgInset = TransferLearning.ExportStandardFigureTransparent(f2, 2, 'English_Fig_PerMouseMeanWeight_Inset.svg');
 fprintf('Wrote: %s\n', svgInset);
 
 assignin('base', 'Fig2B_WeightDistributionStats', struct('wHit', wHit, 'wMiss', wMiss, ...

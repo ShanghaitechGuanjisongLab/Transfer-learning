@@ -1,4 +1,4 @@
-% 英文图2B：六次合成试次的散度概念图，计算与作图分开，曲线及状态点来自同一组数据。
+% 英文图3A：六次合成试次的散度概念图，计算与作图分开，曲线及状态点来自同一组数据。
 ThisDir = fileparts(mfilename('fullpath'));
 if ~exist('TransferLearning', 'class')
 	matlab.project.loadProject(fullfile(ThisDir, '..', 'Transferlearning.prj'));
@@ -108,7 +108,7 @@ OriginalLineWidths = arrayfun(@(LineWidthObject)LineWidthObject.LineWidth, LineW
 for LineWidthIndex = 1:numel(LineWidthObjects)
 	setappdata(LineWidthObjects(LineWidthIndex), 'TransferLearningPreserveLineWidth', true);
 end
-TransferLearning.ExportStandardFigure(Figure,1,'English_Fig2B_DivergenceConcept.svg');
+TransferLearning.ExportStandardFigure(Figure,1,'English_Fig3A_DivergenceConcept.svg');
 assert(isequal(arrayfun(@(LineWidthObject)LineWidthObject.LineWidth, LineWidthObjects), OriginalLineWidths), '统一导出改变了已标记保留的线宽。');
 function Rows = BuildDivergenceData(Time, MeanShape, MeanVector, ResidualSets)
 TrialCount = size(ResidualSets{1}, 2);

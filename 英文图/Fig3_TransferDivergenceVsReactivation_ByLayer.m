@@ -1,11 +1,11 @@
-% 英文图2E：迁移光水散度与重激活率的相关性（全细胞单 tile）
+% 英文图3：迁移光水散度与重激活率的相关性（全细胞单 tile；暂无面板字母，待定）
 
 outDirUNC = fullfile('\\Data-Server-2\个人数据\张天夫', char(datetime('now', 'Format', 'yyyyMM')));
 
 ALB = TransferLearning.AudioLightBaseline();
 R = iBuildTransferReactivationTable(ALB);
 if isempty(R)
-	error('Fig2E:EmptyReuse', 'No valid mice for reactivation summary.');
+	error('Fig3:EmptyReuse', 'No valid mice for reactivation summary.');
 end
 
 xs = TransferLearning.Xs;
@@ -17,7 +17,7 @@ end
 [idx0, ok0] = iFindTimeIndex(xsSec, 0, 0.25);
 [idx1s, ok1s] = iFindTimeIndex(xsSec, 1, 0.25);
 if ~ok0 || ~ok1s
-	error('Fig2E:TimeIndexMissing', 'Cannot find 0 s or 1 s sample in TransferLearning.Xs.');
+	error('Fig3:TimeIndexMissing', 'Cannot find 0 s or 1 s sample in TransferLearning.Xs.');
 end
 
 Div = iBuildTransferDivergenceTable(ALB, string(R.Mouse), R.DateTimeTransfer, idx0, idx1s);
@@ -27,7 +27,7 @@ dotColor = TransferLearning.Color12h / 255;
 fitColor = TransferLearning.Curve12h / 255;
 %% 
 
-f = figure('Color', 'w', 'Name', 'English Fig2E transfer divergence vs reactivation');
+f = figure('Color', 'w', 'Name', 'English Fig3 transfer divergence vs reactivation');
 f.Units = 'centimeters';
 f.Position(3:4) = [3, 4];
 
@@ -69,11 +69,11 @@ Stats.Rho(1) = rho;
 Stats.PValue(1) = p;
 Stats.N(1) = nnz(use);
 
-fprintf('\n=== Fig2E All ===\n');
+fprintf('\n=== Fig3 transfer divergence vs reactivation ===\n');
 fprintf('n=%d, ρ=%.3f, p=%.4g\n', nnz(use), rho, p);
 
-svgPath = 'English_Fig2E_TransferDivergenceVsReactivation_ByLayer.svg';
-title('Transfer 💡💧');
+svgPath = 'English_Fig3_TransferDivergenceVsReactivation_ByLayer.svg';
+title('Transfer ');
 svgPath = TransferLearning.ExportStandardFigure(f, 1, svgPath);
 
 function R = iBuildTransferReactivationTable(DS)
@@ -86,7 +86,7 @@ end
 baseMask = (xsSec >= -3) & (xsSec < 0);
 [idx1s, ok1s] = iFindTimeIndex(xsSec, 1, 0.25);
 if ~ok1s
-	error('Fig2E:No1s', 'Cannot find sample close to 1 s.');
+	error('Fig3:No1s', 'Cannot find sample close to 1 s.');
 end
 
 TLearn = DS.TableQuery(["Mouse","DateTime"], Phase="Learned", Stimulus="AudioWater", Design="AudioWater");

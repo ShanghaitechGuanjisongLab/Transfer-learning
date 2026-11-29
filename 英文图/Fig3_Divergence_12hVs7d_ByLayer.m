@@ -1,6 +1,6 @@
-% English Fig2O: Divergence（散度）——12 h vs 7 d，按皮层分层（MOp2/3 上、MOp5 下）
+% English Fig3: Divergence（散度）——12 h vs 7 d，按皮层分层（MOp2/3 上、MOp5 下；暂无面板字母，待定）
 %
-% 口径与 英文图/Fig2F_Undelayed_DivergenceBarsByLayer.m、Fig1E 完全一致：
+% 口径与 英文图/Fig_Undelayed_DivergenceBarsByLayer.m、Fig1E 完全一致：
 %   会话 = 各队列【首个 Transfer 期的 LightWater 会话】
 %   散度 div = sqrt( sum(var(X,[],2)) / sum(mean(X,2).^2) )，X = cue+1 s 的 细胞×回合 矩阵
 %   每层（MOp2/3、MOp5）独立计算，要求该层细胞数 >= 3；每鼠一个值
@@ -10,7 +10,7 @@
 % 版式：与 Fig1 柱图同一口径 —— 上下两个固定矩形轴、共用 Y 轴范围、柱宽 3 mm、单向误差棒、
 %       PLine 星号置于柱顶
 %
-% 输出（SVG）：English_Fig2O_Divergence_12hVs7d_ByLayer.svg（46×80 mm → 排版 23×40 mm、6 pt）
+% 输出（SVG）：English_Fig3_Divergence_12hVs7d_ByLayer.svg（46×80 mm → 排版 23×40 mm、6 pt）
 
 if ~exist('UniExp.DataSet', 'class')
 	thisDir = fileparts(mfilename('fullpath'));
@@ -63,7 +63,7 @@ figH = 4.6;   %cm，排版高度（最终 46 mm）——比单指标柱图高，
 iAxesRectTop = [0.44 0.58 0.52 0.30];
 iAxesRectBot = [0.44 0.10 0.52 0.30];
 
-f = figure('Color', 'w', 'Name', 'English Fig2O divergence by layer 12h vs 7d');
+f = figure('Color', 'w', 'Name', 'English Fig3 divergence by layer 12h vs 7d');
 f.Units = 'centimeters';
 f.Position(3:4) = [figW figH] * figScale;
 axTop = axes(f, 'Position', iAxesRectTop);
@@ -89,7 +89,7 @@ title(axBot, 'L5', 'FontSize', 6, 'FontWeight', 'normal');
 iExactPaper(f, figW * figScale, figH * figScale);
 TransferLearning.ApplyStandardExportStyle(f, figScale);
 iFixBarWidths(f, figW * 10, 1 * figScale);
-svgPath = TransferLearning.StandardFigureSvgPath('English_Fig2O_Divergence_12hVs7d_ByLayer.svg');
+svgPath = TransferLearning.StandardFigureSvgPath('English_Fig3_Divergence_12hVs7d_ByLayer.svg');
 print(f, svgPath, '-dsvg');
 fprintf('Wrote: %s\n', svgPath);
 
@@ -172,7 +172,7 @@ f.PaperPosition = [0 0 wCm hCm];
 f.PaperPositionMode = 'manual';
 end
 
-% ---------- 分层散度（Fig2F / Fig1E 口径）----------
+% ---------- 分层散度（Fig_Undelayed / Fig1E 口径）----------
 function rows = iSessionDivergenceByLayer(sessTable, stimNames, idxT)
 rows = table(strings(0, 1), nan(0, 1), nan(0, 1), 'VariableNames', {'Mouse', 'DivL23', 'DivL5'});
 for iS = 1:height(sessTable)

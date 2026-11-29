@@ -1,4 +1,4 @@
-% 英文图3B：代表性单会话的 3D 热图 + 细胞间 1s z-score 分布
+% 英文图4B：代表性单会话的 3D 热图 + 细胞间 1s z-score 分布
 %
 % 先按原规则找出 Pair A / Pair B，共 4 个候选会话
 % 再在这 4 个会话中挑选 response heterogeneity 最大的 1 个作为代表
@@ -8,10 +8,10 @@
 %   热图：1 个代表会话的 3D volshow PNG
 %   直方图：同一会话的 1 个 SVG
 %
-% Output: SVG to \\Data-Server-2\个人数据\张天夫\202602
+% Output: SVG to \\Data-Server-2\个人数据\张天夫\<当前 yyyyMM>
 %
 % Execution:
-%   TransferLearning.英文图3.B_RepresentativeSD_NTATSDistribution
+%   在编辑器里打开 Fig4B_RepresentativeSD_NTATSDistribution.m 并 Run/F5
 
 outDirUNC = fullfile('\\Data-Server-2\个人数据\张天夫', char(datetime('now', 'Format', 'yyyyMM')));
 
@@ -23,7 +23,7 @@ if isduration(xs), xsSec = seconds(xs); else, xsSec = double(xs); end
 
 [idx1s, ok1s] = iFindTimeIndex(xsSec, 1, 0.25);
 if ~ok1s
-	error('EnglishFig3B:No1s', 'Cannot find sample close to 1s.');
+	error('EnglishFig4B:No1s', 'Cannot find sample close to 1s.');
 end
 
 %% ===== 1) Build session pairs =====
@@ -90,7 +90,7 @@ for iA = 1:numel(sortedBySD)
 end
 
 if ~found
-	error('EnglishFig3B:NoFeasible', ...
+	error('EnglishFig4B:NoFeasible', ...
 		'Cannot find Pair A & B satisfying all constraints.');
 end
 
@@ -169,7 +169,7 @@ fprintf('\nRepresentative session: %s %s, DateTime=%s, Response heterogeneity=%.
 	pairTags(repPairIdx), sessTags(repSessIdx), datestr(repDt, 'yyyy-mm-dd HH:MM'), repSD);
 repMouse = string(SessSpeed.Mouse(pairsIdx(repPairIdx)));
 repNCells = numel(vals{repPairIdx, repSessIdx});
-fprintf('Fig342A stats: representative n=1 mouse (%s), %d cells, Response heterogeneity=%.3f; correlation/significance test not applicable.\n', ...
+fprintf('Fig4B stats: representative n=1 mouse (%s), %d cells, Response heterogeneity=%.3f; correlation/significance test not applicable.\n', ...
 	repMouse, repNCells, repSD);
 
 %% ===== 5) Export representative volshow PNG =====
@@ -243,11 +243,11 @@ uilabel(fig, 'Text', 'Z: Trial', 'FontSize', 6, 'FontColor', [0.1 0.1 0.85], ...
 	'Position', [5, 12, 200, 16], 'BackgroundColor', 'none');
 
 pause(1);
-pngName = 'English_Fig3A_Volshow_Representative.png';
+pngName = 'English_Fig4B_Volshow_Representative.png';
 exportapp(fig, fullfile(outDirUNC, pngName));
 fprintf('Wrote: %s\n', pngName);
 
-cbSvgName = 'English_Fig3A_Volshow_Colorbar.svg';
+cbSvgName = 'English_Fig4B_Volshow_Colorbar.svg';
 iExportVolshowColorbarSVG(vAbs, blueWhiteRed, cbSvgName);
 fprintf('Wrote: %s\n', cbSvgName);
 
@@ -285,7 +285,7 @@ title(ax, 'A representative transfer block');
 xlabel(ax, 'z-score');
 ylabel(ax, {'Prop. of'; 'cells'});
 
-svgN = 'English_Fig3A_Hist_Representative.svg';
+svgN = 'English_Fig4B_Hist_Representative.svg';
 TransferLearning.ExportStandardFigure(fh, 1, svgN);
 fprintf('Wrote: %s\n', svgN);
 

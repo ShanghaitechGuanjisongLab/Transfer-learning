@@ -1,14 +1,15 @@
-% 英文图2F：2×1逐鼠散度柱状图（Undelayed），模仿英文图3E（Fig3E_DelayedVsUndelayed_DivergenceBarsByLayer）。
+% [存档] 旧编号脚本（已去图号，不再对应正式面板），保留代码备查。
+% Fig_: 2×1逐鼠散度柱状图（Undelayed），模仿 Fig3E_DelayedVsUndelayed_DivergenceBarsByLayer。
 % 相对3E的改动：
 %   - 去掉Delayed数据，只做Undelayed；图上不再标Undelayed/Delayed范式信息；
-%   - tiledlayout 2行1列：上 = 🔊声任务（Naive vs Learned），下 = 💡光任务（Naive vs 12h transfer）；
+%   - tiledlayout 2行1列：上 = 声任务（Naive vs Learned），下 = 光任务（Naive vs 12h transfer）；
 %   - 二维分组表原Paradigm维度换成层维度（MOp2/3 / MOp5），行 = 层、列 = 阶段；
 %   - 配色按阶段语义使用TransferLearning.ColorNaive/ColorLearned/Color12h（原始RGB为0–255，绘图前除以255）：Naive=ColorNaive，Learned=ColorLearned，12h=Color12h；Naive在声、光两个任务中同色。
 %
 % 会话口径、回合集合、散度公式、时刻取法同3E的Undelayed半套（=英文图S2B无延迟侧）：
-%   💡 Naive = LAB+LAI 首个纯光水 Naive 会话（LAI 中 Naive 期出现过声水者整只排除）；
-%   💡 12h  = ALB 首个 Transfer 光水会话；
-%   🔊 Naive = ALB 首个 AudioOnly 会话；🔊 Learned = ALB 最后一个 AudioWater 会话（Recall 除外）；
+%    Naive = LAB+LAI 首个纯光水 Naive 会话（LAI 中 Naive 期出现过声水者整只排除）；
+%    12h  = ALB 首个 Transfer 光水会话；
+%    Naive = ALB 首个 AudioOnly 会话； Learned = ALB 最后一个 AudioWater 会话（Recall 除外）；
 %   声两侧取同鼠交集。
 % 散度：逐鼠逐组取该会话全部目标回合，QueryNTS ZScore（基线 1:24）构建 细胞×回合×时间 CTT，
 % 取 cue+1 s 的 细胞×回合 矩阵 X，div = sqrt( sum(var(X,[],2)) / sum(mean(X,2).^2) )；
@@ -17,7 +18,7 @@
 % AsteriskThreshold 0.05），不画每鼠散点。
 %
 % Outputs (SVG):
-%   - English_Fig2F_Undelayed_DivergenceBarsByLayer.svg
+%   - English_Fig_Undelayed_DivergenceBarsByLayer.svg
 %
 % Execution (hard requirement):
 % - Keep this file as a script (do NOT convert to function).
@@ -46,7 +47,7 @@ sessAWU = sessAWU(ismember(sessAWU.Mouse, miceU), :);
 %%
 
 % ---- 组规格：任务(行) × 阶段 × 层(列) ----
-tileEmoji = ["🔊", "💡"];                       % 行标题：上声下光
+tileEmoji = ["", ""];                       % 行标题：上声下光
 stageLabels = {["Naive", "Learned"], ["Naive", "12h"]};   % {声, 光}（12h = Transfer 光迁移组）
 stageColors = {[TransferLearning.ColorNaive; TransferLearning.ColorLearned] / 255, ...
 	[TransferLearning.ColorNaive; TransferLearning.Color12h] / 255};
@@ -70,7 +71,7 @@ end
 %%
 
 % ---------- figure：2×1，行 = 任务 ----------
-f = figure('Color', 'w', 'Name', 'English Fig2F undelayed divergence bars by layer');
+f = figure('Color', 'w', 'Name', 'English Fig_ undelayed divergence bars by layer');
 f.Units = 'centimeters';
 f.Position(3:4) = [9, 8];
 
@@ -127,7 +128,7 @@ ylabel(tlo, 'Divergence');
 TransferLearning.ApplyStandardExportStyle(f, 2);
 % 统一各 tile 误差条 CapSize
 iUnifyErrorBarCapSizes(axAll(:).', barAll(:).', errAll(:).', 0.5);
-svgPath = TransferLearning.StandardFigureSvgPath('English_Fig2F_Undelayed_DivergenceBarsByLayer.svg');
+svgPath = TransferLearning.StandardFigureSvgPath('English_Fig_Undelayed_DivergenceBarsByLayer.svg');
 print(f, svgPath, '-dsvg');
 fprintf('Wrote: %s\n', svgPath);
 
