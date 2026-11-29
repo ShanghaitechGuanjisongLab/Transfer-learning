@@ -1,11 +1,12 @@
-% English Fig2I: cFos activity-dependent inhibition vs Control
+% [存档] 旧编号脚本（已去图号，保留代码备查）；现采用 Fig5B_cFos_LearningCurve.m / Fig5C_cFos_BlocksTo50.m / Fig_cFos_SigmoidSlope.m（一脚本一图）。
+% English Fig cFos (full curve, 存档): cFos activity-dependent inhibition vs Control
 %
 % v6 Panel K: cFos-MOp 精准抑制（学习曲线 + 首 block 命中率柱图）
 % Shared behavior-session helpers: TransferLearning.BehaviorSessions
 % 2026-11-15：改用最新配色（Catppuccin）——Control = 中性灰 #8C8C8C，cFos = ColorcFos #B4BEFE
 % Outputs (SVG):
-%   - English_Fig2I_cFos_LearningCurve.svg        （90×80 mm，排版 45×40 mm、6 pt）
-%   - English_Fig2I_cFos_FirstSessionHitRate.svg  （44×80 mm，排版 22×40 mm、6 pt）
+%   - English_Fig_cFos_LearningCurve_Full.svg        （90×80 mm，排版 45×40 mm、6 pt）
+%   - English_Fig_cFos_FirstSessionHitRate.svg  （44×80 mm，排版 22×40 mm、6 pt）
 %
 % Execution (hard requirement):
 % - Keep this file as a script (do NOT convert to function).
@@ -35,14 +36,14 @@ DS = UniExp.DataSet(matPath);
 % --- 2) Build group table (Mouse -> Group)
 S = DS.Mice;
 if isempty(S)
-		error('English_Fig2I:EmptyMiceTable', 'DS.Mice is empty.');
+		error('Fig_cFos:EmptyMiceTable', 'DS.Mice is empty.');
 end
 
 if ~ismember('Mouse', S.Properties.VariableNames)
 	if ~isempty(S.Properties.RowNames)
 		S.Mouse = string(S.Properties.RowNames);
 	else
-			error('English_Fig2I:MissingMouse', 'DS.Mice has no Mouse column or RowNames.');
+			error('Fig_cFos:MissingMouse', 'DS.Mice has no Mouse column or RowNames.');
 	end
 end
 S.Mouse = string(S.Mouse);
@@ -50,7 +51,7 @@ S.Mouse = string(S.Mouse);
 needVars = ["ExpressedBrain","MarkTimes"];
 for k = 1:numel(needVars)
 	if ~ismember(needVars(k), string(S.Properties.VariableNames))
-		error('English_Fig2I:MissingMiceVar', 'DS.Mice lacks required var: %s', needVars(k));
+		error('Fig_cFos:MissingMiceVar', 'DS.Mice lacks required var: %s', needVars(k));
 	end
 end
 
@@ -69,13 +70,13 @@ S = S(ismember(S.Group, ["Control","MOp"]), :);
 [~, ia] = unique(S.Mouse, 'stable');
 S = S(ia, :);
 if isempty(S)
-	error('English_Fig2I:EmptyGroups', 'No mice left after filtering to Control/MOp.');
+	error('Fig_cFos:EmptyGroups', 'No mice left after filtering to Control/MOp.');
 end
 
 % --- 3) Query LightWater behavior blocks
 B = TransferLearning.BehaviorSessions.iQueryLightWaterBlocks(DS, false);
 if isempty(B)
-	error('English_Fig2I:EmptyBehavior', 'No LightWater behavior rows found.');
+	error('Fig_cFos:EmptyBehavior', 'No LightWater behavior rows found.');
 end
 B.Mouse = string(B.Mouse);
 B.DateTime = TransferLearning.BehaviorSessions.iNormalizeDateTime(B.DateTime);
@@ -119,7 +120,7 @@ semCells  = cellfun(@(v) double(v(:))', SummaryPlot.SemCurve,  'UniformOutput', 
 
 %% 
 % --- 6) Plot learning curve (like English Fig1B)
-f = figure('Color','w', 'Name', 'English Fig2I cFos Learning curve');
+f = figure('Color','w', 'Name', 'English Fig cFos (full curve, 存档) cFos Learning curve');
 f.Units = 'centimeters';
 f.Position(3:4) = [9, 8]; % 90mm x 80mm (match English Fig1B)
 f.PaperPositionMode = 'auto';
@@ -178,7 +179,7 @@ grid(ax, 'off');
 
 % Export learning curve
 outDirUNC = fullfile('\\Data-Server-2\个人数据\张天夫', char(datetime('now', 'Format', 'yyyyMM')));
-svgLC = 'English_Fig2I_cFos_LearningCurve.svg';
+svgLC = 'English_Fig_cFos_LearningCurve_Full.svg';
 try
 	if ~isfolder(outDirUNC), mkdir(outDirUNC); end
 catch
@@ -222,7 +223,7 @@ fprintf('首 block 命中率：Control %.3f±%.3f (n=%d) | cFos %.3f±%.3f (n=%d
 barScale = 2;
 barWcm = 2.2;
 barHcm = 4.0;
-fb = figure('Color', 'w', 'Name', 'English Fig2I cFos first block hit rate');
+fb = figure('Color', 'w', 'Name', 'English Fig cFos (full curve, 存档) cFos first block hit rate');
 fb.Units = 'centimeters';
 fb.Position(3:4) = [barWcm barHcm] * barScale;
 axb = axes(fb, 'Position', [0.44 0.13 0.52 0.82]);
@@ -230,13 +231,13 @@ iBarPair(axb, xCtrl, xCFos, [colorCtrl; colorCFos], ["Ctrl", "cFos"], pFS, 'Hit 
 iExactPaper(fb, barWcm * barScale, barHcm * barScale);
 TransferLearning.ApplyStandardExportStyle(fb, barScale);
 iFixBarWidths(fb, barWcm * 10, 1 * barScale);
-svgBar = TransferLearning.StandardFigureSvgPath('English_Fig2I_cFos_FirstSessionHitRate.svg');
+svgBar = TransferLearning.StandardFigureSvgPath('English_Fig_cFos_FirstSessionHitRate.svg');
 print(fb, svgBar, '-dsvg');
 fprintf('Wrote: %s\n', svgBar);
 
-assignin('base', 'English_Fig2I_Sessions', Sess);
-assignin('base', 'English_Fig2I_LearningSummarizeP', PValueLS);
-assignin('base', 'English_Fig2I_FirstBlockP', pFS);
+assignin('base', 'Fig_cFos_Sessions', Sess);
+assignin('base', 'Fig_cFos_LearningSummarizeP', PValueLS);
+assignin('base', 'Fig_cFos_FirstBlockP', pFS);
 
 %% ===== 局部函数 =====
 function iBarPair(ax, va, vb, cols, grpLabels, pVal, ylab)

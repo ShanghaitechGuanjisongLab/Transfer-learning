@@ -1,3 +1,4 @@
+% [存档] 旧编号脚本（已去图号，不再对应正式面板），保留代码备查。
 % 英文图2B：PCA 结果图（2×2），复用已有阶段信号，每个 tile 独立拟合 PCA
 %   上排（均来自 ALB，声→光）：Naive·AW      | Learned·AW
 %   下排：                     Naive·LW（LAB）| Transfer·LW（ALB）
@@ -11,7 +12,7 @@
 %   - 每格使用自身自动轴限，并标注自身 PC 的解释方差
 %
 % 依赖：tempdir/PCAstage_G.mat（由 PCA_StageProgression_ALBvsLAB_0to8s.m 生成，约 3–4 min 首次）
-% 输出：English_Fig2B_PCA_2x2_NaiveLearnedTransfer.svg。
+% 输出：English_Fig_PCA_2x2_NaiveLearnedTransfer.svg。
 
 thisDir = fileparts(mfilename('fullpath'));
 cacheFile = fullfile(tempdir, 'PCAstage_G.mat');
@@ -74,7 +75,7 @@ for k = 1:4
 	ax.Toolbar.Visible = 'off';
 	axAll(k) = ax;
 end
-svgPath = TransferLearning.ExportStandardFigure(f, 2, 'English_Fig2B_PCA_2x2_NaiveLearnedTransfer.svg');
+svgPath = TransferLearning.ExportStandardFigure(f, 2, 'English_Fig_PCA_2x2_NaiveLearnedTransfer.svg');
 fprintf('Wrote: %s\n', svgPath);
 copyfile(svgPath, fullfile(thisDir, '_chk_2x2.svg'));
 
