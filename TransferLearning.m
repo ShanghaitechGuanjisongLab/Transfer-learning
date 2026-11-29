@@ -286,7 +286,7 @@ end
 function ScatterAxPadding(Fig)
 for Ax=findall(Fig,Type='axes').'
 	S=findall(Ax,Type='scatter').';
-	if isempty(S)
+	if isempty(S) || ~isempty(findall(Ax,Type='bar'))
 		continue;
 	end
 	XLim=xlim(Ax);
