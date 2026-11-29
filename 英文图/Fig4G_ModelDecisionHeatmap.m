@@ -1,6 +1,6 @@
-% 英文图3J：首个正式训练单元的L5响应热图（原英文图2Q）。
+% 英文图4G：RNN模拟Naive CueA、Naive CueB、Transfer CueB的L5响应热图。
 
-svgName = 'English_Fig3J_ModelFirstFormalUnitDecisionHeatmap.svg';
+svgName = 'English_Fig4G_ModelFirstFormalUnitDecisionHeatmap.svg';
 if ~exist('TransferLearning', 'class')
 	thisFile = mfilename('fullpath');
 	thisDir = fileparts(thisFile);
@@ -45,10 +45,10 @@ end
 svgPath = TransferLearning.ExportStandardFigure(fig, 2, svgName);
 fprintf('Wrote: %s\n', svgPath);
 
-assignin('base', 'Fig3J_ModelDecisionHeatmapData', HeatmapData);
-assignin('base', 'Fig3J_ModelDecisionHeatmapRunInfo', RunInfo);
-assignin('base', 'Fig3J_ModelDecisionHeatmapPlotData', PlotData);
-assignin('base', 'Fig3J_ModelDecisionHeatmapSvgPath', svgPath);
+assignin('base', 'Fig4G_ModelDecisionHeatmapData', HeatmapData);
+assignin('base', 'Fig4G_ModelDecisionHeatmapRunInfo', RunInfo);
+assignin('base', 'Fig4G_ModelDecisionHeatmapPlotData', PlotData);
+assignin('base', 'Fig4G_ModelDecisionHeatmapSvgPath', svgPath);
 
 function HeatmapData = iBuildThreeColumnFullCellHeatmapData(PretrainFullCellHeatmapData, FormalFullCellHeatmapData)
 HeatmapData = FormalFullCellHeatmapData;

@@ -1,7 +1,7 @@
 % 英文图2C：二维分组表比较3B两种训练的±1 s时点差，只展示Learned声水与12 h首Transfer block两个测试集。
 % 横向分组为测试集，颜色为Naive声与Learned声水训练；只比较同一测试集内的两种训练，不画跨测试集比较。
 % 直接将BarScatterCompare返回的PText改成双侧精确配对符号秩检验的两项Holm结果，默认ANOVA值另存。
-% 短分组名、二维表、分组柱样式、p线调距及导出顺序沿用Fig5F_THInhibitVsCtrl_DivergenceByLayer。
+% 短分组名、二维表、分组柱样式、p线调距及导出顺序沿用同类分层分组柱图。
 
 ThisDir = fileparts(mfilename('fullpath'));
 if ~exist('UniExp.DataSet', 'class')

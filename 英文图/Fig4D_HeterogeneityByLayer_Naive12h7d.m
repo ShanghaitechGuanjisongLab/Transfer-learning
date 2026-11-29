@@ -1,4 +1,4 @@
-% English Fig4E: response heterogeneity across Naive / 12 h / 7 d cohorts, split by cortical layer.
+% English Fig4D: response heterogeneity across Naive / 12 h / 7 d cohorts, split by cortical layer.
 % Mimics the 2-D grouped BarScatterCompare style used by Fig3E_DelayedVsUndelayed_DivergenceBarsByLayer.
 % Data source / definition: AnalyzeLearningSpeedMetricsComplete.m and
 % TransferLearning.Metrics.ResponseHeterogeneity (per-mouse SD of cell response z@cue+1s).
@@ -8,7 +8,7 @@
 % Colors are semantic constants ColorNaive/Color12h/Color7d (RGB 0-255, scaled to [0,1]).
 %
 % Input: Heterogeneity_PerMouse.csv from AnalyzeLearningSpeedMetricsComplete.m, in monthly output dir.
-% Output: English_Fig4E_HeterogeneityByLayer_Naive12h7d.svg
+% Output: English_Fig4D_HeterogeneityByLayer_Naive12h7d.svg
 %
 % Keep this as a script. Run/F5 in MATLAB Editor.
 
@@ -71,7 +71,7 @@ for iL = 1:numel(layers)
 end
 %% 
 
-f = figure('Color', 'w', 'Name', 'English Fig4E heterogeneity by layer Naive 12h 7d');
+f = figure('Color', 'w', 'Name', 'English Fig4D heterogeneity by layer Naive 12h 7d');
 f.Units = 'centimeters';
 f.Position(3:4) = [9, 8];
 layout = tiledlayout(f, 2, 1, 'TileSpacing', 'tight', 'Padding', 'tight');
@@ -117,9 +117,10 @@ MATLAB.Graphics.UnifyAxesLims(axesHandles, @xlim, @ylim);
 
 % Keep error-bar caps visually consistent after standard styling / P-line layout.
 iUnifyErrorBarCapSizes(axesHandles, barsByTile, errorsByTile, 0.5);
-svgPath = TransferLearning.StandardFigureSvgPath('English_Fig4E_HeterogeneityByLayer_Naive12h7d.svg');
+svgPath = TransferLearning.StandardFigureSvgPath('English_Fig4D_HeterogeneityByLayer_Naive12h7d.svg');
 print(f, svgPath, '-dsvg');
 fprintf('Wrote: %s\n', svgPath);
+assignin('base', 'Fig4D_HeterogeneityByLayer', H);
 
 %% ========== local functions ==========
 function iStyleBars(ax, barHandles, errorBars, groupColors)

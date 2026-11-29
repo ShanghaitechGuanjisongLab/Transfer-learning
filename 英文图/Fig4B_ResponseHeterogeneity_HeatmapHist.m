@@ -1,4 +1,4 @@
-% 英文图1J：代表性单会话 3D 热图 + 细胞间 1s z-score 分布（Naive vs Transfer）
+% 英文图4B：RH示意——代表性单会话3D热图 + 细胞间1 s z-score分布（Naive vs Transfer）。
 %
 % Transfer: 选择响应异质性（SD@1s，[-1,1]细胞）最大的会话
 % Naive:    选择响应异质性最小的会话
@@ -283,10 +283,31 @@ end
 MATLAB.Graphics.UnifyAxesLims(histAxes(:), @ylim);
 
 for iS = 1:2
-	svgN = sprintf('English_Fig1J_Hist_%s.svg', sessTags(iS));
+	svgN = sprintf('English_Fig4B_Hist_%s.svg', sessTags(iS));
 	TransferLearning.ExportStandardFigure(histFigs(iS), 1, svgN);
 	fprintf('Wrote: %s\n', svgN);
 end
+
+%% 热图×时间×回合的二维投影，供4B SVG排版
+ProjectionFig = figure('Color', 'w', 'Name', 'Fig4B response heterogeneity 3D projection');
+ProjectionFig.Units = 'centimeters';
+ProjectionFig.Position(3:4) = [12, 8];
+ProjectionLayout = tiledlayout(ProjectionFig, 1, 2, TileSpacing='tight', Padding='tight');
+xlabel(ProjectionLayout, 'Time from cue onset (s)');
+ylabel(ProjectionLayout, 'Cells (sorted by z-score)');
+for iS = 1:2
+	Ax = nexttile(ProjectionLayout);
+	Projection = mean(rawData{iS}, 3, 'omitnan');
+	imagesc(Ax, seconds(xs(xMask)), 1:size(Projection, 1), Projection);
+	set(Ax, 'YDir', 'reverse');
+	box(Ax, 'off');
+	title(Ax, histTitles(iS));
+	colorbar(Ax);
+end
+MATLAB.Graphics.UnifyAxesLims(findall(ProjectionFig, 'Type', 'axes'), @xlim, @ylim, @clim);
+TransferLearning.ExportStandardFigure(ProjectionFig, 2, 'English_Fig4B_ResponseHeterogeneity_HeatmapHist.svg');
+assignin('base', 'Fig4B_ResponseHeterogeneity', vals);
+assignin('base', 'Fig4B_ResponseHeterogeneityRH', sdVals);
 
 %% ===== Local functions =====
 

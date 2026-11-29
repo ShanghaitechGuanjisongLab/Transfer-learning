@@ -1,7 +1,7 @@
-% 英文图4D：12 h 光水迁移队列的 Sigmoid 斜率与合并层响应异质性相关。
+% [存档] 12 h光水迁移队列的Sigmoid斜率与合并层响应异质性相关；不再占用正式图号。
 % Sigmoid 使用完整原始学习曲线，下限固定 0、上限固定 1，斜率和中点自由；不排除学会后的 block。
 % 响应异质性沿用统计报告的计算函数和会话筛选，两层结果按有效细胞数加权合并，每鼠仅一个点；这不是将两层原始细胞混合后重新计算标准差。
-% 单面板使用普通坐标轴；输出 English_Fig4D_SigmoidSlopeVsHeterogeneity.svg，保持脚本形式，在 MATLAB 编辑器中运行（F5）。
+% 输出 English_SigmoidSlopeVsHeterogeneity_Pooled.svg，保持脚本形式，在 MATLAB 编辑器中运行（F5）。
 
 thisDir = fileparts(mfilename('fullpath'));
 if ~exist('UniExp.DataSet', 'class')
@@ -56,7 +56,7 @@ title('Transfer')
 annotationText = sprintf('ρ = %.2g\np = %.2g', rho, pValue);
 text(0.03, 0.94, annotationText, 'Units', 'normalized', 'HorizontalAlignment', 'left', 'VerticalAlignment', 'top', 'FontSize', 12);
 
-svgPath = TransferLearning.ExportStandardFigure(f, 2, 'English_Fig4D_SigmoidSlopeVsHeterogeneity.svg');
+svgPath = TransferLearning.ExportStandardFigure(f, 2, 'English_SigmoidSlopeVsHeterogeneity_Pooled.svg');
 
 function selectedSessions = iPreCeilingSessions(sessions)
 % 仅异质性排除首次命中率达到 100% 的会话及其后会话，并要求至少两个未学满会话；行为拟合不使用此筛选。

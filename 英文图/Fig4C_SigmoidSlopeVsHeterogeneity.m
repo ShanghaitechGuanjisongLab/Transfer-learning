@@ -1,7 +1,7 @@
-% 英文图3E：Transfer响应异质性与纯trial MLE Sigmoid学习斜率的相关性。
-% 斜率无Jeffreys或弱先验惩罚；下渐近线固定为0，异质性按层计算。
+% 英文图4C：Transfer响应异质性与纯trial MLE Sigmoid学习斜率的相关性。
+% 斜率无Jeffreys或弱先验惩罚；下渐近线固定为0，异质性按MOp2/3与MOp5分层。
 
-svgName = 'English_Fig3E_SlopeVsHeterogeneity.svg';
+svgName = 'English_Fig4C_SigmoidSlopeVsHeterogeneity.svg';
 
 transferMouseAllow = ["vtf0233"; "vtf0352"; "vtf0353"; "vtf0354"; "vtf1233"; "yqn0133"; "yqn0411"; "yqn1018"];
 
@@ -100,7 +100,7 @@ for iL = 1:numel(layers)
 	text(ax, 0.03, 0.97, pLabel, 'Units', 'normalized', 'HorizontalAlignment', 'left', 'VerticalAlignment', 'top');
 	axAll(iL) = ax;
 
-	fprintf('\n=== Fig3E %s ===\n', layerLabel);
+	fprintf('\n=== Fig4C %s ===\n', layerLabel);
 	fprintf('Transfer mice: %d\n', nnz(maskT));
 	fprintf('Spearman ρ=%.3f, p=%.4g\n', rho, p);
 end
@@ -113,6 +113,8 @@ allAxes = findall(f, 'Type', 'axes');
 TransferLearning.ApplyStandardExportStyle(f, 1);
 MATLAB.Graphics.UnifyAxesLims(axAll(:), @ylim);
 print(f, svgPath, '-dsvg');
+assignin('base', 'Fig4C_SlopeVsHeterogeneity', dataParts);
+assignin('base', 'Fig4C_SlopeVsHeterogeneityStats', statsRows);
 
 function Fit = iFitTrialMLEPerMouse(DS, Sessions)
 Mice = unique(string(Sessions.Mouse), 'stable');
