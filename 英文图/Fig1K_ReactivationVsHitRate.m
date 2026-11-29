@@ -43,15 +43,10 @@ nCells = sum(learnedActiveCells(mask), 'omitnan');
 
 f = figure('Color','w', 'Name','English Fig1K Reactivation vs Hit rate');
 f.Units = 'centimeters';
-f.Position(3:4) = [3.0, 4.0]; % 30mm x 40mm
-f.PaperUnits = 'centimeters';
-f.PaperPositionMode = 'manual';
-f.PaperPosition = [0, 0, 3, 4];
-f.PaperSize = [3, 4];
+f.Position(3:4) = [6,6]; % 30mm x 40mm
 
-ax = axes(f, 'Position', [0.225, 0.155, 0.705, 0.775]);
-hold(ax,'on');
-
+hold on;
+ax=gca;
 rho = NaN;
 p = NaN;
 if nnz(mask) >= 4 && std(x(mask)) > 0 && std(y(mask)) > 0
@@ -62,8 +57,7 @@ fprintf('Spearman ρ = %.4f (n = %d)\n', rho, nnz(mask));
 colData = TransferLearning.Color12h / 255;
 colFit  = [0.62 0.62 0.62];      % 淡灰色拟合线
 
-% ---- 散点（plot 圆点：避免 ScatterAxPadding 改写轴限）----
-plot(ax, x(mask), y(mask), 'o', 'MarkerSize', 3.6, 'MarkerFaceColor', colData, ...
+scatter(ax, x(mask), y(mask), 'o', 'MarkerFaceColor', colData, ...
 	'MarkerEdgeColor', 'none');
 
 % ---- 线性拟合线（淡灰细线；不画置信带，显著性以 Spearman 为准）----
@@ -76,19 +70,13 @@ end
 
 % ---- 轴样式：L 形、朝外刻度、无上/右框 ----
 ax.Box = 'off';
-ax.LineWidth = 0.75;
-ax.TickDir = 'out';
-ax.TickLength = [0.025 0.025];
-ax.FontSize = 6;
 % 轴限留边：略低于 0 起始，散点不贴轴、原点两个 0 也不会挤在同一个角上
 xPad = 0.06 * (max(x(mask)) - min(x(mask)));
-xlim(ax, [min(x(mask)) - xPad, max(x(mask)) + xPad]);
-ylim(ax, [-0.02, 1.00]);
 xlabel(ax, 'reactivation');
 ylabel(ax, 'hit rate');
 
 % ---- 顶部彩色标题（对应 Fig3d 的 'CS period'）----
-title(ax, 'transfer', 'Color', colData, 'FontWeight', 'bold', 'FontSize', 6);
+title(ax, 'transfer', 'Color', colData);
 
 % ---- 统计结果写在左上角 ----
 if isfinite(p) && isfinite(rho)
@@ -99,24 +87,14 @@ if isfinite(p) && isfinite(rho)
 	else
 		labelStr = {sprintf('\\rho = %.2f%s', rho, star), sprintf('p = %.3f', p)};
 	end
-	text(ax, 0.04, 0.96, labelStr, 'Units', 'normalized', 'FontSize', 6, ...
+	text(ax, 0.04, 0.96, labelStr, 'Units', 'normalized', ...
 		'Color', [0.1 0.1 0.1], 'HorizontalAlignment', 'left', 'VerticalAlignment', 'top');
 end
 
 % Export
 
 svgName = "English_Fig1K_ReactivationVsHitRate.svg";
-try
-	svgPath = TransferLearning.ExportStandardFigure(f, 1, svgName);
-	fprintf('Wrote: %s\n', svgPath);
-catch ME
-	warning(ME.identifier, 'Export failed: %s', ME.message);
-end
-
-fprintf('\n=== English Fig1K Reactivation vs Hit rate ===\n');
-fprintf('mice n = %d\n', nnz(mask));
-fprintf('participating learned-active cells n = %d\n', nCells);
-fprintf('Spearman rho = %.6g, p = %.6g\n', rho, p);
+	svgPath = TransferLearning.ExportStandardFigure(f,2, svgName);
 
 function p = iPooledProb(n23, p23, n5, p5)
 %按 learned-active 细胞数加权合并 L2/3 与 L5 的 P(T|L)：

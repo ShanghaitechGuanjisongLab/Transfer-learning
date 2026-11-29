@@ -66,8 +66,6 @@ else
 end
 for Bar = Bars(:)'
 	Bar.EdgeColor = 'none';
-	Bar.FaceAlpha = 1;
-	Bar.BarWidth = 0.5;
 	if isprop(Bar, 'BaseLine') && isgraphics(Bar.BaseLine)
 		Bar.BaseLine.Visible = 'off';
 	end

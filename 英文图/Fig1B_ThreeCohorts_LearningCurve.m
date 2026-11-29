@@ -118,7 +118,7 @@ TransferLearning.ApplyStandardExportStyle(f, 2);
 set(findall(f, 'Type', 'line', '-regexp', 'Tag', '^fitLine'), 'LineWidth', 0.6 * figScale);
 svgPath = TransferLearning.StandardFigureSvgPath('English_Fig1B_ThreeCohorts_LearningCurve.svg');
 print(f, svgPath, '-dsvg');
-fprintf('\nWrote: %s\n', svgPath);
+print(f,TransferLearning.StandardFigureSvgPath('English_Fig1B_ThreeCohorts_LearningCurve.emf'),'-dmeta');
 
 %% ---------------------------------------------------------------
 function [yCells, sCells, xCells] = iBuildBandCells(meanCell, semCell)

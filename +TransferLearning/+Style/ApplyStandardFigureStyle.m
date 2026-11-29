@@ -197,6 +197,10 @@ end
 function iSetScatterSizes(Fig, scatterSize)
 handles = findall(Fig, '-isa', 'matlab.graphics.chart.primitive.Scatter');
 for iH = 1:numel(handles)
+	Ax = ancestor(handles(iH), 'axes');
+	if ~isempty(Ax) && numel(findall(Ax, 'Type', 'line')) > 1
+		continue;
+	end
 	handles(iH).SizeData = scatterSize;
 end
 end

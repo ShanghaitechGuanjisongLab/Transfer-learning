@@ -125,12 +125,13 @@ fprintf('色标范围 ±%.2f（= sqrt(max|z|)=sqrt(%.1f)）；|z|>cMax 占 %.2f%
 	cMax, max(aAll), 100 * mean(aAll > cMax), prctile(aAll, 95), prctile(aAll, 99), max(aAll));
 
 %% 画图
-figW = 9.0; figH = 9.0; figScale = 2;   % 成品 90 × 90 mm（画布 ×figScale，字号 6 pt）
+figW = 9.0; figH = 7; figScale = 2;   % 成品 90 × 90 mm（画布 ×figScale，字号 6 pt）
 f = figure('Color', 'w', 'Name', 'Fig1 learned-active response heatmap 2x3');
 f.Units = 'centimeters';
 f.Position(3:4) = [figW figH] * figScale;
 t = tiledlayout(f, 2, 3, 'TileSpacing', 'compact', 'Padding', 'tight');
 
+cueEmoji = ["🔊", "🔊", "💡"];      % 列 1/2 = 声线索，列 3 = 光线索
 for r = 1:2
 	for c = 1:3
 		ax = nexttile(t, (r - 1) * 3 + c);
@@ -138,19 +139,14 @@ for r = 1:2
 		hold(ax, 'on');                 % 否则后面的 plot/text 会替换掉热图
 		nCellC = size(M{r, c}, 1);
 		%两条参考虚线：0 s（线索开始）用点线，1 s 用短线（只跨数据行，不进 emoji 带）
-		plot(ax, [0 0], [0.5, nCellC + 0.5], ':', 'Color', [0 0 0], 'LineWidth', 0.5, ...
-			'HandleVisibility', 'off');
-		plot(ax, [1 1], [0.5, nCellC + 0.5], '--', 'Color', [0 0 0], 'LineWidth', 0.5, ...
-			'HandleVisibility', 'off');
+		xline(ax, 0, ':', 'Color', [0 0 0]);
+		xline(ax, 1, '--', 'Color', [0 0 0]);
 		clim(ax, [-cMax cMax]);
 		colormap(ax, blueWhiteRed);
-		if r == 2
-		else
-			ax.XTickLabel = [];
+		if r == 1
+			ax.XAxis.Visible=false;
 		end
-		if c == 1
-			ylabel(ax, 'Learned-active cells');
-		else
+		if c > 1
 			ax.YTickLabel = [];
 		end
 		title(ax, titCol((r - 1) * 3 + c));
@@ -158,23 +154,28 @@ for r = 1:2
 
 		% 下排：emoji 放在刻度数字与 'Time (s)' 之间（轴外，Clipping off）
 		if r == 2
-			yl = ylim(ax);
-			yEmo = yl(1) - 0.15 * (yl(2) - yl(1));
-			cueEmoji = ["🔊", "🔊", "💡"];      % 列 1/2 = 声线索，列 3 = 光线索
-			text(ax, 0, yEmo, cueEmoji(c), ...
-				'HorizontalAlignment', 'center', 'VerticalAlignment', 'middle');
-			if c > 1                            % 列 1 是 audio only，没有水
-				text(ax, 1, yEmo, "💧", ...
-					'HorizontalAlignment', 'center', 'VerticalAlignment', 'middle');
+			Logical=xticks==0;
+			XTL=string(xticklabels);
+			XTL(Logical)=strcat(XTL(Logical),'\newline',cueEmoji(c));
+			xticklabels(XTL);
+			if c > 1      
+				Logical=xticks==1;
+				XTL=string(xticklabels);
+				XTL(Logical)=strcat(XTL(Logical),'\newline💧');
+				xticklabels(XTL);              
 			end
 		end
 
 		axForCb = ax;
 	end
 end
+ylabel(t, 'Learned-active cells');
 xlabel(t, 'Time (s)');
+title(t,'🔊💧 Learned-active ensemble');
 
 cb = colorbar(axForCb);
 cb.Layout.Tile = 'east';
 cb.Label.String = 'z-score';
 p = TransferLearning.ExportStandardFigure(f, figScale, 'English_Fig1E_ResponseHeatmap_2x3.svg');
+%% 
+print(f,TransferLearning.StandardFigureSvgPath('English_Fig1E_ResponseHeatmap_2x3.eps'),'-depsc');

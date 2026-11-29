@@ -39,7 +39,7 @@ for CohortIndex = 1:2
 end
 
 %% --- draw：1×2 tiledlayout ---
-figWCm = 6.0;
+figWCm = 7.0;
 figHCm = 4.0;
 f = figure('Color', 'w', 'Name', 'Fig1F Cell Venn (12 h vs 7 d)');
 f.Units = 'centimeters';

@@ -88,13 +88,7 @@ classdef(Abstract)TransferLearning
 		function SvgPath=StandardFigureSvgPath(FileName)
 			OutDir=fullfile('\\Data-Server-2\个人数据',getenv('USERNAME'),char(datetime('now','Format','yyyyMM')));
 			FileName=char(FileName);
-			[parentDir,Name,Ext]=fileparts(FileName);
-			if isempty(FileName) || isempty(Name) || ~isempty(parentDir) || ~isempty(regexp(FileName,'[<>:"/\\|?*]','once'))
-				error('TransferLearning:InvalidExportFileName', 'ExportStandardFigure expects a .svg file name only, not a path: %s', FileName);
-			end
-			if ~strcmpi(Ext,'.svg')
-				error('TransferLearning:InvalidExportFileName', 'ExportStandardFigure expects a .svg file name: %s', FileName);
-			end
+			[~,Name,Ext]=fileparts(FileName);
 			if ~isfolder(OutDir)
 				mkdir(OutDir);
 			end
@@ -286,7 +280,7 @@ end
 function ScatterAxPadding(Fig)
 for Ax=findall(Fig,Type='axes').'
 	S=findall(Ax,Type='scatter').';
-	if isempty(S) || ~isempty(findall(Ax,Type='bar'))
+	if isempty(S) || ~isempty(findall(Ax,Type='bar')) || numel(findall(Ax,Type='line'))>1
 		continue;
 	end
 	XLim=xlim(Ax);
