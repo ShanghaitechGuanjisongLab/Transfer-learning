@@ -1,8 +1,6 @@
 % 英文图4C：Transfer响应异质性与纯trial MLE Sigmoid学习斜率的相关性。
 % 斜率无Jeffreys或弱先验惩罚；下渐近线固定为0，异质性按MOp2/3与MOp5分层。
 
-svgName = 'English_Fig4C_SigmoidSlopeVsHeterogeneity.svg';
-
 transferMouseAllow = ["vtf0233"; "vtf0352"; "vtf0353"; "vtf0354"; "vtf1233"; "yqn0133"; "yqn0411"; "yqn1018"];
 
 if ~exist('TransferLearning', 'class') || ~exist('UniExp.DataSet', 'class')
@@ -86,7 +84,7 @@ for iL = 1:numel(layers)
 	maskT = use & (dataL.Group == "Transfer");
 	scatter(ax, dataL.Heterogeneity(maskT), dataL.Slope(maskT), 10, colorT, 'filled');
 	if iL == 1
-		ylabel(ax, 'Sigmoid slope');
+		ylabel(ax, 'Learning speed');
 	else
 		ax.YAxis.Visible = 'off';
 	end
@@ -107,14 +105,14 @@ end
 
 MATLAB.Graphics.UnifyAxesLims(axAll(:), @ylim);
 
+svgName = 'English_Fig4C_SigmoidSlopeVsHeterogeneity.svg';
+
 svgPath = TransferLearning.StandardFigureSvgPath(svgName);
 allAxes = findall(f, 'Type', 'axes');
 % 先结算散点padding，再统一轴限，最后直接导出SVG。
 TransferLearning.ApplyStandardExportStyle(f, 1);
 MATLAB.Graphics.UnifyAxesLims(axAll(:), @ylim);
 print(f, svgPath, '-dsvg');
-assignin('base', 'Fig4C_SlopeVsHeterogeneity', dataParts);
-assignin('base', 'Fig4C_SlopeVsHeterogeneityStats', statsRows);
 
 function Fit = iFitTrialMLEPerMouse(DS, Sessions)
 Mice = unique(string(Sessions.Mouse), 'stable');
