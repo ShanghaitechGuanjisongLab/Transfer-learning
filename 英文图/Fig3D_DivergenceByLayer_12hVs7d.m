@@ -1,4 +1,4 @@
-% English Fig3: Divergence（散度）——12 h vs 7 d，按皮层分层（MOp2/3 上、MOp5 下；暂无面板字母，待定）
+% English Fig3D：12 h vs 7 d的分层散度柱状图（MOp2/3上、MOp5下）
 %
 % 口径与 英文图/Fig_Undelayed_DivergenceBarsByLayer.m、Fig1E 完全一致：
 %   会话 = 各队列【首个 Transfer 期的 LightWater 会话】
@@ -10,7 +10,7 @@
 % 版式：与 Fig1 柱图同一口径 —— 上下两个固定矩形轴、共用 Y 轴范围、柱宽 3 mm、单向误差棒、
 %       PLine 星号置于柱顶
 %
-% 输出（SVG）：English_Fig3_Divergence_12hVs7d_ByLayer.svg（46×80 mm → 排版 23×40 mm、6 pt）
+% 输出（SVG）：English_Fig3D_DivergenceByLayer_12hVs7d.svg（46×80 mm → 排版 23×40 mm、6 pt）
 
 if ~exist('UniExp.DataSet', 'class')
 	thisDir = fileparts(mfilename('fullpath'));
@@ -89,11 +89,11 @@ title(axBot, 'L5', 'FontSize', 6, 'FontWeight', 'normal');
 iExactPaper(f, figW * figScale, figH * figScale);
 TransferLearning.ApplyStandardExportStyle(f, figScale);
 iFixBarWidths(f, figW * 10, 1 * figScale);
-svgPath = TransferLearning.StandardFigureSvgPath('English_Fig3_Divergence_12hVs7d_ByLayer.svg');
+svgPath = TransferLearning.StandardFigureSvgPath('English_Fig3D_DivergenceByLayer_12hVs7d.svg');
 print(f, svgPath, '-dsvg');
 fprintf('Wrote: %s\n', svgPath);
 
-assignin('base', 'Fig2O_Divergence', struct('V', {V}, 'P', P, 'Layer', layerName, 'Cohort', cohName));
+assignin('base', 'Fig3D_DivergenceByLayer', struct('V', {V}, 'P', P, 'Layer', layerName, 'Cohort', cohName));
 
 %% ================= 局部函数 =================
 function iBarPair(ax, va, vb, cols, grpLabels, pVal)

@@ -1,4 +1,4 @@
-% English Fig4C: LightWater and AudioWater initial learning, all-cell block divergence.
+% English Fig3E: LightWater与AudioWater会话级散度与表现的相关性。
 % Run the LightWater and AudioWater block-divergence probes first.
 % Thin gray lines connect repeated blocks within each mouse. The dark lines
 % and ribbons are population mixed-effects estimates and 95% CIs.
@@ -47,7 +47,7 @@ legend(axL, 'Location', 'southoutside', 'Box', 'off');
 legend(axA, 'off');
 
 TransferLearning.ApplyStandardExportStyle(f, 2);
-svgPath = TransferLearning.StandardFigureSvgPath('English_Fig4C_LightWater_AudioWater_BlockDivergence.svg');
+svgPath = TransferLearning.StandardFigureSvgPath('English_Fig3E_PerformanceVsDivergence.svg');
 print(f, svgPath, '-dsvg');
 fprintf('Wrote: %s\n', svgPath);
 
