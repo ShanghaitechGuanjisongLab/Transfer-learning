@@ -31,7 +31,7 @@ DEBOUNCE_SEC = 0.05;     % 相邻「舔」事件 < 50 ms 视为同一次舔
 WinSec       = [-1, 3];  % 显示窗（相对 cue）
 MIN_TRIAL    = 5;
 
-GroupCol = TransferLearning.TransferColor;
+GroupCol = TransferLearning.Color12h / 255;   % Transfer(12h)
 
 %% ---------------- 数据 ----------------
 DS = TransferLearning.AudioLightBaseline();

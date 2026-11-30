@@ -21,8 +21,8 @@ classdef(Abstract)TransferLearning
 		LADelayed=memoize(@iLADelayed);
 		ALDelayedBehavior=memoize(@iALDelayedBehavior);
 		LADelayedBehavior=memoize(@iLADelayedBehavior);
-		%10 个常量直接取自 Mocha（Catppuccin）原色，按配对关系分配：
-		%未使用 Maroon(353°，与 Red 仅差 10°) 与 Sapphire(199°，与 Sky 仅差 10°)
+		%12 个常量直接取自 Mocha（Catppuccin）accent 原色，按配对关系分配：
+		%原未用的 Maroon 与 Sapphire 于 2026-11-30 采用为 reactivated / learned-active（见文件末尾两条）
 		%Naive↔Learned = Red 343° / Teal 170°（相隔 173°）
 		ColorNaive=[243, 139, 168];%#F38BA8 Red    H343 L0.75 未学
 		ColorLearned=[245, 194, 231];%#94E2D5 Teal H170 L0.73 学会
@@ -38,6 +38,9 @@ classdef(Abstract)TransferLearning
 		ColorAudio=[137, 220, 235];%#89DCEB Sky    H189 L0.73 声音
 		ColorLight=[249, 226, 175];%#F9E2AF Yellow H41 L0.83 光
 		ColorcFos=[180, 190, 254];%#B4BEFE Lavender H232 L0.85 cFos
+		%补充采用原未用的两个：Maroon 350°（与 Red 仅差 7°）/ Sapphire 199°（与 Sky 仅差 10°）
+		ColorReactivated=[235, 160, 172];%#EBA0AC Maroon   H350 L0.77 重激活
+		ColorLearnedActive=[116, 199, 236];%#74C7EC Sapphire H199 L0.69 学会期活跃
 	end
 	methods(Static)
 		function MS=MeanSem(Data,ReduceDimension,ConcatDimension)

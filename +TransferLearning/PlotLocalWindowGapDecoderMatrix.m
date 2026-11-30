@@ -65,6 +65,8 @@ title(LegendHandle,'Trained from');
 title(Layout,'Tested with')
 xlabel(Layout, 'Time from cue onset (s)');
 ylabel(Layout, 'P(cued)');
+% R2026a: Legend.Layout.Tile 只接受 'north'/'south'/'east'/'west'，
+% 旧的 'southoutside' 会报错，等效写法是 'south'（在 tiledlayout 下方新增一格）。
 LegendHandle.Layout.Tile = 'south';
 TransferLearning.ApplyStandardExportStyle(Fig, 2);
 MATLAB.Graphics.UnifyAxesLims(Axes(:), @xlim, @ylim);

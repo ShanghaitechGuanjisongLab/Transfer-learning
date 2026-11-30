@@ -41,7 +41,7 @@ FS_MAX_REP   = 15;       % 只从采样率 ≤ 此值的鼠中选代表鼠（避
 
 GroupName  = ["Naive", "Transfer"];
 GroupLabel = ["Naive", "Transfer"];   % 图上只用组名，不写 LAB/ALB 缩写与 n
-GroupCol   = [TransferLearning.NaiveColor; TransferLearning.TransferColor];
+GroupCol   = [TransferLearning.ColorNaive; TransferLearning.Color12h] / 255;   % Naive / Transfer(12h)
 
 %% ---------------- 数据源元信息 ----------------
 SrcNames = ["LightAudioBaseline", "LAInterspersed", "AudioLightBaseline"];
