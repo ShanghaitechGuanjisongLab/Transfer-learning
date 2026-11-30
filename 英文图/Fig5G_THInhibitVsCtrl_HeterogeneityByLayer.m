@@ -10,7 +10,7 @@
 % 语义配色：12 h = Color12h，TH = ColorTH，RGB 原始值除以 255。
 %
 % 输出（SVG）：
-%   - English_Fig5D_THInhibitVsCtrl_HeterogeneityByLayer.svg
+%   - English_Fig5G_THInhibitVsCtrl_HeterogeneityByLayer.svg
 %
 % 执行要求：
 % - 保持脚本形式，不得改为函数。
@@ -41,7 +41,7 @@ end
 [sdTH23, sdTH5] = iCohortData(THDS, idx1s, "Transfer", "Final");
 dataCell = {sdCtrl23, sdTH23; sdCtrl5, sdTH5};
 layerLabels = ["MOp2/3", "MOp5"];
-groupLabels = ["12 h", "TH"];
+groupLabels = ["Control", "TH"];
 groupColors = [TransferLearning.Color12h; TransferLearning.ColorTH] / 255;
 
 pLayers = nan(1, 2);
@@ -58,13 +58,13 @@ for iLayer = 1:2
 	pLayers(iLayer) = ranksum(vCtrl, vTH);
 	dataCell{iLayer, 1} = vCtrl;
 	dataCell{iLayer, 2} = vTH;
-	fprintf('%s：12 h %.3f ± %.3f（n=%d）| TH %.3f ± %.3f（n=%d）| 秩和检验 p=%.4g\n', ...
+	fprintf('%s：Control %.3f ± %.3f（n=%d）| TH %.3f ± %.3f（n=%d）| 秩和检验 p=%.4g\n', ...
 		layerLabels(iLayer), mean(vCtrl), iSem(vCtrl), numel(vCtrl), ...
 		mean(vTH), iSem(vTH), numel(vTH), pLayers(iLayer));
 end
 
 %% ---------- 绘图：单面板，横轴为层，图例为组 ----------
-f = figure('Color', 'w', 'Name', 'English Fig5D TH inhibition response heterogeneity by layer');
+f = figure('Color', 'w', 'Name', 'English Fig5G TH inhibition response heterogeneity by layer');
 f.Units = 'centimeters';
 f.Position(3:4) = [6, 8];
 
@@ -87,21 +87,12 @@ legendHandle.Orientation="horizontal";
 legendHandle.Box = 'off';
 xlabel(ax, 'Layer');
 ylabel(ax, 'Response heterogeneity');
-title(ax, '💡💧 Transfer', 'FontWeight', 'normal');
+title(ax, '💡💧 Transfer');
 box(ax, 'off');
 grid(ax, 'off');
 iRetunePValueLines(optional);
 
-TransferLearning.ApplyStandardExportStyle(f, 2);
-svgPath = TransferLearning.StandardFigureSvgPath('English_Fig5D_THInhibitVsCtrl_HeterogeneityByLayer.svg');
-exportgraphics(f, svgPath, 'ContentType', 'vector', 'BackgroundColor', 'white');
-fprintf('Wrote: %s\n', svgPath);
-
-assignin('base', 'Fig5D_TH_HeterogeneityByLayer', struct( ...
-	'Control12h', table(sdCtrl23, sdCtrl5, 'VariableNames', {'MOp23', 'MOp5'}), ...
-	'TH', table(sdTH23, sdTH5, 'VariableNames', {'MOp23', 'MOp5'})));
-assignin('base', 'Fig5D_TH_HeterogeneityPValues', ...
-	table(layerLabels(:), pLayers(:), 'VariableNames', {'Layer', 'RankSumP'}));
+TransferLearning.ExportStandardFigure(f,2,'English_Fig5G_THInhibitVsCtrl_HeterogeneityByLayer.svg');
 
 %% ========== 局部函数 ==========
 function [sdL23Vec, sdL5Vec] = iCohortData(DS, idx1s, phaseStart, phaseEnd)

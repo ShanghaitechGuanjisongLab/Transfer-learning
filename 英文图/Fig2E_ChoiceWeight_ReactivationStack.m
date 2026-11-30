@@ -1,7 +1,7 @@
 % 英文图2E：learned-active细胞的base/cued cue解码权重及reactivated子群堆叠直方图。
 % 左为AudioLightBaseline，右为Vacation7；两者均使用原Learned声水1 s LASSO缓存的全部可用鼠。
 % 负系数支持base判别，正系数支持cued判别；零系数画在以0为中心的分箱，不归入任一权重组。
-% 配色按语义：learned-active=ColorLearned（学会），reactivated=各队列迁移时点色（12 h=Color12h，7 d=Color7d）。
+% 配色按语义：learned-active=ColorLearned（学会），reactivated统一用Color12h（复用类别，不按队列分色）。
 % 活跃与重激活判定保持原定义：末次非Recall声水和首次Transfer光水，+1 s处高于基线均值加3σ。
 % 每柱内reactivated堆底，learned-active且未reactivated堆顶，不显示其他细胞；纵轴按队列内learned-active总数归一为占比。
 
@@ -62,7 +62,7 @@ Fig.Units = 'centimeters';
 Fig.Position(3:4) = [9, 8];
 Layout = tiledlayout(Fig, 1, 2, 'TileSpacing', 'tight', 'Padding', 'tight');
 Titles = ["🔊→12h→💡", "🔊→7d→💡"];
-ColorReact = [TransferLearning.Color12h; TransferLearning.Color7d] / 255;
+ColorReact = TransferLearning.Color12h / 255;
 ColorLearnedActive = TransferLearning.ColorLearned / 255;
 CountsByCohort = cell(2, 1);
 Axes = gobjects(1, 2);
@@ -78,14 +78,13 @@ for DatasetIndex = 1:2
 	assert(TotalCells > 0, 'Fig2E:EmptyCohort', '%s没有learned-active细胞。', Titles(DatasetIndex));
 	Counts = Counts / TotalCells;
 	Handles = bar(Ax, BinCenters, Counts, 1, 'stacked', 'EdgeColor', 'none');
-	Handles(1).FaceColor = ColorReact(DatasetIndex, :);
+	Handles(1).FaceColor = ColorReact;
 	Handles(2).FaceColor = ColorLearnedActive;
 	xline(Ax, 0, ':', 'HandleVisibility', 'off');
 	box(Ax, 'off');
 	title(Ax, Titles(DatasetIndex));
 	if DatasetIndex == 1
-		DummyReact7d = bar(Ax, NaN, NaN, FaceColor=ColorReact(2, :), EdgeColor='none');
-		L = legend(Ax, [Handles(1), DummyReact7d, Handles(2)], {'reactivated (12h)', 'reactivated (7d)', 'learned-active'}, Box='off');
+		L = legend(Ax, Handles, {'reactivated', 'learned-active'}, Box='off',Orientation='horizontal');
 		L.Layout.Tile = 'north';
 	end
 	CountsByCohort{DatasetIndex} = Counts;

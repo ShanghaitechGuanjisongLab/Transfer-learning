@@ -1,4 +1,4 @@
-% English Fig5G: model response heterogeneity during formal Cue B learning,
+% English Fig5J: model response heterogeneity during formal Cue B learning,
 % Normal (Transfer condition) vs simulated TH inhibition (THOff condition,
 % reduced TeachingSignalScale), by layer and neuron type. Caliber copied from
 % Chinese Fig63E; P-values overridden as rank-sum per pair (English-figure
@@ -10,13 +10,13 @@
 % reproducing the in-vivo TH-inhibition result (Figure 4D).
 %
 % Outputs (SVG):
-%   - English_Fig5G_ModelLayerNeuronTypeHeterogeneityTH.svg
+%   - English_Fig5J_ModelLayerNeuronTypeHeterogeneityTH.svg
 %
 % Execution (hard requirement):
 % - Keep this file as a script (do NOT convert to function).
 % - Open in MATLAB Editor and Run/F5.
 
-svgName = "English_Fig5G_ModelLayerNeuronTypeHeterogeneityTH.svg";
+svgName = "English_Fig5J_ModelLayerNeuronTypeHeterogeneityTH.svg";
 
 thisDir = fileparts(mfilename('fullpath'));
 if ~exist('TransferLearning', 'class')
@@ -33,22 +33,19 @@ layerNames = ["L23", "L5"];
 layerLabels = ["L2/3", "L5"];
 cellTypeLabels = ["E", "I"];
 groupFields = ["Transfer", "THOff"];
-groupLabels = ["Normal", "TH inhibited"];
-groupColors = [TransferLearning.TransferColor; TransferLearning.ColorB];
+groupLabels = ["Control", "TH inhibited"];
+groupColors = [TransferLearning.Color12h; TransferLearning.ColorTH] / 255;
+%% 
 
 % 规范：两行 bar tile 可选放大 ×2（同中文 63E）；高 8 cm，宽 9 cm；legend 挂 Layout 北侧
-fig = figure('Color', 'w', 'Name', 'English Fig5G model Normal TH heterogeneity');
+fig = figure('Color', 'w', 'Name', 'English Fig5J model Normal TH heterogeneity');
 fig.Units = 'centimeters';
-fig.Position(3:4) = [9, 8];
-fig.PaperUnits = 'centimeters';
-fig.PaperPositionMode = 'manual';
-fig.PaperPosition = [0, 0, 9, 8];
-fig.PaperSize = [9, 8];
+fig.Position(3:4) = [10, 8];
 
 tileLayout = tiledlayout(fig, 2, 1, 'TileSpacing', 'tight', 'Padding', 'tight');
 summaryCells = cell(numel(layerNames), 1);
 optionalCells = cell(numel(layerNames), 1);
-fprintf('=== English Fig5G model Normal vs TH-inhibited heterogeneity ===\n');
+fprintf('=== English Fig5J model Normal vs TH-inhibited heterogeneity ===\n');
 for layerIndex = 1:numel(layerNames)
 	layerName = layerNames(layerIndex);
 	ax = nexttile(tileLayout, layerIndex);
@@ -79,20 +76,14 @@ for layerIndex = 2:numel(layerNames)
 	end
 end
 lgd.String = cellstr(groupLabels);
-lgd.Layout.Tile = 'north';
-lgd.Orientation = 'horizontal';
+lgd.Layout.Tile = 'east';
 lgd.Box = 'off';
 lgd.AutoUpdate = 'off';
-SummaryTable = vertcat(summaryCells{:});
 for layerIndex = 1:numel(layerNames)
 	iRetunePValueLines(optionalCells{layerIndex});
 end
 
 svgPath = TransferLearning.ExportStandardFigure(fig, 2, svgName);
-fprintf('Wrote: %s\n', svgPath);
-
-assignin('base', 'Fig5G_ModelHeterogeneity', Heterogeneity);
-assignin('base', 'Fig5G_ModelHeterogeneitySummary', SummaryTable);
 
 %% ========== local functions ==========
 function [dataTable, meanMat, semMat, nMat] = iBuildMetricDataTable(Heterogeneity, metricNames, itemLabels, groupFields, groupLabels, dimensionNames)
@@ -143,7 +134,7 @@ for barIndex = 1:numel(barHandles)
 end
 iStyleErrorBars(errorBars, barHandles, groupColors);
 iOverridePText(optional, pVec);
-iRecalcErrorBarCapSize(ax, barHandles, errorBars, 0.5);
+iRecalcErrorBarCapSize(ax, barHandles, errorBars, 0.2);
 title(ax, titleText, 'FontWeight', 'normal');
 box(ax, 'off');
 grid(ax, 'off');
@@ -151,9 +142,6 @@ ax.Color = 'none';
 if isfield(optional, 'Legend') && isgraphics(optional.Legend)
 	optional.Legend.Box = 'off';
 	optional.Legend.AutoUpdate = 'off';
-end
-if isprop(ax, 'Toolbar') && ~isempty(ax.Toolbar)
-	ax.Toolbar.Visible = 'off';
 end
 end
 

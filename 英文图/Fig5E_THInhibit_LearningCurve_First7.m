@@ -1,4 +1,4 @@
-% English Fig4I: TH 抑制组 vs 12 h 对照组 —— 光水学习曲线（只展示前 7 个 block）
+% English Fig5E: TH 抑制组 vs 12 h 对照组 —— 光水学习曲线（只展示前 7 个 block）
 %
 % 版式照 英文图/Fig_ThreeCohorts_LearningCurve.m / Fig2H_cFos_First7CurveAndMetricBars.m：
 %   逐鼠逐 block 命中率 → 组均值 ± SEM，实心点 + 手绘对称误差棒 + 连线（不画拟合、不加阴影带），
@@ -12,19 +12,7 @@
 %
 % 配色（最新 Catppuccin 曲线口径）：12 h = Curve12h（Color12h ×0.65），TH = CurveTH（ColorTH ×0.65）
 %
-% 输出（SVG）：English_Fig4I_THInhibit_LearningCurve_First7.svg（90×80 mm → 排版 45×40 mm、6 pt）
-
-if ~exist('UniExp.DataSet', 'class')
-	thisDir = fileparts(mfilename('fullpath'));
-	prjFile = fullfile(thisDir, '..', 'Transferlearning.prj');
-	if exist(prjFile, 'file')
-		matlab.project.loadProject(prjFile);
-	end
-end
-if ~any(strcmpi(strsplit(path, pathsep), 'd:\git\Transfer-Learning'))
-	addpath('d:\git\Transfer-Learning');
-end
-warning('off', 'UniExp:Exception:Block_must_warn');
+% 输出（SVG）：English_Fig5E_THInhibit_LearningCurve_First7.svg（90×80 mm → 排版 45×40 mm、6 pt）
 
 %% ---------- 数据 ----------
 [IntervalCurves, IntervalTrials] = TransferLearning.BuildIntervalBehaviorCurves();
@@ -39,8 +27,8 @@ commonVariables = {'Group', 'Mouse', 'DateTime', 'Block', 'Behavior', 'Source'};
 trialTable = [controlTrials(:, commonVariables); ...
 	thImagingTrials(:, commonVariables); thBehaviorTrials(:, commonVariables)];
 
-gName = ["12h", "THInhibit"];      % 数据里的组名
-gLabel = ["12 h", "TH"];           % 图上的组名
+gName = ["12h", "THInhibit"];      % 数据里的原始组名，不改筛选键
+gLabel = ["Control", "TH"];       % 图上的组名
 maxBlock = 7;
 
 % 逐鼠逐 block 命中率（每个 block 内所有 trial 的命中比例）
@@ -91,11 +79,11 @@ fprintf('组效应（LMM: Performance ~ Block + Group + (1|Mouse)，block 1-%d�
 figScale = 2;          %导出倍率：90×80 mm、12 pt → 排版缩 1/2 得 45×40 mm、6 pt
 figWmm = 45;
 figHmm = 40;
-f = figure('Color', 'w', 'Name', 'Fig4I TH learning curve (blocks 1-7)');
+f = figure('Color', 'w', 'Name', 'Fig5E TH learning curve (blocks 1-7)');
 f.Units = 'centimeters';
 f.Position(3:4) = [figWmm, figHmm] / 10 * figScale;
-ax = axes(f, 'Position', [0.18 0.19 0.79 0.75]);
-hold(ax, 'on');
+hold on;
+ax=gca;
 
 lineColor = [TransferLearning.Color12h; TransferLearning.ColorTH] / 255;   % 直接用调色板原色：#FAB387 / #CBA6F7
 
@@ -111,15 +99,9 @@ for g = 1:2
 		'MarkerSize', markerSize, 'MarkerFaceColor', lineColor(g, :), 'MarkerEdgeColor', 'none');
 end
 
-ax.XLim = [0.4, maxBlock + 0.6];
-ax.XTick = 1:maxBlock;
-ax.YLim = [0, 1.05];
 xlabel(ax, 'Block');
 ylabel(ax, 'Hit rate');
-ax.FontSize = 6;
-ax.LineWidth = 0.5;
 box(ax, 'off');
-grid(ax, 'off');
 
 %显著性：一条横线跨越 1–7，星号居中放在横线上方
 if pGroup < 0.05
@@ -132,28 +114,21 @@ if pGroup < 0.05
 	text(ax, (1 + maxBlock) / 2, yPLine + 0.005, ...
 		string(TransferLearning.Style.iFormatPStars(pGroup)), ...
 		'HorizontalAlignment', 'center', 'VerticalAlignment', 'bottom', 'FontSize', 6);
-	ax.YLim = [0, max(1.10, yPLine + 0.11)];
 end
 
-lg = legend(ax, hPt, cellstr(gLabel), 'Location', 'southeast', 'NumColumns', 1);
+lg = legend(ax, hPt, cellstr(gLabel), 'Location', 'south');
 lg.Box = 'off';
 
-iExactPaper(f, figWmm / 10 * figScale, figHmm / 10 * figScale);
 %先上标准样式（线宽统一成 1 pt），再单独把误差棒调细到 0.5 pt
 TransferLearning.ApplyStandardExportStyle(f, figScale);
 set(findall(f, 'Type', 'line', '-regexp', 'Tag', '^errBar'), 'LineWidth', 0.5 * figScale);
-svgPath = TransferLearning.StandardFigureSvgPath('English_Fig4I_THInhibit_LearningCurve_First7.svg');
+svgPath = TransferLearning.StandardFigureSvgPath('English_Fig5E_THInhibit_LearningCurve_First7.svg');
 print(f, svgPath, '-dsvg');
-fprintf('Wrote: %s\n', svgPath);
-
-assignin('base', 'Fig4I_TH_Curve', struct('MU', {MU}, 'SEM', {SEM}, 'N', N, ...
-	'PGroup', pGroup, 'PerMouseBlock', PerMouseBlock));
 
 %% ================= 局部函数 =================
 function iErrorBar(ax, x, y, e, col, figWmm)
 %mean±SEM 对称误差棒（竖线 + 上下两个横帽）。
 %不用 errorbar：CapSize 以点为单位、不随字号/画布缩放，导出 12 pt 时会过短
-drawnow;
 apx = getpixelposition(ax);
 fpx = getpixelposition(ancestor(ax, 'figure'));
 xSpan = diff(ax.XLim);
@@ -170,12 +145,4 @@ for k = 1:numel(x)
 	ys = [yHi, yHi, yHi, yLo, yLo, yLo];
 	plot(ax, xs, ys, '-', 'Color', col, 'LineWidth', 1, 'Tag', 'errBar');
 end
-end
-
-function iExactPaper(f, wCm, hCm)
-%固定画布尺寸：PaperPositionMode='auto' 会在小图上额外加边距
-f.PaperUnits = 'centimeters';
-f.PaperSize = [wCm hCm];
-f.PaperPosition = [0 0 wCm hCm];
-f.PaperPositionMode = 'manual';
 end

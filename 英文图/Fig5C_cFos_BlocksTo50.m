@@ -14,23 +14,6 @@
 % Execution (hard requirement): 保持为脚本（不要转成 function），在编辑器里 Run/F5。
 
 % --- 0) Ensure project loaded (for UniExp)
-try
-	if ~exist('UniExp.DataSet', 'class')
-		thisFile = mfilename('fullpath');
-		thisDir = fileparts(thisFile);
-		prjFile = fullfile(thisDir, '..', 'Transferlearning.prj');
-		if exist(prjFile, 'file')
-			try
-				matlab.project.loadProject(prjFile);
-			catch
-			end
-		end
-	end
-catch
-end
-if ~any(strcmpi(strsplit(path, pathsep), 'd:\git\Transfer-Learning'))
-	addpath('d:\git\Transfer-Learning');
-end
 
 % --- 1) Load cFos database
 matPath = "\\Data-Server-2\个人数据\张天夫\202611\cFos合集.v3.mat";
@@ -110,7 +93,7 @@ assignin('base', 'Fig5C_cFos_P', struct('BlocksTo50', pHalf));
 function iMetricBar(vals, barColor, ylab, pVal, outName)
 %两柱对比图：22×40 mm、6 pt、柱宽 3 mm、单向误差棒 + 星号（同 Fig1 柱图口径）
 barScale = 2;
-barWcm = 2.2;
+barWcm = 2;
 barHcm = 4.0;
 fb = figure('Color', 'w', 'Name', outName);
 fb.Units = 'centimeters';

@@ -17,24 +17,6 @@
 % Execution (hard requirement): 保持为脚本（不要转成 function），在编辑器里 Run/F5。
 
 % --- 0) Ensure project loaded (for UniExp)
-try
-	if ~exist('UniExp.DataSet', 'class')
-		thisFile = mfilename('fullpath');
-		thisDir = fileparts(thisFile);
-		prjFile = fullfile(thisDir, '..', 'Transferlearning.prj');
-		if exist(prjFile, 'file')
-			try
-				matlab.project.loadProject(prjFile);
-			catch
-			end
-		end
-	end
-catch
-end
-if ~any(strcmpi(strsplit(path, pathsep), 'd:\git\Transfer-Learning'))
-	addpath('d:\git\Transfer-Learning');
-end
-
 % --- 1) Load cFos database
 matPath = "\\Data-Server-2\个人数据\张天夫\202611\cFos合集.v3.mat";
 DS = UniExp.DataSet(matPath);
@@ -122,13 +104,13 @@ fprintf('组效应 two-way ANOVA（block 1-%d）p = %.4g\n', maxBlock, pGroup);
 
 %% ================= 出图：误差棒折线学习曲线（前 7 个 block）=================
 figScale = 2;          %导出倍率：90×80 mm、12 pt → 排版缩 1/2 得 45×40 mm、6 pt
-figWmm = 45;
+figWmm = 60;
 figHmm = 40;
 f = figure('Color', 'w', 'Name', 'Fig5B cFos learning curve (blocks 1-7)');
 f.Units = 'centimeters';
 f.Position(3:4) = [figWmm, figHmm] / 10 * figScale;
-ax = axes(f, 'Position', [0.18 0.19 0.79 0.75]);
-hold(ax, 'on');
+hold on;
+ax=gca;
 
 %点大小：样式会把所有 LineWidth 设为 1 pt（导出体系下 2 pt），marker 描边也走 LineWidth，
 %所以点要开得比线宽大一截才不会被描边吃掉
@@ -142,15 +124,9 @@ for g = 1:nG
 		'MarkerSize', markerSize, 'MarkerFaceColor', lineColor(g, :), 'MarkerEdgeColor', 'none');
 end
 
-ax.XLim = [0.4, maxBlock + 0.6];
-ax.XTick = 1:maxBlock;
-ax.YLim = [0, 1.05];
 xlabel(ax, 'Block');
 ylabel(ax, 'Hit rate');
-ax.FontSize = 6;
-ax.LineWidth = 0.5;
 box(ax, 'off');
-grid(ax, 'off');
 
 %显著性：一条横线跨越要对比的 block 区间，星号居中放在横线上方（原 Fig2H 标法）
 if pGroup < 0.05
@@ -166,7 +142,7 @@ if pGroup < 0.05
 	ax.YLim = [0, max(1.05, yPLine + 0.12)];
 end
 
-lg = legend(ax, hPt, cellstr(grpLabel), 'Location', 'southeast', 'NumColumns', 1);
+lg = legend(ax, hPt, cellstr(grpLabel), 'Location', 'southeast');
 lg.Box = 'off';
 
 iExactPaper(f, figWmm / 10 * figScale, figHmm / 10 * figScale);
@@ -175,16 +151,11 @@ TransferLearning.ApplyStandardExportStyle(f, figScale);
 set(findall(f, 'Type', 'line', '-regexp', 'Tag', '^errBar'), 'LineWidth', 0.5 * figScale);
 svgPath = TransferLearning.StandardFigureSvgPath('English_Fig5B_cFos_LearningCurve.svg');
 print(f, svgPath, '-dsvg');
-fprintf('Wrote: %s\n', svgPath);
-
-assignin('base', 'Fig5B_cFos_Sessions', Sess);
-assignin('base', 'Fig5B_cFos_Curves', struct('Block', {X}, 'Mean', {MU}, 'SEM', {SEM}, 'GroupOrder', grpOrder, 'GroupLabel', grpLabel, 'PGroup', pGroup));
 
 %% ================= 局部函数 =================
 function iErrorBar(ax, x, y, e, col, figWmm)
 %mean±SEM 对称误差棒（竖线 + 上下两个横帽）。
 %不用 errorbar 的原因：CapSize 以点为单位、不随字号/画布缩放，导出 12 pt 时会过短
-drawnow;
 apx = getpixelposition(ax);
 fpx = getpixelposition(ancestor(ax, 'figure'));
 xSpan = diff(ax.XLim);
