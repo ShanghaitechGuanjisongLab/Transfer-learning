@@ -118,6 +118,7 @@ end
 
 lg = legend(ax, hPt, cellstr(gLabel), 'Location', 'south');
 lg.Box = 'off';
+ax.YLim(1)=0;
 
 %先上标准样式（线宽统一成 1 pt），再单独把误差棒调细到 0.5 pt
 TransferLearning.ApplyStandardExportStyle(f, figScale);

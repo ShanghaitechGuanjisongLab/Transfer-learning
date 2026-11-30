@@ -41,8 +41,8 @@ for PlotColumn = 1:NColumns
 		fill(Ax, [Time, fliplr(Time)], [MeanCurve + SEMCurve, fliplr(MeanCurve - SEMCurve)], Colors(Row, :), 'FaceAlpha', 0.25, 'EdgeColor', 'none', 'HandleVisibility', 'off');
 		LineHandles(Row, PlotColumn) = plot(Ax, Time, MeanCurve, 'Color', Colors(Row, :), 'LineWidth', 1.2, 'DisplayName', LegendLabels(Row));
 	end
-	yline(Ax, 0.5, ':', 'Color', [0.75, 0.75, 0.75], 'LineWidth', 0.6, 'HandleVisibility', 'off');
-	xline(Ax, 0, '--', 'Color', [0.35, 0.35, 0.35], 'LineWidth', 0.8, 'HandleVisibility', 'off');
+	yline(Ax, 0.5, ':');
+	xline(Ax, 0, '--');
 	SummaryRows = Summary.TestColumn == Column;
 	Significant = Summary.PValueHolm(SummaryRows) < 0.05;
 	assert(nnz(SummaryRows) == 2 && (all(Significant) || ~any(Significant)), 'Fig3BMatrix:DifferentSignificance', '同列两种训练的显著性不一致，不能共用星号。');
