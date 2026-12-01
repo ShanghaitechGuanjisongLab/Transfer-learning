@@ -1,6 +1,6 @@
 % English FigS2D (formerly Trial_ContextCrossMatrix_ALDelayed): cue pre/post
 % decoder context cross matrix (3x3) on ALDelayed, Always (always-water)
-% contexts excluded from the analysis, mimicking the style of Fig2A_ContextCrossMatrix.m.
+% contexts excluded from the analysis, mimicking the style of Trial_ContextCrossMatrix.m.
 %
 % Data source:
 % - CueModel_ContextCrossMatrix_ALDelayed_Results.mat (cache, via
@@ -10,7 +10,7 @@
 % Time range:
 % - Fixed display window: [-1.5, 1.5] s (delayed task: nominal water at cue +1.5 s)
 %
-% Significance (same convention as Fig2A_ContextCrossMatrix.m, 2A style):
+% Significance (same convention as Trial_ContextCrossMatrix.m, 2A style):
 % - NO P-value lines and no point-wise markers; each tile carries the significance
 %   of the SAME 1.0..1.5 s window taken as a whole (the 0.5 s window ending at
 %   nominal water delivery, the delayed-task analog of the 4x4's 0.5..1 s window;
@@ -107,7 +107,7 @@ for r = 1:nCtx
 		xline(ax, 0, '--', 'Color', [0.35 0.35 0.35], 'LineWidth', 0.8, 'HandleVisibility', 'off');
 		ylim(ax, [0 1.15]);
 		xlim(ax, [-1.5 1.5]);
-		% 显著性（同 Fig2A_ContextCrossMatrix.m 的 2A 版式）：1.0..1.5 s（名义给水
+		% 显著性（同 Trial_ContextCrossMatrix.m 的 2A 版式）：1.0..1.5 s（名义给水
 		% cue+1.5 s 前 0.5 s）窗口整体标显著性，不画横线不逐点打点；P 值文本在下方循环画
 		pWindow(r, c) = iWindowP(V, nulls{r, c}, tVec);
 		if r == 1
