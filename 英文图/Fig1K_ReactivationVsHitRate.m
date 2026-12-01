@@ -72,11 +72,11 @@ end
 ax.Box = 'off';
 % 轴限留边：略低于 0 起始，散点不贴轴、原点两个 0 也不会挤在同一个角上
 xPad = 0.06 * (max(x(mask)) - min(x(mask)));
-xlabel(ax, 'reactivation');
-ylabel(ax, 'hit rate');
+xlabel(ax, 'Reactivation');
+ylabel(ax, 'Hit rate');
 
 % ---- 顶部彩色标题（对应 Fig3d 的 'CS period'）----
-title(ax, 'transfer', 'Color', colData);
+title(ax, 'Transfer', 'Color', colData);
 
 % ---- 统计结果写在左上角 ----
 if isfinite(p) && isfinite(rho)

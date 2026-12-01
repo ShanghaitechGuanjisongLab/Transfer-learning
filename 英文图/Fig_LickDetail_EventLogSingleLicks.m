@@ -1,4 +1,4 @@
-% FigS1B_LickDetail_EventLogLicks: 舔水细节图（单次舔）—— 用 EventLog 的「舔」事件
+% 补充分析（无正式图号）：Transfer首个光水会话的EventLog单次舔事件光栅。
 %
 % 与 FigLickDetail_CD2Raster_NaiveVsTransfer.m 的区别
 %   · CD2 模拟通道只有 ≈8 Hz（个别 30 Hz）⇒ 单次舔（~100 ms）不可分辨，一条刻线 = 一个超阈值帧
@@ -20,9 +20,10 @@
 % 执行：直接 Run（脚本）
 
 clear variables; close all;
-cd('d:\git\Transfer-Learning');
+thisDir = fileparts(mfilename('fullpath'));
 if ~exist('UniExp.DataSet', 'class')
-	matlab.project.loadProject('d:\git\Transfer-Learning\Transferlearning.prj');
+	prjFile = fullfile(thisDir, '..', 'Transferlearning.prj');
+	if exist(prjFile, 'file'), matlab.project.loadProject(prjFile); end
 end
 warning('off', 'UniExp:Exception:Block_must_warn');
 
@@ -183,7 +184,7 @@ for h = RasterH(:)'
 	if isgraphics(h), h.LineWidth = 0.4; end
 end
 
-svgPath = TransferLearning.StandardFigureSvgPath('English_FigS1B_LickDetail_EventLogSingleLicks.svg');
+svgPath = TransferLearning.StandardFigureSvgPath('English_Fig_LickDetail_EventLogSingleLicks.svg');
 print(f, svgPath, '-dsvg');
 fprintf('Wrote: %s\n', svgPath);
 
