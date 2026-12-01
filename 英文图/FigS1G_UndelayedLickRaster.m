@@ -1,4 +1,4 @@
-% FigS1B (English, from Chinese Fig32D): first-block light-water trial lick CD2 color raster (top: Naive, bottom: Transfer)
+% FigS1G：Naive/Transfer首个光水block的CD2舔水热图（上Naive，下Transfer）。
 %
 % Top:     Naive —— LightAudioBaseline + LAInterspersed，Naive phase trial
 % Bottom:  Transfer —— AudioLightBaseline，Transfer phase trial
@@ -61,7 +61,7 @@ colorNaive = rampNaive;
 colorTransfer = rampTransfer;
 
 %% --- 绘图 ---
-f = figure('Color','w', 'Name','FigS1B first-block lick raster (CD2 color)');
+f = figure('Color','w', 'Name','FigS1G first-block lick raster (CD2 color)');
 f.Units = 'centimeters';
 f.Position(3:4) = [9,8];
 
@@ -112,7 +112,7 @@ cbBot.Label.String = 'Lick (CD2, a.u.)';
 
 TransferLearning.Style.ApplyStandardFigureStyle(f, 2);
 axBot.XTickLabels(ismember(axBot.XTick,[0,1])) = {'Cue','Water'};
-svgPath = TransferLearning.StandardFigureSvgPath('English_FigS1B_LickRaster.svg');
+svgPath = TransferLearning.StandardFigureSvgPath('English_FigS1G_UndelayedLickRaster.svg');
 print(f, svgPath, '-dsvg');
 fprintf('Wrote: %s\n', svgPath);
 
