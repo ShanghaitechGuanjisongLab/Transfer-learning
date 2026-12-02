@@ -1,12 +1,20 @@
 % English Fig3E: LightWater与AudioWater会话级散度与表现的相关性。
-% Run the LightWater and AudioWater block-divergence probes first.
+% 缺少任一数据、模型或统计量时，自动运行对应的block-divergence生产者脚本。
 % Thin gray lines connect repeated blocks within each mouse. The dark lines
 % and ribbons are population mixed-effects estimates and 95% CIs.
 
-if ~exist('LightWaterBlockDivergence', 'var') || ~exist('LightWaterBlockDivergenceModels', 'var') || ...
-		~exist('AudioWaterBlockDivergence', 'var') || ~exist('AudioWaterBlockDivergenceModel', 'var')
-	error('BlockDivergenceFigure:MissingResults', ...
-		'Run both LightWater and AudioWater block-divergence probes first.');
+thisDir = fileparts(mfilename('fullpath'));
+lightWaterProducer = fullfile(thisDir, 'Fig3E_LightWater_BlockDivergenceData.m');
+audioWaterProducer = fullfile(thisDir, 'Fig3E_AudioWater_BlockDivergenceData.m');
+lightWaterVariables = {'LightWaterBlockDivergence', 'LightWaterBlockDivergenceStats', 'LightWaterBlockDivergenceModels'};
+audioWaterVariables = {'AudioWaterBlockDivergence', 'AudioWaterBlockDivergenceStats', 'AudioWaterBlockDivergenceModel'};
+if ~all(cellfun(@(name) evalin('base', sprintf('exist(''%s'', ''var'')', name)), lightWaterVariables))
+	fprintf('Fig3E：缺少LightWater散度结果，自动运行其生产者脚本。\n');
+	run(lightWaterProducer);
+end
+if ~all(cellfun(@(name) evalin('base', sprintf('exist(''%s'', ''var'')', name)), audioWaterVariables))
+	fprintf('Fig3E：缺少AudioWater散度结果，自动运行其生产者脚本。\n');
+	run(audioWaterProducer);
 end
 newX = linspace(0, 1, 101)';
 [TrendL, CIL] = iPopulationTrend(LightWaterBlockDivergence, ...
@@ -88,7 +96,7 @@ for mouse = unique(T.Mouse)'
 		'HandleVisibility', 'off');
 	setappdata(hLine, 'TransferLearningPreserveLineWidth', true);
 end
-hFit = plot(ax, newX, yFit, '-', 'Color', TransferLearning.ColorA, 'LineWidth', 2);
+hFit = plot(ax, newX, yFit, '-', 'Color', [0.2, 0.2, 0.2], 'LineWidth', 2);
 setappdata(hFit, 'TransferLearningPreserveLineWidth', true);
 title(ax, tileTitle);
 xticks(ax, 0:0.5:1);

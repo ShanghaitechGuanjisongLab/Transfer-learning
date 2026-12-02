@@ -1,6 +1,6 @@
-% AudioWater initial learning: all-cell block-by-block divergence versus behavior.
+% Fig3E数据依赖：AudioWater Naive→Learned逐block散度、行为关联统计与混合效应模型。
 % Same ZScore/cue-subtraction/+1 s divergence and statistical tests as the
-% LightWater probe. Sources: ALB, ALInterspersed, Vacation7 and THInhibit.
+% LightWater data script. Sources: ALB, ALInterspersed, Vacation7 and THInhibit.
 % AudioOnly calibration is excluded. Begin after each mouse's last Naive
 % session without AudioWater, then include AudioWater blocks through the last
 % pre-transfer Learned block. Recall/Review/Final are never included.
@@ -48,17 +48,9 @@ end
 fprintf('\n=== AudioWater divergence versus behavior ===\n');
 disp(Stats);
 disp(MouseStats);
-outDirUNC = fullfile('\\Data-Server-2\个人数据\张天夫', char(datetime('now', 'Format', 'yyyyMM')));
-if ~exist(outDirUNC, 'dir')
-	mkdir(outDirUNC);
-end
-blockCsv = fullfile(outDirUNC, 'Temp_AudioWater_BlockDivergence_Blocks.csv');
-mouseCsv = fullfile(outDirUNC, 'Temp_AudioWater_BlockDivergence_MouseStats.csv');
-statsCsv = fullfile(outDirUNC, 'Temp_AudioWater_BlockDivergence_Stats.csv');
-writetable(ResultAll, blockCsv);
-writetable(MouseStats, mouseCsv);
-writetable(Stats, statsCsv);
-fprintf('Wrote: %s\nWrote: %s\nWrote: %s\n', blockCsv, mouseCsv, statsCsv);
+cachePath = TransferLearning.CachePath('Fig3E_AudioWater_BlockDivergenceData_Results.mat');
+save(cachePath, 'ResultAll', 'MouseStats', 'Stats', 'Model');
+fprintf('Wrote: %s\n', cachePath);
 assignin('base', 'AudioWaterBlockDivergence', ResultAll);
 assignin('base', 'AudioWaterBlockDivergenceMouseStats', MouseStats);
 assignin('base', 'AudioWaterBlockDivergenceStats', Stats);

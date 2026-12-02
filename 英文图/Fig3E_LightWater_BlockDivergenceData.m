@@ -1,4 +1,4 @@
-% Temporary probe: LightWater block-by-block divergence versus behavior, Naive -> Learned.
+% Fig3E数据依赖：LightWater Naive→Learned逐block散度、行为关联统计与混合效应模型。
 % Divergence follows Fig1G: QueryNTS ZScore(1:24), subtract each trial's cue-onset
 % value, use the +1 s sample, and compute sqrt(sum trial variance / sum mean response^2).
 % The primary test respects repeated blocks within mice: per-mouse Spearman
@@ -67,17 +67,9 @@ disp(Stats);
 fprintf('\nPer-mouse correlations:\n');
 disp(MouseStats);
 
-outDirUNC = fullfile('\\Data-Server-2\个人数据\张天夫', char(datetime('now', 'Format', 'yyyyMM')));
-if ~exist(outDirUNC, 'dir')
-	mkdir(outDirUNC);
-end
-blockCsv = fullfile(outDirUNC, 'Temp_LightWater_BlockDivergence_Blocks.csv');
-mouseCsv = fullfile(outDirUNC, 'Temp_LightWater_BlockDivergence_MouseStats.csv');
-statsCsv = fullfile(outDirUNC, 'Temp_LightWater_BlockDivergence_Stats.csv');
-writetable(ResultAll, blockCsv);
-writetable(MouseStats, mouseCsv);
-writetable(Stats, statsCsv);
-fprintf('Wrote: %s\nWrote: %s\nWrote: %s\n', blockCsv, mouseCsv, statsCsv);
+cachePath = TransferLearning.CachePath('Fig3E_LightWater_BlockDivergenceData_Results.mat');
+save(cachePath, 'ResultAll', 'MouseStats', 'Stats', 'ModelStats');
+fprintf('Wrote: %s\n', cachePath);
 assignin('base', 'LightWaterBlockDivergence', ResultAll);
 assignin('base', 'LightWaterBlockDivergenceMouseStats', MouseStats);
 assignin('base', 'LightWaterBlockDivergenceStats', Stats);
