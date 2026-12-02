@@ -1,6 +1,6 @@
-% FigS1B：逐 trial 二值结果与惩罚 sigmoid 拟合示例。
-% 与正式斜率分析相同，使用 TransferLearning.FitPenalizedSigmoid：
-% 下限固定为0、上限为1，含Jeffreys/Fisher信息惩罚和log(k)弱惩罚。
+% FigS1B：逐 trial 二值结果与无惩罚 sigmoid 拟合示例。
+% 示例鼠来自正式分析的保留样本；自变量为累计有效 trial 序号除以每 block trial 数。
+% 与 Fig4C、Fig5F 相同，使用二项 logit 极大似然，下限固定为0、上限为1。
 thisDir = fileparts(mfilename('fullpath'));
 if ~exist('UniExp.DataSet', 'class')
 	prjFile = fullfile(thisDir, '..', 'Transferlearning.prj');
@@ -8,22 +8,24 @@ if ~exist('UniExp.DataSet', 'class')
 end
 warning('off', 'UniExp:Exception:Block_must_warn');
 
-mouse = "yqn2005";
-DS = TransferLearning.LAInterspersed();
-Tq = DS.TableQuery(["Mouse", "DateTime", "Stimulus", "Behavior"], ...
-	Mouse = mouse, Stimulus = "LightWater");
-[~, ~, dtIdx] = unique(Tq.DateTime);
+mouse = "vtf0050";
+[~, TrialTable, Slopes, Excluded] = TransferLearning.Metrics.Fig1BehaviorTrialData();
+assert(~any(Excluded.Mouse==mouse),'FigS1B:ExcludedExample','示例鼠须属于正式分析的保留样本。');
+assert(any(Slopes.Mouse==mouse),'FigS1B:MissingExample','示例鼠缺少正式斜率拟合。');
+Tq = TrialTable(TrialTable.Mouse==mouse & TrialTable.Stimulus=="LightWater",:);
+Tq = Tq(isfinite(Tq.Behavior),:);
+Tq = sortrows(Tq,{'DateTime','BlockUID','TrialIndex'});
 y = double(Tq.Behavior);
-ok = isfinite(y);
-x = double(dtIdx(ok));
-y = y(ok);
-nBlock = max(x);
+TrialsPerBlock = median(groupcounts(Tq.DateTime));
+x = ((0:height(Tq)-1)'+double(Tq.TrialIndex))/TrialsPerBlock;
+nBlock = numel(unique(Tq.DateTime));
 
-fitTL = TransferLearning.FitPenalizedSigmoid(x, y, FixLowerZero = true);
-kTL = fitTL.Slope;
-midTL = fitTL.Midpoint;
-lowTL = fitTL.Lower;
-fprintf('%s：%d block / %d trial；逐 trial 惩罚 sigmoid k=%.2f，midpoint=%.2f。\n', ...
+fitTL = fitglm(x,y,'Distribution','binomial','Link','logit');
+kTL = fitTL.Coefficients.Estimate(2);
+midTL = -fitTL.Coefficients.Estimate(1)/kTL;
+lowTL = 0;
+assert(abs(kTL-Slopes.Slope(Slopes.Mouse==mouse))<1e-8,'FigS1B:SlopeMismatch','示例斜率与正式分析不一致。');
+fprintf('%s：%d block / %d trial；逐 trial sigmoid k=%.2f，midpoint=%.2f。\n', ...
 	mouse, nBlock, numel(x), kTL, midTL);
 
 cMain = TransferLearning.ColorNaive / 255;
@@ -39,11 +41,7 @@ ax1 = axes(fig);
 hold(ax1, 'on');
 
 %块内等间隔铺开，避免同一trial的命中/未命中点重叠。
-xJit = zeros(size(x));
-for bi = 1:nBlock
-	idx = find(x == bi);
-	xJit(idx) = bi - 0.5 + (1:numel(idx))' / (numel(idx) + 1);
-end
+xJit = x;
 scatter(ax1, xJit(y == 0), zeros(sum(y == 0), 1), 6, cDot, 'o', 'filled');
 scatter(ax1, xJit(y == 1), ones(sum(y == 1), 1), 6, cDot, 'o', 'filled');
 xFit = linspace(0.5, nBlock + 0.5, 200)';
@@ -63,7 +61,7 @@ ax1.YTick(ax1.YTick<0|ax1.YTick>1)=[];
 ax1.XTick(ax1.XTick<1)=[];
 svgPath = TransferLearning.StandardFigureSvgPath('English_FigS1B_TrialLevelSigmoidExample.svg');
 print(fig, svgPath, '-dsvg');
-fprintf('Wrote: %s\n', p);
+fprintf('Wrote: %s\n', svgPath);
 
 %% ---------------------------------------------------------------
 function c = iBlend(c, target, w)
