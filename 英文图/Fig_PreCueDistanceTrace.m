@@ -1,5 +1,6 @@
-%% FigS4B_PreCueDistanceTrace.m
-% English FigS4B: PC 轨迹与到 learned trajectory 的距离时间过程。
+% [存档] 旧编号脚本（已去图号，不再对应正式面板），保留代码备查。
+%% Fig_PreCueDistanceTrace.m
+% English Fig (archived): PC 轨迹与到 learned trajectory 的距离时间过程。
 % 左：Fig.4b 左侧样式，cue 前 [-0.5,0] s，黑=Learned hit 均值，灰实/虚=
 % Transfer 高(>0.7)/低(<=0.5)舔水相关 trial。严格只用解释 80% 方差的 PC；
 % 本数据仅需 1–2 个 PC，经确认示例鼠画 PC1–PC2，不额外引入第 3 个 PC。
@@ -7,7 +8,7 @@
 % 纵轴仍是本工程的距离而非文献活动幅度，浅粉带表示实际 cue 时长 0–0.2 s。
 % 示例鼠：Transfer 中 hit/miss 各 >=5、k>=2 且记录细胞最多的鼠。
 %
-% Outputs (SVG): English_FigS4B_PreCueDistanceTrace.svg
+% Outputs (SVG): English_Fig_PreCueDistanceTrace.svg
 % Execution: Keep as a script. Run/F5 in MATLAB Editor.
 
 thisDir = fileparts(mfilename('fullpath'));
@@ -15,7 +16,7 @@ if ~exist('UniExp.DataSet', 'class')
 	prjFile = fullfile(thisDir, '..', 'Transferlearning.prj');
 	if exist(prjFile, 'file'), matlab.project.loadProject(prjFile); end
 end
-S = load(fullfile(thisDir, '..', 'Temp', 'FigS4_PreCueStatePCA_Results.mat'));
+S = load(fullfile(thisDir, '..', 'Temp', 'Fig_PreCueStatePCA_Results.mat'));
 M = S.M;
 
 % 选示例鼠：Transfer 内 hit/miss 均 >=5、80% 方差 PC 至少 2 个，细胞数最多
@@ -24,7 +25,7 @@ for i = 1:numel(M)
 	nH = sum(M(i).YT == 1); nM_ = sum(M(i).YT == 0);
 	if nH >= 5 && nM_ >= 5 && M(i).k >= 2, cand(end+1) = i; end %#ok<SAGROW>
 end
-if isempty(cand), error('FigS4B:NoMouse', '无 hit/miss 均 >=5 且至少 2 个 PC 的鼠。'); end
+if isempty(cand), error('Fig:NoMouse', '无 hit/miss 均 >=5 且至少 2 个 PC 的鼠。'); end
 [~, im] = max([M(cand).nC]);
 iS = cand(im);
 m = M(iS);
@@ -34,7 +35,7 @@ hitColor = [0.66, 0.32, 0.50];
 missColor = [0.82, 0.72, 0.67];
 transferColor = hitColor;
 
-f = figure('Color', 'w', 'Name', 'English FigS4B PreCueDistanceTrace');
+f = figure('Color', 'w', 'Name', 'English Fig (archived) PreCueDistanceTrace');
 f.Units = 'centimeters';
 f.Position(3:4) = [12, 4];
 tl = tiledlayout(f, 1, 2, 'TileSpacing', 'loose', 'Padding', 'compact');
@@ -45,7 +46,7 @@ hold(ax, 'on');
 wF = m.tF >= -0.5 & m.tF <= 0;
 hiT = m.corrT > 0.7; loT = m.corrT <= 0.5 & isfinite(m.corrT);
 if ~any(hiT) || ~any(loT)
-	error('FigS4B:EmptyTrajectoryGroup', '示例鼠在固定阈值下缺少高或低相似 trial。');
+	error('Fig:EmptyTrajectoryGroup', '示例鼠在固定阈值下缺少高或低相似 trial。');
 end
 for j = find(hiT).'
 	tr = squeeze(m.coordsT(j, wF, 1:2));
@@ -92,9 +93,9 @@ xlabel(ax2, 'Time from cue onset (s)');
 ylabel(ax2, 'Distance to learned trajectory');
 iStyleAxes(ax2);
 
-svgPath = TransferLearning.ExportStandardFigure(f, 1, 'English_FigS4B_PreCueDistanceTrace.svg');
+svgPath = TransferLearning.ExportStandardFigure(f, 1, 'English_Fig_PreCueDistanceTrace.svg');
 fprintf('Wrote: %s\n', svgPath);
-assignin('base', 'FigS4B_Mouse', m.Mouse);
+assignin('base', 'Fig_Mouse', m.Mouse);
 
 function iStyleAxes(ax)
 box(ax, 'off');

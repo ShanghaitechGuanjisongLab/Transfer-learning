@@ -1,4 +1,5 @@
-%% FigS4_PreCueStatePCA_Analysis.m
+% [存档] 旧编号脚本（已去图号，不再对应正式面板），保留代码备查。
+%% Fig_PreCueStatePCA_Analysis.m
 % 仿 Nature 2026 (s41586-026-11174-3, Chen et al. "Targeted stimulation of motor
 % cortex ensembles drives learned movements") Fig.3/Fig.4 的口径，在
 % AudioLightBaseline（声水 Learned → 光水 Transfer）上计算"线索前群体状态"量：
@@ -16,7 +17,7 @@
 %     trial 的平均 PC 轨迹；逐 trial 计算 PC 空间欧氏距离 d(t)。
 %   - pre/post distance：d(t) 在 trial(=cue) onset 前 0.5 s / 后 1 s 的均值。
 %   - 与 learned movement 的相似度：文献为 lever 位移与 learned movement 的相关；
-%     本工程 FigS4C 使用舔水率 trace 与 learned 舔水模板的 Pearson r（corrT）；
+%     本工程 Fig 使用舔水率 trace 与 learned 舔水模板的 Pearson r（corrT）；
 %     投影系数 simT 仅保留在缓存中，不再冒充相关系数。
 %   - 解码（Fig.3d 样式）：以线索前 PC 活动为预测量、lasso 回归预测舔水模板相关；
 %     该标量解码是本工程保留的迁移问题，不是文献时间轨迹残差解码的同义复刻。
@@ -25,7 +26,7 @@
 % early-onset 分组只在 Learned block 判定，Transfer 的分组另算（仅用于 S4A 保持性）。
 %
 % Output（缓存，TransferLearning.CachePath，不入 git）：
-%   FigS4_PreCueStatePCA_Results.mat
+%   Fig_PreCueStatePCA_Results.mat
 %     .M    每鼠 struct（坐标/距离/相似度/分组/PSTH）
 %     .P    参数
 %
@@ -266,11 +267,11 @@ end
 %% ---- 3. 缓存 ----
 outDir = fullfile(thisDir, '..', 'Temp');
 if ~exist(outDir, 'dir'), mkdir(outDir); end
-matPath = fullfile(outDir, 'FigS4_PreCueStatePCA_Results.mat');
+matPath = fullfile(outDir, 'Fig_PreCueStatePCA_Results.mat');
 save(matPath, 'M', 'P');
 fprintf('\n缓存：%s（%d 鼠）\n', matPath, nM);
-assignin('base', 'FigS4_M', M);
-assignin('base', 'FigS4_P', P);
+assignin('base', 'Fig_M', M);
+assignin('base', 'Fig_P', P);
 
 %% ========== local functions ==========
 function F = iExtractCueBlock(blk, stim, Tr, Sd, Ed, Td, bs, SIall, DTall, MallSess, P)
@@ -405,7 +406,7 @@ end
 hasOnset = isfinite(onsetT);
 isEarly = hasOnset & onsetT < 0;
 isLate = hasOnset & onsetT >= 0;
-% early 细胞专属的 lick 锁定平均（供 FigS4A tile3，仿 Fig.1c 右）：
+% early 细胞专属的 lick 锁定平均（供 Fig tile3，仿 Fig.1c 右）：
 % mean 跨 early 细胞，SEM 为跨细胞标准误（无 early 细胞时置 NaN）
 if any(isEarly)
 	PSTHmeanE = mean(PSTH(isEarly, :), 1, 'omitnan');
@@ -413,7 +414,7 @@ if any(isEarly)
 else
 	PSTHmeanE = nan(1, nTP); PSTHsemE = nan(1, nTP);
 end
-% 逐细胞 PSTH / SEM / onset 阈值一并返回，供 FigS4A 热图（文献 Fig.1c 左）使用
+% 逐细胞 PSTH / SEM / onset 阈值一并返回，供 Fig 热图（文献 Fig.1c 左）使用
 L = builtin('struct', 'cellUID', F.cellUID, 'tP', tP, ...
 	'PSTHmean', mean(PSTH, 1, 'omitnan'), 'PSTHsem', mean(PSTHsem, 1, 'omitnan'), ...
 	'PSTHmeanE', PSTHmeanE, 'PSTHsemE', PSTHsemE, ...

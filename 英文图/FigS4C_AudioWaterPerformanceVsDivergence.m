@@ -1,4 +1,4 @@
-% 英文图3E2：AudioWater逐block散度与命中率的相关性。
+% 英文图S4C：AudioWater逐block散度与命中率的相关性（由原 Fig3E2 改名占位，样式待后续统一）。
 % 缺少数据、模型或统计量时，运行对应的数据生产脚本。
 % 浅灰线连接同一小鼠的多个block，深灰线与阴影为混合效应模型预测及95%置信区间。
 
@@ -15,7 +15,7 @@ assert(all(isfinite(Trend)) && all(isfinite(CI), 'all'), ...
 	'AudioWater trend prediction contains NaN or Inf.');
 Stat = AudioWaterBlockDivergenceStats;
 
-Figure = figure(Color='w', Name='English Fig3E2 AudioWater learning divergence', Units='centimeters');
+Figure = figure(Color='w', Name='English FigS4C AudioWater learning divergence', Units='centimeters');
 Figure.Position(3:4) = [4, 8];
 hold on;
 box off;
@@ -24,7 +24,7 @@ xlabel('Hit rate');
 ylabel('Divergence');
 title('🔊');
 iPlotTile(AudioWaterBlockDivergence, NewX, Trend, CI, Stat.MedianWithinRho, Stat.WilcoxonP);
-SvgPath = TransferLearning.ExportStandardFigure(Figure, 2, 'English_Fig3E2_AudioWaterPerformanceVsDivergence.svg');
+SvgPath = TransferLearning.ExportStandardFigure(Figure, 2, 'English_FigS4C_AudioWaterPerformanceVsDivergence.svg');
 fprintf('Wrote: %s\n', SvgPath);
 
 function [YFit, YCI] = iPopulationTrend(T, Model, ReferenceSource, NewX)

@@ -1,11 +1,12 @@
-%% FigS4C_PreCueDistanceVsLickSimilarity.m
-% English FigS4C: pre-cue population-state distance vs lick-pattern correlation。
+% [存档] 旧编号脚本（已去图号，不再对应正式面板），保留代码备查。
+%% Fig_PreCueDistanceVsLickSimilarity.m
+% English Fig (archived): pre-cue population-state distance vs lick-pattern correlation。
 % 样式对应文献 Fig.4a/b 右：x=线索前 [-0.5,0] s 的平均轨迹距离，y=运动相关。
 % 本工程纵轴为 corrT，即舔水率 trace（CD2>阈 + 200 ms 平滑）与 Learned hit
 % 舔水模板的 Pearson r；不是投影系数 simT。散点为 Transfer trial，距离鼠内 z
 % 后 pooled；统计只在命令行报告，图内保留文献式散点、拟合线和阶段标签。
 %
-% Outputs (SVG): English_FigS4C_PreCueDistanceVsLickSimilarity.svg
+% Outputs (SVG): English_Fig_PreCueDistanceVsLickSimilarity.svg
 % Execution: Keep as a script. Run/F5 in MATLAB Editor.
 
 thisDir = fileparts(mfilename('fullpath'));
@@ -13,7 +14,7 @@ if ~exist('UniExp.DataSet', 'class')
 	prjFile = fullfile(thisDir, '..', 'Transferlearning.prj');
 	if exist(prjFile, 'file'), matlab.project.loadProject(prjFile); end
 end
-S = load(fullfile(thisDir, '..', 'Temp', 'FigS4_PreCueStatePCA_Results.mat'));
+S = load(fullfile(thisDir, '..', 'Temp', 'Fig_PreCueStatePCA_Results.mat'));
 M = S.M;
 
 % ---- 逐鼠 Spearman rho：文献 Fig.4a/b 右的 x=距离、y=运动相关 ----
@@ -45,7 +46,7 @@ fprintf('pooled（%d trial）：Pearson r=%+.3f p=%.3g；Spearman rho=%+.3f p=%.
 % ---- figure ----
 colorFit = [0.66, 0.32, 0.50];
 colorPoint = 0.65*colorFit + 0.35;
-f = figure('Color', 'w', 'Name', 'English FigS4C PreCueDistanceVsLickSimilarity');
+f = figure('Color', 'w', 'Name', 'English Fig (archived) PreCueDistanceVsLickSimilarity');
 f.Units = 'centimeters';
 f.Position(3:4) = [4.5, 4];
 ax = axes(f);
@@ -61,9 +62,9 @@ ylabel(ax, {'Correlation with', 'learned movement'});
 ylim(ax, [-0.2, 1.05]); set(ax, 'YTick', 0:0.5:1);
 iStyleAxes(ax);
 
-svgPath = TransferLearning.ExportStandardFigure(f, 1, 'English_FigS4C_PreCueDistanceVsLickSimilarity.svg');
+svgPath = TransferLearning.ExportStandardFigure(f, 1, 'English_Fig_PreCueDistanceVsLickSimilarity.svg');
 fprintf('Wrote: %s\n', svgPath);
-assignin('base', 'FigS4C_Rho', struct('perMouse', rhoM, 'pWilcoxon', pR, 'pooledR', rP, 'pooledP', pP));
+assignin('base', 'Fig_Rho', struct('perMouse', rhoM, 'pWilcoxon', pR, 'pooledR', rP, 'pooledP', pP));
 
 function iStyleAxes(ax)
 box(ax, 'off');

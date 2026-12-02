@@ -1,5 +1,6 @@
-%% FigS4A_EarlyOnsetFractionByPhase.m
-% English FigS4A: early-onset 细胞的直观展示与占比，Learned vs Transfer。
+% [存档] 旧编号脚本（已去图号，不再对应正式面板），保留代码备查。
+%% Fig_EarlyOnsetFractionByPhase.m
+% English Fig (archived): early-onset 细胞的直观展示与占比，Learned vs Transfer。
 % 经 PDF 原图核对：Fig.1c 是黑红热图，右侧为 3 个上下排列、无常规坐标轴的
 % 示例细胞子图，每个子图仅一条跨 movement 平均曲线及其 SEM 阴影；Fig.2a
 % 是黑白饼图而非比例条。本图按这些实际元素绘制，不混入其它面板样式。
@@ -8,7 +9,7 @@
 % 示例细胞按 Learned onset 的 25/50/75% 位置客观选取，两阶段显示同一细胞。
 % 饼图比例 = 每鼠 early/全部记录细胞比例的跨鼠均值；mean±SEM 在命令行报告。
 %
-% Outputs (SVG): English_FigS4A_EarlyOnsetFractionByPhase.svg
+% Outputs (SVG): English_Fig_EarlyOnsetFractionByPhase.svg
 % Execution: Keep as a script. Run/F5 in MATLAB Editor.
 
 thisDir = fileparts(mfilename('fullpath'));
@@ -16,8 +17,8 @@ if ~exist('UniExp.DataSet', 'class')
 	prjFile = fullfile(thisDir, '..', 'Transferlearning.prj');
 	if exist(prjFile, 'file'), matlab.project.loadProject(prjFile); end
 end
-matPath = fullfile(thisDir, '..', 'Temp', 'FigS4_PreCueStatePCA_Results.mat');
-genScript = fullfile(thisDir, 'FigS4_PreCueStatePCA_Analysis.m');
+matPath = fullfile(thisDir, '..', 'Temp', 'Fig_PreCueStatePCA_Results.mat');
+genScript = fullfile(thisDir, 'Fig_PreCueStatePCA_Analysis.m');
 if ~isfile(matPath) || ~iCacheHasPerCellPsth(matPath)
 	% 入口脚本自给自足：缓存缺失，或为旧版（无逐细胞 PSTH，画不了热图）时重跑生成器。
 if ~isfile(matPath)
@@ -54,7 +55,7 @@ cCells = [0.93, 0.39, 0.10; 0.95, 0.82, 0.08; 0.48, 0.20, 0.03];
 phaseColor = [0.55, 0.55, 0.55; 0.66, 0.32, 0.50];
 phaseName = ["Learned", "Transfer"];
 
-f = figure('Color', 'w', 'Name', 'English FigS4A EarlyOnsetFractionByPhase');
+f = figure('Color', 'w', 'Name', 'English Fig (archived) EarlyOnsetFractionByPhase');
 f.Units = 'centimeters';
 f.Position(3:4) = [18.2, 12];
 heatPos = [1.35, 4.65, 4.0, 5.35; 9.95, 4.65, 4.0, 5.35];
@@ -120,7 +121,7 @@ end
 % 新问题，应修数据而不是在渲染层用透明度遮掩。
 for ph = 1:2
 	if ~all(isfinite(heat{ph}(:)))
-		error('FigS4A:NaNInHeatmap', '热图矩阵(phase%d)含 %d 个 NaN：严格覆盖率窗口未能消灭缺失数据。', ...
+		error('Fig:NaNInHeatmap', '热图矩阵(phase%d)含 %d 个 NaN：严格覆盖率窗口未能消灭缺失数据。', ...
 			ph, sum(~isfinite(heat{ph}(:))));
 	end
 end
@@ -166,18 +167,18 @@ for ph = 1:2
 		'FontName', 'Arial', 'FontSize', 6, 'Color', 'k');
 end
 
-% ---- 每阶段 3 个示例细胞：与 FigS4B 同一示例鼠，按 Learned onset 的 25/50/75% 选取 ----
+% ---- 每阶段 3 个示例细胞：与 Fig 同一示例鼠，按 Learned onset 的 25/50/75% 选取 ----
 cand = [];
 for i = 1:nM
 	if sum(M(i).YT == 1) >= 5 && sum(M(i).YT == 0) >= 5 && M(i).k >= 2
 		cand(end+1) = i; %#ok<SAGROW>
 	end
 end
-if isempty(cand), error('FigS4A:NoExampleMouse', '无与 FigS4B 兼容的示例鼠。'); end
+if isempty(cand), error('Fig:NoExampleMouse', '无与 Fig 兼容的示例鼠。'); end
 [~, q] = max([M(cand).nC]); iS = cand(q);
 if M(iS).nEarly < 3
 	cand = find([M.nEarly] >= 3);
-	if isempty(cand), error('FigS4A:TooFewEarly', '无至少 3 个 Learned early 细胞的鼠。'); end
+	if isempty(cand), error('Fig:TooFewEarly', '无至少 3 个 Learned early 细胞的鼠。'); end
 	[~, q] = max([M(cand).nC]); iS = cand(q);
 end
 m = M(iS);
@@ -185,7 +186,7 @@ eI = find(m.isEarlyL);
 [~, o] = sort(m.onsetCellL(eI)); eI = eI(o);
 ranks = floor((numel(eI)+1) * [0.25, 0.50, 0.75]);
 selCell = eI(ranks);
-assert(numel(selCell) == 3 && numel(unique(selCell)) == 3, 'FigS4A:ExampleSelection', '示例细胞选择失败。');
+assert(numel(selCell) == 3 && numel(unique(selCell)) == 3, 'Fig:ExampleSelection', '示例细胞选择失败。');
 fprintf('示例细胞：%s，按 Learned onset 百分位取细胞索引 %s（两阶段同一细胞）\n', ...
 	m.Mouse, mat2str(selCell));
 
@@ -206,7 +207,7 @@ for ip = 1:2
 		tr = interp1(m.tP(:), Pc(selCell(j), :).', tC, 'linear', nan);
 		se = interp1(m.tP(:), Sc(selCell(j), :).', tC, 'linear', nan);
 		if ~all(isfinite(tr)) || ~all(isfinite(se))
-			error('FigS4A:NaNInTrace', '示例细胞 PSTH/SEM 在严格显示窗内含 NaN。');
+			error('Fig:NaNInTrace', '示例细胞 PSTH/SEM 在严格显示窗内含 NaN。');
 		end
 		patch(ax, [tC; flipud(tC)], [tr+se; flipud(tr-se)], cCells(j, :), ...
 			'EdgeColor', 'none', 'FaceAlpha', 0.22, 'Clipping', 'off');
@@ -251,13 +252,13 @@ end
 
 % print -dsvg 在本图隐藏坐标尺的 axes 中会漏掉示例曲线；exportgraphics 已验证可完整保留。
 TransferLearning.ApplyStandardExportStyle(f, 1);
-svgPath = TransferLearning.StandardFigureSvgPath('English_FigS4A_EarlyOnsetFractionByPhase.svg');
+svgPath = TransferLearning.StandardFigureSvgPath('English_Fig_EarlyOnsetFractionByPhase.svg');
 exportgraphics(f, svgPath, 'ContentType', 'vector', 'BackgroundColor', 'white');
 fprintf('Wrote: %s\n', svgPath);
-assignin('base', 'FigS4A_Frac', frac);
-assignin('base', 'FigS4A_P', struct('pEarly', pE, 'pLate', pL));
-assignin('base', 'FigS4A_Example', struct('Mouse', m.Mouse, 'CellIndex', selCell));
-assignin('base', 'FigS4A_Pie', struct('MeanPercent', pieMean, 'SemPercent', pieSem));
+assignin('base', 'Fig_Frac', frac);
+assignin('base', 'Fig_P', struct('pEarly', pE, 'pLate', pL));
+assignin('base', 'Fig_Example', struct('Mouse', m.Mouse, 'CellIndex', selCell));
+assignin('base', 'Fig_Pie', struct('MeanPercent', pieMean, 'SemPercent', pieSem));
 
 %% ========== local functions ==========
 function iDrawEarlyPie(ax, pct)
@@ -293,7 +294,7 @@ end
 
 function iRunGeneratorScript(genScript)
 if ~isfile(genScript)
-	error('FigS4A:NoGenerator', 'Generator script not found: %s', genScript);
+	error('Fig:NoGenerator', 'Generator script not found: %s', genScript);
 end
 oldDir = pwd;
 try

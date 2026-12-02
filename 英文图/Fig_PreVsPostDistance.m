@@ -1,10 +1,11 @@
-%% FigS4E_PreVsPostDistance.m
-% English FigS4E: correlation between pre-cue and post-cue trajectory distance。
+% [存档] 旧编号脚本（已去图号，不再对应正式面板），保留代码备查。
+%% Fig_PreVsPostDistance.m
+% English Fig (archived): correlation between pre-cue and post-cue trajectory distance。
 % 样式对应 Fig.4c / ED Fig.9b：Transfer 在上、Learned 在下，散点+拟合线。
 % pre=[-0.5,0] s，post=[0,1] s（文献口径）；两阶段 pooled 散点使用鼠内 z。
 % pooled Pearson 与逐鼠统计只在命令行报告，不在图内添加文献没有的统计文本。
 %
-% Outputs (SVG): English_FigS4E_PreVsPostDistance.svg
+% Outputs (SVG): English_Fig_PreVsPostDistance.svg
 % Execution: Keep as a script. Run/F5 in MATLAB Editor.
 
 thisDir = fileparts(mfilename('fullpath'));
@@ -12,7 +13,7 @@ if ~exist('UniExp.DataSet', 'class')
 	prjFile = fullfile(thisDir, '..', 'Transferlearning.prj');
 	if exist(prjFile, 'file'), matlab.project.loadProject(prjFile); end
 end
-S = load(fullfile(thisDir, '..', 'Temp', 'FigS4_PreCueStatePCA_Results.mat'));
+S = load(fullfile(thisDir, '..', 'Temp', 'Fig_PreCueStatePCA_Results.mat'));
 M = S.M;
 
 phaseName = ["Learned", "Transfer"];
@@ -40,7 +41,7 @@ for ip = 1:2
 		phaseName(ip), r, p, median(rm), sum(rm > 0), numel(rm), pW);
 end
 
-f = figure('Color', 'w', 'Name', 'English FigS4E PreVsPostDistance');
+f = figure('Color', 'w', 'Name', 'English Fig (archived) PreVsPostDistance');
 f.Units = 'centimeters';
 f.Position(3:4) = [5, 8];
 tl = tiledlayout(f, 2, 1, 'TileSpacing', 'loose', 'Padding', 'compact');
@@ -67,9 +68,9 @@ for ip = 1:2
 	iStyleAxes(ax);
 end
 
-svgPath = TransferLearning.ExportStandardFigure(f, 1, 'English_FigS4E_PreVsPostDistance.svg');
+svgPath = TransferLearning.ExportStandardFigure(f, 1, 'English_Fig_PreVsPostDistance.svg');
 fprintf('Wrote: %s\n', svgPath);
-assignin('base', 'FigS4E_Stats', stats);
+assignin('base', 'Fig_Stats', stats);
 
 function iStyleAxes(ax)
 box(ax, 'off');

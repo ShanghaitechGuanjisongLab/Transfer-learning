@@ -1,12 +1,13 @@
-%% FigS4F_DecodeLickFromPreCueState.m
-% English FigS4F: decoding learned lick pattern from pre-cue population state。
+% [存档] 旧编号脚本（已去图号，不再对应正式面板），保留代码备查。
+%% Fig_DecodeLickFromPreCueState.m
+% English Fig (archived): decoding learned lick pattern from pre-cue population state。
 % 仅复刻 Fig.3d 右侧四组 box-and-whisker 样式：median/IQR、whisker、均值 +；
 % 不画文献没有的逐鼠散点，也不复刻与本实验流程不同的左侧解码示意图。
 % 科学量按确认保留本工程版本：train=80% Learned 的线索前 PC 均值，test=20%
 % Learned+Transfer，目标=每 trial 舔水模板相关；文献则是神经/运动时间轨迹残差，
 % 两者不是同义检验。λ 由训练集内 5 折 CV 选，shuffle=测试目标置换 200 次。
 %
-% Outputs (SVG): English_FigS4F_DecodeLickFromPreCueState.svg
+% Outputs (SVG): English_Fig_DecodeLickFromPreCueState.svg
 % Execution: Keep as a script. Run/F5 in MATLAB Editor.
 
 thisDir = fileparts(mfilename('fullpath'));
@@ -14,7 +15,7 @@ if ~exist('UniExp.DataSet', 'class')
 	prjFile = fullfile(thisDir, '..', 'Transferlearning.prj');
 	if exist(prjFile, 'file'), matlab.project.loadProject(prjFile); end
 end
-S = load(fullfile(thisDir, '..', 'Temp', 'FigS4_PreCueStatePCA_Results.mat'));
+S = load(fullfile(thisDir, '..', 'Temp', 'Fig_PreCueStatePCA_Results.mat'));
 M = S.M;
 
 ok = isfinite([M.decR]) | isfinite([M.decRheld]);
@@ -33,7 +34,7 @@ fprintf('  Transfer:         中位 r=%+.3f vs shuffle p=%.4g %s；vs 0 p=%.4g %
 % ---- figure（仿 Fig.3d 右：四组 box-and-whisker，mean 用 +，不画逐鼠散点）----
 groupColor = [0.55, 0.55, 0.55; 0.72, 0.72, 0.72; ...
 	0.66, 0.32, 0.50; 0.80, 0.63, 0.72];
-f = figure('Color', 'w', 'Name', 'English FigS4F DecodeLickFromPreCueState');
+f = figure('Color', 'w', 'Name', 'English Fig (archived) DecodeLickFromPreCueState');
 f.Units = 'centimeters';
 f.Position(3:4) = [5, 4];
 ax = axes(f);
@@ -49,9 +50,9 @@ set(ax, 'XTick', 1:4, 'XTickLabel', ["Learned"; "shuffled"; "Transfer"; "shuffle
 ylabel(ax, 'Prediction accuracy (r)');
 iStyleAxes(ax);
 
-svgPath = TransferLearning.ExportStandardFigure(f, 1, 'English_FigS4F_DecodeLickFromPreCueState.svg');
+svgPath = TransferLearning.ExportStandardFigure(f, 1, 'English_Fig_DecodeLickFromPreCueState.svg');
 fprintf('Wrote: %s\n', svgPath);
-assignin('base', 'FigS4F_Stats', struct('held', g1, 'heldSh', g2, 'tr', g3, 'trSh', g4, ...
+assignin('base', 'Fig_Stats', struct('held', g1, 'heldSh', g2, 'tr', g3, 'trSh', g4, ...
 	'pHeldVsShuf', pH, 'pTrVsShuf', pT, 'pTrVsZero', p0));
 
 function iStyleAxes(ax)

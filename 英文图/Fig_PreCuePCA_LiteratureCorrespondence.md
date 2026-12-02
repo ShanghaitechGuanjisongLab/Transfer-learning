@@ -1,4 +1,4 @@
-本文档记录英文图 FigS4 系列（`英文图/FigS4A~F_*.m`，数据管线 `英文图/FigS4_PreCueStatePCA_Analysis.m`）与 Chen et al., *Targeted stimulation of motor cortex ensembles drives learned movements*, Nature 2026（doi:10.1038/s41586-026-11174-3，下文简称“文献”）的对应关系。2026-10-25 初次重做，2026-10-26 再按 PDF 原图复核并纠正 A 的配色、示例曲线与饼图。只保留文献已有的图型与视觉元素，不加入总标题、装饰性标记或图内统计标题。文献科学量明显适用的口径已直接校正；不适用的部分保留本工程科学量，并在下文明确标为“样式对应”，不称为同义复现。
+本文档记录英文图 pre-cue PCA 系列（原 FigS4，已去编号存档）（`英文图/Fig_*.m`，数据管线 `英文图/Fig_PreCueStatePCA_Analysis.m`）与 Chen et al., *Targeted stimulation of motor cortex ensembles drives learned movements*, Nature 2026（doi:10.1038/s41586-026-11174-3，下文简称“文献”）的对应关系。2026-10-25 初次重做，2026-10-26 再按 PDF 原图复核并纠正 A 的配色、示例曲线与饼图。只保留文献已有的图型与视觉元素，不加入总标题、装饰性标记或图内统计标题。文献科学量明显适用的口径已直接校正；不适用的部分保留本工程科学量，并在下文明确标为“样式对应”，不称为同义复现。
 
 | 本图 panel | 文献样式来源 | 对应边界 | 当前实现要点 |
 |---|---|---|---|

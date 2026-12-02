@@ -1,11 +1,12 @@
-%% FigS4D_PreCueDistanceVsBehavior.m
-% English FigS4D: pre-cue population-state distance 与 trial outcome。
+% [存档] 旧编号脚本（已去图号，不再对应正式面板），保留代码备查。
+%% Fig_PreCueDistanceVsBehavior.m
+% English Fig (archived): pre-cue population-state distance 与 trial outcome。
 % 左：Fig.5a/b 的 bar(mean±SEM)+逐鼠点样式；纵轴仍为本工程线索前距离。
 % 右：ED Fig.9d 的四分位均值点±横纵 SEM + 平滑 logistic 曲线；分箱点不连线。
 % 文献 initial state 是 movement/no-movement decoder 输出；本工程 Learned 几乎全
 % hit，无法直接套用该训练，故保留预先确认的描述性量“线索前距离”而非同义复刻。
 %
-% Outputs (SVG): English_FigS4D_PreCueDistanceVsBehavior.svg
+% Outputs (SVG): English_Fig_PreCueDistanceVsBehavior.svg
 % Execution: Keep as a script. Run/F5 in MATLAB Editor.
 
 thisDir = fileparts(mfilename('fullpath'));
@@ -13,7 +14,7 @@ if ~exist('UniExp.DataSet', 'class')
 	prjFile = fullfile(thisDir, '..', 'Transferlearning.prj');
 	if exist(prjFile, 'file'), matlab.project.loadProject(prjFile); end
 end
-S = load(fullfile(thisDir, '..', 'Temp', 'FigS4_PreCueStatePCA_Results.mat'));
+S = load(fullfile(thisDir, '..', 'Temp', 'Fig_PreCueStatePCA_Results.mat'));
 M = S.M;
 
 hitColor = [0.66, 0.32, 0.50];
@@ -56,7 +57,7 @@ fprintf('三分位命中率：low %.3f mid %.3f high %.3f；Friedman p=%.4g；hi
 	mean(Rm(:,1)), mean(Rm(:,2)), mean(Rm(:,3)), pF, median(Rm(:,3)-Rm(:,1)), pHL, iifS(hHL==1,'(显著)','(不显著)'));
 
 % ---- figure（左仿 Fig.5a/b bar+dot；右仿 ED Fig.9d 分箱概率 + 拟合曲线）----
-f = figure('Color', 'w', 'Name', 'English FigS4D PreCueDistanceVsBehavior');
+f = figure('Color', 'w', 'Name', 'English Fig (archived) PreCueDistanceVsBehavior');
 f.Units = 'centimeters';
 f.Position(3:4) = [9, 4];
 tl = tiledlayout(f, 1, 2, 'TileSpacing', 'loose', 'Padding', 'compact');
@@ -119,9 +120,9 @@ ylabel(ax2, 'Movement probability');
 ylim(ax2, [0, 1]); set(ax2, 'YTick', 0:0.5:1);
 iStyleAxes(ax2);
 
-svgPath = TransferLearning.ExportStandardFigure(f, 1, 'English_FigS4D_PreCueDistanceVsBehavior.svg');
+svgPath = TransferLearning.ExportStandardFigure(f, 1, 'English_Fig_PreCueDistanceVsBehavior.svg');
 fprintf('Wrote: %s\n', svgPath);
-assignin('base', 'FigS4D_Stats', struct('pWilcoxon', pW, 'pFriedman', pF, 'pHighLow', pHL, ...
+assignin('base', 'Fig_Stats', struct('pWilcoxon', pW, 'pFriedman', pF, 'pHighLow', pHL, ...
 	'pLogistic', pGlm, 'Rm', Rm, 'dH', dH, 'dMs', dMs));
 
 function iStyleAxes(ax)
