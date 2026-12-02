@@ -1,7 +1,7 @@
 % FigS1D：延迟与无延迟声→光迁移的Blocks to 50%和sigmoid slope柱图。
 % Undelayed使用ALPureBehavior纯行为队列；Delayed使用A2L_L_0928。
-% Blocks to 50%由每鼠会话级命中率计算；sigmoid slope由每鼠逐trial二值结果拟合。
-% sigmoid下限固定0、上限固定1，含Jeffreys/Fisher信息惩罚和log(k)弱惩罚。
+% Blocks to 50%由每鼠会话级命中率计算。
+% sigmoid slope采用真正逐trial顺序的无惩罚拟合，排除多实验Stimulus block鼠和完全阶跃鼠。
 % 两项指标均采用非配对ranksum检验。
 %
 % 输出（SVG）：
@@ -52,14 +52,24 @@ for k = 1:2
 	end
 end
 
-slopeTbl = iTrialLevelSlope(allSessions, DSu, DSd);
-slope = table(slopeTbl.Group, slopeTbl.Mouse, slopeTbl.Slope, ...
-	'VariableNames', {'Group', 'Mouse', 'Slope'});
+TrialU = DSu{1}.TableQuery(["Mouse","DateTime","BlockUID","TrialIndex","Stimulus","Behavior"],Stimulus=["LightWater","AudioWater"]);
+TrialU = TrialU(ismember(TrialU.DateTime,Tu.DateTime),:);
+TrialU.Group = repmat("Undelayed",height(TrialU),1);
+TrialU.Source = repmat("ALPureBehavior",height(TrialU),1);
+TrialD = DSd{1}.TableQuery(["Mouse","DateTime","BlockUID","TrialIndex","Stimulus","Behavior"],Stimulus=["LightLearnWater","LightLearnWaterAlways","AudioLearnWater","AudioLearnWaterAlways"]);
+TrialD = TrialD(ismember(TrialD.DateTime,Td.DateTime),:);
+TrialD.Group = repmat("Delayed",height(TrialD),1);
+TrialD.Source = repmat("A2L_L_0928",height(TrialD),1);
+TrialD.Stimulus(TrialD.Stimulus=="AudioLearnWater" | TrialD.Stimulus=="AudioLearnWaterAlways") = "AudioWater";
+TrialD.Stimulus(ismember(TrialD.Stimulus,["LightLearnWater","LightLearnWaterAlways"])) = "LightWater";
+TrialTable = [TrialU;TrialD];
+[slopeTbl,~,excludedMice] = TransferLearning.Metrics.ContinuousTrialSlopePerMouse(TrialTable,ExcludeMixedStimulus=true);
+slope = table(slopeTbl.Group,slopeTbl.Mouse,slopeTbl.Slope,'VariableNames',{'Group','Mouse','Slope'});
+assignin('base','FigS1D_ContinuousTrialSlopes',slopeTbl);
+assignin('base','FigS1D_ExcludedMice',excludedMice);
 for k = 1:2
 	s = slopeTbl.Slope(slopeTbl.Group == cohorts(k));
-	fprintf('  %-10s slope n=%d（共 %d 只鼠，其中 %d 只不足 2 个 block）\n', cohorts(k), ...
-		numel(s), numel(unique(allSessions.Mouse(allSessions.Group == cohorts(k)))), ...
-		numel(unique(allSessions.Mouse(allSessions.Group == cohorts(k)))) - numel(s));
+	fprintf('  %-10s slope n=%d（原队列 %d 只鼠）\n',cohorts(k),numel(s),numel(unique(allSessions.Mouse(allSessions.Group == cohorts(k)))));
 end
 
 V = cell(1, 2);
@@ -103,76 +113,6 @@ print(fb, svgPath, '-dsvg');
 fprintf('Wrote: %s\n', svgPath);
 
 %% ================= 局部函数 =================
-function T = iTrialLevelSlope(allSessions, dsUndelayed, dsDelayed)
-T = table(strings(0, 1), strings(0, 1), zeros(0, 1), zeros(0, 1), false(0, 1), ...
-	'VariableNames', {'Group', 'Mouse', 'NTrials', 'Slope', 'AtSlopeBoundary'});
-cohortsU = unique(string(allSessions.Group), 'stable');
-for ic = 1:numel(cohortsU)
-	g = cohortsU(ic);
-	if g == "Undelayed"
-		dsList = dsUndelayed;
-		stims = "LightWater";
-	else
-		dsList = dsDelayed;
-		stims = ["LightLearnWater", "LightLearnWaterAlways"];
-	end
-	Sg = allSessions(allSessions.Group == g, :);
-	ms = unique(string(Sg.Mouse), 'stable');
-	for im = 1:numel(ms)
-		m = ms(im);
-		S = Sg(Sg.Mouse == m, :);
-		dt = datetime(S.DateTime);
-		if ~isempty(dt.TimeZone), dt.TimeZone = ''; end
-		blk = double(S.Block);
-		best = [];
-		bestN = 0;
-		for j = 1:numel(dsList)
-			Tq = iQueryTrials(dsList{j}, m, stims);
-			if isempty(Tq), continue; end
-			tDT = datetime(Tq.DateTime);
-			if ~isempty(tDT.TimeZone), tDT.TimeZone = ''; end
-			y = double(Tq.Behavior);
-			[~, loc] = ismember(tDT, dt);
-			ok = isfinite(y) & loc > 0;
-			if nnz(ok) > bestN
-				bestN = nnz(ok);
-				best = struct('x', blk(loc(ok)), 'y', y(ok));
-			end
-		end
-		if isempty(best) || bestN < 2 || numel(unique(best.x)) < 2
-			continue;
-		end
-		fit = TransferLearning.FitPenalizedSigmoid(best.x, best.y, FixLowerZero = true);
-		T = [T; table(g, m, bestN, fit.Slope, fit.AtSlopeBoundary, ...
-			'VariableNames', {'Group', 'Mouse', 'NTrials', 'Slope', 'AtSlopeBoundary'})]; %#ok<AGROW>
-	end
-end
-end
-
-function Tq = iQueryTrials(DS, mouseName, stims)
-Tq = table();
-for s = stims
-	t = table();
-	try
-		t = DS.TableQuery(["Mouse", "DateTime", "Stimulus", "Behavior"], ...
-			Mouse = mouseName, Stimulus = s);
-	catch
-		try
-			t = DS.TableQuery(["Mouse", "DateTime", "Stimulus", "Performance"], ...
-				Mouse = mouseName, Stimulus = s);
-			if ~isempty(t)
-				t.Behavior = t.Performance;
-			end
-		catch
-			t = table();
-		end
-	end
-	if ~isempty(t)
-		Tq = [Tq; t]; %#ok<AGROW>
-	end
-end
-end
-
 function [PLine, PText] = iBarPair(ax, va, vb, fills, edgeCol, grpLabels, pVal, ylab)
 hold(ax, 'on');
 y = [mean(va), mean(vb)];
@@ -200,23 +140,6 @@ PText.Tag="PText";
 box(ax, 'off');
 end
 
-function iFixBarWidths(f, figWmm, lw)
-drawnow;
-fpx = getpixelposition(f);
-barWmm = 3.0;
-capHalfMm = 0.95;
-for ax = findall(f, 'Type', 'axes').'
-	apx = getpixelposition(ax);
-	axesWmm = apx(3) / fpx(3) * figWmm;
-	xSpan = diff(ax.XLim);
-	set(findall(ax, 'Type', 'bar'), 'BarWidth', barWmm * xSpan / axesWmm);
-	delete(findall(ax, 'Type', 'line', '-regexp', 'Tag', '^barWhisker|^barCap'));
-	D = getappdata(ax, 'BarPairData');
-	iDrawErrorBars(ax, D.y, D.e, D.cols, capHalfMm * xSpan / axesWmm, lw);
-end
-drawnow;
-end
-
 function iDrawErrorBars(ax, y, e, cols, capHalf, lw)
 if nargin < 6
 	lw = 1;
@@ -228,13 +151,6 @@ for k = 1:2
 	plot(ax, [k - capHalf, k, k + capHalf], [yTopBar yTopBar yTopBar], '-', ...
 		'Color', cols(k, :), 'LineWidth', lw, 'Tag', 'barCap');
 end
-end
-
-function iExactPaper(f, wCm, hCm)
-f.PaperUnits = 'centimeters';
-f.PaperSize = [wCm hCm];
-f.PaperPosition = [0 0 wCm hCm];
-f.PaperPositionMode = 'manual';
 end
 
 function half = iBlocksToHalf(x, y)

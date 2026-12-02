@@ -4,8 +4,8 @@
 % and ribbons are population mixed-effects estimates and 95% CIs.
 
 thisDir = fileparts(mfilename('fullpath'));
-lightWaterProducer = fullfile(thisDir, 'Fig3E_LightWater_BlockDivergenceData.m');
-audioWaterProducer = fullfile(thisDir, 'Fig3E_AudioWater_BlockDivergenceData.m');
+lightWaterProducer = fullfile(thisDir, 'BlockDivergenceData_LightWater.m');
+audioWaterProducer = fullfile(thisDir, 'BlockDivergenceData_AudioWater.m');
 lightWaterVariables = {'LightWaterBlockDivergence', 'LightWaterBlockDivergenceStats', 'LightWaterBlockDivergenceModels'};
 audioWaterVariables = {'AudioWaterBlockDivergence', 'AudioWaterBlockDivergenceStats', 'AudioWaterBlockDivergenceModel'};
 if ~all(cellfun(@(name) evalin('base', sprintf('exist(''%s'', ''var'')', name)), lightWaterVariables))

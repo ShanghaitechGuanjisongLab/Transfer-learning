@@ -1,5 +1,6 @@
-% 英文图4C：Transfer响应异质性与纯trial MLE Sigmoid学习斜率的相关性。
-% 斜率无Jeffreys或弱先验惩罚；下渐近线固定为0，异质性按MOp2/3与MOp5分层。
+% 英文图4C：Transfer响应异质性与真正逐trial顺序Sigmoid学习斜率的相关性。
+% 斜率为无惩罚、无平滑的二项logit MLE；自变量为累计trial序号/每block trial数。
+% 排除LightWater/AudioWater混合鼠和完全阶跃鼠；异质性仍按MOp2/3与MOp5分层。
 
 transferMouseAllow = ["vtf0233"; "vtf0352"; "vtf0353"; "vtf0354"; "vtf1233"; "yqn0133"; "yqn0411"; "yqn1018"];
 
@@ -20,11 +21,13 @@ ALB = TransferLearning.AudioLightBaseline();
 trialSessions = TransferLearning.DelayComparison.CohortBlocks("UndelayedRecordingTransfer");
 trialSessions.Mouse = string(trialSessions.Mouse);
 trialSessions = trialSessions(ismember(trialSessions.Mouse, transferMouseAllow), :);
-sigmoidFitTable = iFitTrialMLEPerMouse(ALB, trialSessions);
-if isempty(sigmoidFitTable)
-	error('Fig3E:NoSigmoidFits', 'No per-mouse unpenalized trial MLE fit could be computed.');
-end
-assert(all(sigmoidFitTable.Lower == 0 & sigmoidFitTable.Upper == 1 & sigmoidFitTable.Slope <= 200), 'Sigmoid拟合约束不符合纯trial MLE口径。');
+trialTable = ALB.TableQuery(["Mouse","DateTime","BlockUID","TrialUID","TrialIndex","Stimulus","Behavior"],Stimulus=["LightWater","AudioWater"]);
+trialTable = trialTable(ismember(trialTable.DateTime,trialSessions.DateTime),:);
+trialTable.Group = repmat("Transfer",height(trialTable),1);
+trialTable.Source = repmat("AudioLightBaseline",height(trialTable),1);
+[sigmoidFitTable,~,excludedMice] = TransferLearning.Metrics.ContinuousTrialSlopePerMouse(trialTable);
+assert(isempty(excludedMice),'Fig4C:UnexpectedExcludedMice','Fig4C队列出现混合block或完全阶跃鼠，请检查筛选。');
+assignin('base','Fig4C_ContinuousTrialSlopes',sigmoidFitTable);
 
 layers = ["MOp2/3"; "MOp5"];
 layerLabels = ["L2/3"; "L5"];
@@ -113,69 +116,6 @@ allAxes = findall(f, 'Type', 'axes');
 TransferLearning.ApplyStandardExportStyle(f, 1);
 MATLAB.Graphics.UnifyAxesLims(axAll(:), @ylim);
 print(f, svgPath, '-dsvg');
-
-function Fit = iFitTrialMLEPerMouse(DS, Sessions)
-Mice = unique(string(Sessions.Mouse), 'stable');
-Slope = nan(numel(Mice), 1);
-Midpoint = nan(numel(Mice), 1);
-RSquared = nan(numel(Mice), 1);
-for MouseIndex = 1:numel(Mice)
-	Mouse = Mice(MouseIndex);
-	MouseSessions = Sessions(string(Sessions.Mouse) == Mouse, :);
-	DateTimes = unique(MouseSessions.DateTime, 'sorted');
-	TrialTable = DS.TableQuery(["Mouse", "DateTime", "Stimulus", "Behavior"], Mouse=Mouse, Stimulus="LightWater");
-	TrialTimes = datetime(TrialTable.DateTime);
-	if ~isempty(TrialTimes.TimeZone)
-		TrialTimes.TimeZone = '';
-	end
-	[IsSelected, SessionLocation] = ismember(TrialTimes, DateTimes);
-	Behavior = double(TrialTable.Behavior);
-	Use = IsSelected & isfinite(Behavior);
-	if nnz(Use) < 2 || numel(unique(SessionLocation(Use))) < 2
-		continue;
-	end
-	X = double(SessionLocation(Use));
-	Y = Behavior(Use);
-	[FitParams, Predicted] = iFitTrialMLE(X, Y);
-	Slope(MouseIndex) = exp(min(FitParams(1), log(200)));
-	Midpoint(MouseIndex) = FitParams(2);
-	ResidualSS = sum((Y - Predicted).^2);
-	TotalSS = sum((Y - mean(Y)).^2);
-	if TotalSS > 0
-		RSquared(MouseIndex) = 1 - ResidualSS / TotalSS;
-	end
-end
-Keep = isfinite(Slope);
-Fit = table(repmat("Transfer", nnz(Keep), 1), Mice(Keep), zeros(nnz(Keep), 1), ones(nnz(Keep), 1), Slope(Keep), Midpoint(Keep), RSquared(Keep), VariableNames={'Group','Mouse','Lower','Upper','Slope','Midpoint','RSquared'});
-end
-
-function [BestParams, Predicted] = iFitTrialMLE(X, Y)
-% 逐trial纯二项极大似然，不加Jeffreys或弱先验；多起点确定性优化。
-Starts = [log(0.2), median(X); log(0.8), median(X); log(2), median(X); log(6), median(X)];
-BestObjective = inf;
-BestParams = [NaN, NaN];
-Options = optimset('Display', 'off', 'MaxFunEvals', 5000, 'MaxIter', 2000);
-for StartIndex = 1:size(Starts, 1)
-	Params = fminsearch(@(P)iTrialNLL(P, X, Y), Starts(StartIndex, :), Options);
-	Objective = iTrialNLL(Params, X, Y);
-	if isfinite(Objective) && Objective < BestObjective
-		BestObjective = Objective;
-		BestParams = Params;
-	end
-end
-Predicted = iTrialSigmoid(BestParams, X);
-end
-
-function Objective = iTrialNLL(Params, X, Y)
-Probability = iTrialSigmoid(Params, X);
-Probability = min(max(Probability, 1e-12), 1 - 1e-12);
-Objective = -sum(Y .* log(Probability) + (1 - Y) .* log(1 - Probability));
-end
-
-function Probability = iTrialSigmoid(Params, X)
-Slope = exp(min(Params(1), log(200)));
-Probability = 1 ./ (1 + exp(-Slope .* (X - Params(2))));
-end
 
 function SelectedSessions = iPreCeilingSessions(Sessions)
 Sessions = sortrows(Sessions, {'Mouse', 'DateTime'});

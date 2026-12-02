@@ -3,10 +3,10 @@
 % 版式照 英文图/Fig_MetricBars_Pairwise.m：每指标一张 18×40 mm 小图、6 pt、
 %   柱宽 3 mm、单向手绘误差棒、PLine 星号置于柱顶。
 %
-% 数据口径与 英文图/Fig4E_THInhibitVs12h_PenalizedSigmoidSlopeHistogram.m 完全一致：
+% 数据队列：
 %   12 h = BuildIntervalBehaviorCurves() 里 Group=="12h"（全部 12-h 行为队列）
 %   TH   = BuildTHInhibitTrialTable()（成像鼠）+ BuildPOBehaviorTrialTable()（纯行为鼠）
-%   slope = 逐 trial 惩罚 sigmoid（FixLowerZero），ComparePenalizedSigmoidSlopes 每鼠 Slope
+%   slope = 真正逐trial顺序的无惩罚sigmoid，排除LightWater/AudioWater混合鼠和完全阶跃鼠
 %   FirstPerf / BlocksToHalf 由逐鼠逐 block 命中率算（与 Metrics.PerMouseSessionSummary 同定义）
 %   检验：非配对 ranksum（同 Fig1 柱图口径）
 %
@@ -23,13 +23,16 @@ controlTrials = innerjoin(controlTrials, ...
 	'Keys', {'Group', 'Mouse', 'DateTime'});
 thImagingTrials = TransferLearning.BuildTHInhibitTrialTable();
 thBehaviorTrials = TransferLearning.BuildPOBehaviorTrialTable();
-commonVariables = {'Group', 'Mouse', 'DateTime', 'Block', 'Behavior', 'Source'};
+commonVariables = {'Group', 'Mouse', 'DateTime', 'Block', 'Behavior', 'Source', 'TrialIndex', 'BlockUID'};
 trialTable = [controlTrials(:, commonVariables); ...
 	thImagingTrials(:, commonVariables); thBehaviorTrials(:, commonVariables)];
+trialTable.Stimulus = repmat("LightWater",height(trialTable),1);
 
-% slope（逐 trial 惩罚 sigmoid）
-R = TransferLearning.ComparePenalizedSigmoidSlopes(50000, trialTable, FixLowerZero = true);
-PM = R.PerMouse;
+% slope（真正逐trial顺序的无惩罚sigmoid，排除混合鼠和完全阶跃鼠）
+[PM,~,excludedMice] = TransferLearning.Metrics.ContinuousTrialSlopePerMouse(trialTable);
+PM.FitEligible = ~PM.AtSlopeBoundary;
+assignin('base','Fig5F_ContinuousTrialSlopes',PM);
+assignin('base','Fig5F_ExcludedMice',excludedMice);
 gName = ["12h", "THInhibit"];      % 数据里的原始组名，不改筛选键
 gLabel = ["Control", "TH"];       % 图上的组名
 

@@ -1,15 +1,15 @@
 % 英文图1C：Naive、12 h、7 d三个队列的三项逐鼠行为指标。
-% 每项指标输出一张三条柱的BarScatterCompare图，仅比较相邻的Naive–12 h与12 h–7 d。
-% 数据与逐trial惩罚Sigmoid斜率沿用LightWaterMetricData；P值为组间双侧秩和检验。
+% Naive和12 h纳入成像与纯行为队列；7 d为Vacation7。
+% 学习斜率采用真正逐trial顺序的无惩罚sigmoid，排除含多Stimulus block的整鼠和完全阶跃鼠。
+% 首block与Blocks to 50%沿用同批会话的逐鼠汇总；组间比较为双侧秩和检验。
 
 if ~exist('TransferLearning', 'class')
 	ThisDir = fileparts(mfilename('fullpath'));
 	matlab.project.loadProject(fullfile(ThisDir, '..', 'Transferlearning.prj'));
 end
 
-D = TransferLearning.Metrics.LightWaterMetricData(ForceRebuild=false);
-Summ = D.Summ;
-Slope = D.Slope;
+[Sess, TrialTable, Slope, Excluded] = TransferLearning.Metrics.Fig1BehaviorTrialData();
+Summ = TransferLearning.Metrics.PerMouseSessionSummary(Sess);
 GroupNames = ["Naive", "Transfer", "7dayTransfer"];
 GroupLabels = ["Naive", "12 h", "7 d"];
 Colors = [TransferLearning.ColorNaive; TransferLearning.Color12h; TransferLearning.Color7d] / 255;
@@ -21,6 +21,9 @@ PairIndices = [1, 2; 2, 3];
 Figures = gobjects(1, numel(MetricNames));
 Stats = table();
 SvgPaths = strings(1, numel(MetricNames));
+assignin('base','Fig1C_ContinuousTrialSlopes',Slope);
+assignin('base','Fig1C_ExcludedMice',Excluded);
+assignin('base','Fig1C_TrialTable',TrialTable);
 %%
 
 for MetricIndex = 1:numel(MetricNames)

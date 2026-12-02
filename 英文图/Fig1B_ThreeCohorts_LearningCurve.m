@@ -1,8 +1,7 @@
-% Fig1 三组光水学习曲线（与 Fig1_MetricBars_* 完全同一数据源）
+% Fig1 三组光水学习曲线（与 Fig1C 完全同一数据源）
 %
-% 队列：TransferLearning.BehaviorSessions.LightWaterLearningSessions（undelayed 成像队列）
-%       Naive / Transfer(12 h) / 7dayTransfer(7 d)，与 bar 图逐鼠指标同源。
-% 数据：TransferLearning.Metrics.LightWaterMetricData 的缓存 Sess 表
+% 队列：Naive与12 h包含成像及纯行为；7 d为Vacation7。
+% 数据：TransferLearning.Metrics.Fig1BehaviorTrialData 的 Sess 表。
 %       （Session = 每鼠按时间排序的会话序号，即 block）。
 %
 % 样式：每 block 跨鼠 mean ± SEM，用**阴影带**（vector patch）表示；
@@ -20,9 +19,8 @@ for g = 1:nG
 	edgeColor(g, :) = groupColor(g, :);
 end
 
-%% 数据（缓存；结构改动后置 ForceRebuild=true）
-D = TransferLearning.Metrics.LightWaterMetricData(ForceRebuild = false);
-Sess = D.Sess;
+%% 数据（与Fig1C相同的成像+纯行为会话表）
+[Sess, ~, ~, ~] = TransferLearning.Metrics.Fig1BehaviorTrialData();
 
 nG = numel(groupOrder);
 X = cell(nG, 1); MU = cell(nG, 1); SEM = cell(nG, 1); FIT = cell(nG, 1);
