@@ -23,39 +23,25 @@ end
 Div = iBuildTransferDivergenceTable(ALB, string(R.Mouse), R.DateTimeTransfer, idx0, idx1s);
 M = outerjoin(R(:, {'Mouse','DateTimeTransfer','Reactivation'}), Div, 'Keys', 'Mouse', 'MergeKeys', true, 'Type', 'left');
 
-dotColor = TransferLearning.Color12h / 255;
-fitColor = TransferLearning.Curve12h / 255;
+ReactivationColor = TransferLearning.ColorReactivated / 255;
 %% 
 
 f = figure('Color', 'w', 'Name', 'English Fig3 transfer divergence vs reactivation');
 f.Units = 'centimeters';
-f.Position(3:4) = [3, 4];
-
-tl = tiledlayout(f, 1, 1, 'TileSpacing', 'compact', 'Padding', 'compact');
-xlabel(tl, 'Divergence', 'FontSize', 6);
-ylabel(tl, 'Reactivation', 'FontSize', 6);
-
+f.Position(3:4) = [2.5, 4.5];
 Stats = table("All", nan, nan, nan, 'VariableNames', {'Panel','Rho','PValue','N'});
-
-ax = nexttile(tl, 1);
-hold(ax, 'on');
-box(ax, 'off');
-ax.FontSize = 6;
-ax.LineWidth = 1;
-if isprop(ax, 'Toolbar') && ~isempty(ax.Toolbar)
-	ax.Toolbar.Visible = 'off';
-end
 
 x = double(M.Divergence);
 y = double(M.Reactivation);
 use = isfinite(x) & isfinite(y);
 
-scatter(ax, x(use), y(use), 5, dotColor, 'o', 'filled', 'LineWidth', 0.2);
+scatter(x(use), y(use), 5, ReactivationColor, 'o', 'filled', 'LineWidth', 0.2);
+hold on;
 if nnz(use) >= 2 && std(x(use)) > 0
 	pFit = polyfit(x(use), y(use), 1);
 	xFit = [min(x(use)), max(x(use))];
 	yFit = polyval(pFit, xFit);
-	plot(ax, xFit, yFit, '-', 'Color', fitColor, 'LineWidth', 1);
+	plot(xFit, yFit, '-', 'Color', ReactivationColor);
 end
 if std(x(use)) > 0 && std(y(use)) > 0
 	[rho, p] = corr(x(use), y(use), 'Type', 'Spearman');
@@ -63,17 +49,19 @@ else
 	rho = NaN;
 	p = NaN;
 end
-iText(ax, 0.97, 0.97, iPLabel(p), 'Units', 'normalized', 'HorizontalAlignment', 'right', 'VerticalAlignment', 'top', 'FontSize', 6);
+
+ax = gca;
+xlabel(ax, 'Divergence');
+ylabel(ax, 'Reactivation');
+box(ax, 'off');
+iText(ax, 1, 1, iPLabel(p), 'Units', 'normalized', 'HorizontalAlignment', 'right', 'VerticalAlignment', 'top');
 
 Stats.Rho(1) = rho;
 Stats.PValue(1) = p;
 Stats.N(1) = nnz(use);
 
-fprintf('\n=== Fig3 transfer divergence vs reactivation ===\n');
-fprintf('n=%d, ρ=%.3f, p=%.4g\n', nnz(use), rho, p);
-
 svgPath = 'English_Fig3F_TransferDivergenceVsReactivation.svg';
-title('Transfer ');
+title(ax, 'Transfer💡');
 svgPath = TransferLearning.ExportStandardFigure(f, 1, svgPath);
 
 function R = iBuildTransferReactivationTable(DS)

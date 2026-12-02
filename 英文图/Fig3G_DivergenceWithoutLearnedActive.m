@@ -22,7 +22,7 @@ assert(isequaln(PValues(:), arrayfun(@(Index)signrank(DataSets{Index,1}, DataSet
 %% 
 
 Figure = figure(Color='w', Name='English Fig3 divergence after active-cell removal', Units='centimeters');
-Figure.Position(3:4) = [6 8];
+Figure.Position(3:4) = [6 9];
 Layout = tiledlayout(Figure, 1, 2, TileSpacing='tight', Padding='tight');
 Axes = gobjects(1, 2);
 for LayerIndex = 1:2
@@ -39,14 +39,15 @@ for LayerIndex = 1:2
 	scatter(Ax, 2*ones(size(Removed)), Removed, 15, Colors(2,:), 'filled', LineWidth=0.2, MarkerEdgeColor=Colors(2,:), HandleVisibility='off');
 	Ax.XTick = [1 2];
 	Ax.XTickLabel = GroupLabels;
-	title(Ax, Layers(LayerIndex), FontWeight='normal');
+	title(Ax, Layers(LayerIndex));
 	if LayerIndex == 1
-		ylabel(Ax, 'Transfer  divergence');
+		ylabel(Ax, 'Transfer💡 divergence');
 	else
 		Ax.YAxis.Visible=false;
 	end
 	box(Ax, 'off');
 	S = scatter(Ax, [ones(size(Full)); 2*ones(size(Removed))], [Full; Removed], 1, 'k', 'filled', Visible='off', HandleVisibility='off');
+	xlim([0.5,2.5]);
 	Descriptors = table(S, 0, 0, TransferLearning.Style.iFormatPText(PValues(LayerIndex)), 0, VariableNames={'ObjectA','IndexA','IndexB','Text','ExtraOffset'});
 	[PLines, PTexts] = MATLAB.Graphics.PLine(Descriptors);
 	for PLine = PLines(:)'
@@ -57,10 +58,11 @@ for LayerIndex = 1:2
 		PText.Tag = 'PText';
 	end
 	delete(S);
+
 	Axes(LayerIndex) = Ax;
 	fprintf('%s：n=%d，全部=%.6f±%.6f，剔除=%.6f±%.6f，配对signrank p=%.9g。\n', Layers(LayerIndex), numel(Full), mean(Full), std(Full)/sqrt(numel(Full)), mean(Removed), std(Removed)/sqrt(numel(Removed)), PValues(LayerIndex));
 end
-xlabel(Layout,' active cells');
+title(Layout,'🔊 active cells');
 TransferLearning.ApplyStandardExportStyle(Figure, 2);
 MATLAB.Graphics.UnifyAxesLims(Axes, @xlim, @ylim);
 for LayerIndex = 1:2

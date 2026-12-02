@@ -14,9 +14,10 @@ NewX = linspace(0, 1, 101)';
 assert(all(isfinite(Trend)) && all(isfinite(CI), 'all'), ...
 	'LightWater trend prediction contains NaN or Inf.');
 Stat = LightWaterBlockDivergenceStats(LightWaterBlockDivergenceStats.Measure == "All cells", :);
+%% 
 
 Figure = figure(Color='w', Name='English Fig3E1 LightWater learning divergence', Units='centimeters');
-Figure.Position(3:4) = [4, 8];
+Figure.Position(3:4) = [5, 9];
 hold on;
 box off;
 grid off;

@@ -7,22 +7,10 @@
 %   统计：同层内 12 h vs 7 d 非配对 ranksum
 %
 % 配色（最新 Catppuccin）：12 h = Color12h(#FAB387)，7 d = Color7d(#F5C2E7)
-% 版式：与 Fig1 柱图同一口径 —— 上下两个固定矩形轴、共用 Y 轴范围、柱宽 3 mm、单向误差棒、
-%       PLine 星号置于柱顶
+% 版式：上下两个 tile，上排仅 L2/3、下排仅 L5；每排比较 12 h 与 7 d 两根柱。
+%       使用 BarScatterCompare 和 tiledlayout，层名为各 tile 标题，共用 Divergence 纵轴标题。
 %
-% 输出（SVG）：English_Fig3D_DivergenceByLayer_12hVs7d.svg（46×80 mm → 排版 23×40 mm、6 pt）
-
-if ~exist('UniExp.DataSet', 'class')
-	thisDir = fileparts(mfilename('fullpath'));
-	prjFile = fullfile(thisDir, '..', 'Transferlearning.prj');
-	if exist(prjFile, 'file')
-		matlab.project.loadProject(prjFile);
-	end
-end
-if ~any(strcmpi(strsplit(path, pathsep), 'd:\git\Transfer-Learning'))
-	addpath('d:\git\Transfer-Learning');
-end
-warning('off', 'UniExp:Exception:Block_must_warn');
+% 输出（SVG）：English_Fig3D_DivergenceByLayer_12hVs7d.svg
 
 %% ---------- 数据 ----------
 cohName = ["12 h", "7 d"];
@@ -36,9 +24,10 @@ for k = 1:2
 	D{k} = iCollapseByMouse(rows);
 	fprintf('%s：%d 只鼠有散度\n', cohName(k), height(D{k}));
 end
+%% 
 
 V = cell(2, 2);   % {layer, cohort}
-layerName = ["L2/3", "L5"];
+layerName = ["MOp2/3", "MOp5"];
 layerField = ["DivL23", "DivL5"];
 P = nan(2, 1);
 for iL = 1:2
@@ -53,123 +42,131 @@ for iL = 1:2
 end
 
 %% ---------- 画图 ----------
-c12 = TransferLearning.Color12h / 255;   %#FAB387 Peach  = 12 h
-c7 = TransferLearning.Color7d / 255;     %#F5C2E7 Pink   = 7 d
-pairCols = [c12; c7];
+pairCols = [TransferLearning.Color12h; TransferLearning.Color7d] / 255;
+compareGroup = table([1 2], 'VariableNames', {'GroupPair'});
 
-figScale = 2;
-figW = 2.3;   %cm，排版宽度（最终 23 mm）
-figH = 4.6;   %cm，排版高度（最终 46 mm）——比单指标柱图高，因为要上下排两层 + 各自的标题/x 标签
-iAxesRectTop = [0.44 0.58 0.52 0.30];
-iAxesRectBot = [0.44 0.10 0.52 0.30];
-
-f = figure('Color', 'w', 'Name', 'English Fig3 divergence by layer 12h vs 7d');
+f = figure('Color', 'w', 'Name', 'English Fig3D divergence by layer 12h vs 7d');
 f.Units = 'centimeters';
-f.Position(3:4) = [figW figH] * figScale;
-axTop = axes(f, 'Position', iAxesRectTop);
-axBot = axes(f, 'Position', iAxesRectBot);
+f.Position(3:4) = [4, 9];
+layout = tiledlayout(f, 2, 1, 'TileSpacing', 'tight', 'Padding', 'tight');
+axAll = gobjects(2, 1);
+barAll = cell(2, 1);
+errAll = cell(2, 1);
+comparisonsByTile = cell(2, 1);
+for iTile = 1:2
+	ax = nexttile(layout, iTile);
+	[~, optional, barHandles, errorBars] = UniExp.BarScatterCompare(V(iTile, :), compareGroup, ...
+		ax, UniExp.Flags.IndividualErrorbars, 'AsteriskThreshold', 0.05);
+	iStyleBars(ax, barHandles, errorBars, pairCols);
+	iOverridePText(optional, P(iTile));
+	xticks(ax, 1:2);
+	xticklabels(ax, cohName);
+	title(ax, layerName(iTile), 'FontWeight', 'normal');
+	if iTile == 1
+		xticklabels(ax, {});
+	end
+	box(ax, 'off');
+	axAll(iTile) = ax;
+	barAll{iTile} = barHandles;
+	errAll{iTile} = errorBars;
+	comparisonsByTile{iTile} = optional;
+end
+ylabel(layout, 'Divergence');
 
-iBarPair(axTop, V{1, 1}, V{1, 2}, pairCols, ["12 h", "7 d"], P(1));
-iBarPair(axBot, V{2, 1}, V{2, 2}, pairCols, ["12 h", "7 d"], P(2));
-
-%两层共用 Y 轴范围，上下直接可比
-yBoth = max(axTop.YLim(2), axBot.YLim(2));
-axTop.YLim = [0, yBoth];
-axBot.YLim = [0, yBoth];
-
-%整列共享的 Y 轴标题（旋转 90°，垂直居中于整张图）
-text(axBot, -0.60, 1.09, 'Divergence', 'Units', 'normalized', ...
-	'Rotation', 90, 'HorizontalAlignment', 'center', 'VerticalAlignment', 'middle', ...
-	'FontSize', 6, 'Clipping', 'off');
-
-%层的标识用各 tile 的 title（放在轴外，不会被显著性横线压到）
-title(axTop, 'L2/3', 'FontSize', 6, 'FontWeight', 'normal');
-title(axBot, 'L5', 'FontSize', 6, 'FontWeight', 'normal');
-
-iExactPaper(f, figW * figScale, figH * figScale);
-TransferLearning.ApplyStandardExportStyle(f, figScale);
-iFixBarWidths(f, figW * 10, 1 * figScale);
+TransferLearning.ApplyStandardExportStyle(f, 2);
+MATLAB.Graphics.UnifyAxesLims(axAll, @xlim, @ylim);
+iUnifyErrorBarCapSizes(axAll, barAll, errAll, 0.5);
+drawnow;
+for iTile = 1:2
+	iRetunePValueLines(comparisonsByTile{iTile});
+end
 svgPath = TransferLearning.StandardFigureSvgPath('English_Fig3D_DivergenceByLayer_12hVs7d.svg');
 print(f, svgPath, '-dsvg');
-fprintf('Wrote: %s\n', svgPath);
-
-assignin('base', 'Fig3D_DivergenceByLayer', struct('V', {V}, 'P', P, 'Layer', layerName, 'Cohort', cohName));
 
 %% ================= 局部函数 =================
-function iBarPair(ax, va, vb, cols, grpLabels, pVal)
-hold(ax, 'on');
-y = [mean(va), mean(vb)];
-e = [iSEM(va), iSEM(vb)];
-h = bar(ax, 1:2, y, 0.5, 'FaceColor', 'flat');   %宽度先给占位值，最后统一校正成 3 mm
-h.CData = cols;
-h.EdgeColor = 'none';
-h.LineWidth = 0.5;
-setappdata(ax, 'BarPairData', struct('y', y, 'e', e, 'cols', cols));
-ax.XTick = 1:2;
-ax.XTickLabel = cellstr(grpLabels);
-ax.XTickLabelRotation = 0;
-ax.FontSize = 6;
-ax.LineWidth = 0.5;
-xlim(ax, [0.5 2.5]);
-yMax = max(y + e);
-yLine = yMax * 1.04;                 %显著性横线：略高于较高那根误差棒
-%星号（导出 12 pt）约占轴高的 15%，所以横线之上至少要留 20% 余量，否则星号会被顶出框外
-ax.YLim = [0, yLine * 1.20];
-%误差棒先按占位宽度画，最后统一校正成物理 mm
-iDrawErrorBars(ax, y, e, cols, 0.16);
-%显著性：一条横线跨越两根柱，星号居中放在横线上方
-plot(ax, [1, 2], [yLine, yLine], 'k-', 'LineWidth', 1);
-text(ax, 1.5, yLine + 0.01 * ax.YLim(2), ...
-	string(TransferLearning.Style.iFormatPStars(pVal)), ...
-	'HorizontalAlignment', 'center', 'VerticalAlignment', 'bottom', 'FontSize', 6);
-box(ax, 'off');
-grid(ax, 'off');
+function iOverridePText(optional, pLayers)
+% BarScatterCompare 仅负责布局和比较线；星号仍对应本脚本逐层独立样本秩和检验。
+if ~isfield(optional, 'MultiCompare') || ~istable(optional.MultiCompare) || ...
+		~ismember('PText', optional.MultiCompare.Properties.VariableNames)
+	return;
 end
-
-function iFixBarWidths(f, figWmm, lw)
-%柱宽/横帽按【物理 mm】固定，而不是数据单位
-iAxesLeft = 0.44;
-iAxesWidth = 0.52;
-drawnow;
-fpx = getpixelposition(f);
-xSpan = 2;
-barWmm = 3.0;
-capHalfMm = 0.95;
-for ax = findall(f, 'Type', 'axes').'
-	p = ax.Position;
-	ax.Position = [iAxesLeft, p(2), iAxesWidth, p(4)];
-end
-drawnow;
-for ax = findall(f, 'Type', 'axes').'
-	apx = getpixelposition(ax);
-	axesWmm = apx(3) / fpx(3) * figWmm;
-	set(findall(ax, 'Type', 'bar'), 'BarWidth', barWmm * xSpan / axesWmm);
-	delete(findall(ax, 'Type', 'line', '-regexp', 'Tag', '^barWhisker|^barCap'));
-	D = getappdata(ax, 'BarPairData');
-	iDrawErrorBars(ax, D.y, D.e, D.cols, capHalfMm * xSpan / axesWmm, lw);
-end
-drawnow;
-end
-
-function iDrawErrorBars(ax, y, e, cols, capHalf, lw)
-%单向误差棒（只向上）：不用 errorbar，避免下误差为 0 时在柱顶多画一条横帽
-if nargin < 6
-	lw = 1;
-end
-for k = 1:2
-	yTopBar = y(k) + e(k);
-	plot(ax, [k k k], [y(k) yTopBar yTopBar], '-', 'Color', cols(k, :), ...
-		'LineWidth', lw, 'Tag', 'barWhisker');
-	plot(ax, [k - capHalf, k, k + capHalf], [yTopBar yTopBar yTopBar], '-', ...
-		'Color', cols(k, :), 'LineWidth', lw, 'Tag', 'barCap');
+for iP = 1:min(height(optional.MultiCompare), numel(pLayers))
+	pText = optional.MultiCompare.PText(iP);
+	if isgraphics(pText)
+		pText.String = TransferLearning.Style.iFormatPStars(pLayers(iP));
+	end
 end
 end
 
-function iExactPaper(f, wCm, hCm)
-f.PaperUnits = 'centimeters';
-f.PaperSize = [wCm hCm];
-f.PaperPosition = [0 0 wCm hCm];
-f.PaperPositionMode = 'manual';
+function iStyleBars(ax, barHandles, errorBars, groupColors)
+for iBar = 1:numel(barHandles)
+	barHandles(iBar).EdgeColor = 'none';
+	barHandles(iBar).BarWidth = 0.5;
+	if isscalar(barHandles)
+		barHandles(iBar).FaceColor = 'flat';
+		barHandles(iBar).CData = groupColors;
+	else
+		barHandles(iBar).FaceColor = groupColors(iBar, :);
+	end
+	if isgraphics(barHandles(iBar).BaseLine)
+		barHandles(iBar).BaseLine.Visible = 'off';
+	end
+end
+for iRow = 1:height(errorBars)
+	eBar = errorBars.Object(iRow);
+	if ~isgraphics(eBar)
+		continue;
+	end
+	[~, colorIndex] = min(abs((1:size(groupColors, 1)).' - double(eBar.XData(1))));
+	eBar.Color = groupColors(colorIndex, :);
+end
+end
+
+function iUnifyErrorBarCapSizes(axList, barHandlesList, errorBarsList, capSizeRatio)
+capSizes = nan(numel(axList), 1);
+for iTile = 1:numel(axList)
+	ax = axList(iTile);
+	axUnits = ax.Units;
+	ax.Units = 'points';
+	axWidth = ax.Position(3);
+	ax.Units = axUnits;
+	barHandles = barHandlesList{iTile};
+	barWidth = barHandles(1).BarWidth;
+	groupWidth = barHandles(1).GroupWidth;
+	xRange = diff(xlim(ax));
+	nBars = numel(barHandles);
+	capSizes(iTile) = axWidth * barWidth * groupWidth * capSizeRatio / (xRange * nBars);
+end
+capSize = mean(capSizes, 'omitnan');
+for iTile = 1:numel(errorBarsList)
+	errorBars = errorBarsList{iTile};
+	for iRow = 1:height(errorBars)
+		eBar = errorBars.Object(iRow);
+		if isgraphics(eBar) && isprop(eBar, 'CapSize')
+			eBar.CapSize = capSize;
+		end
+	end
+end
+end
+
+function iRetunePValueLines(optional)
+if ~isfield(optional, 'MultiCompare') || ~istable(optional.MultiCompare) || ...
+		~all(ismember({'PLine', 'PText'}, optional.MultiCompare.Properties.VariableNames))
+	return;
+end
+MATLAB.Graphics.PLineRetune(optional.MultiCompare.PLine, optional.MultiCompare.PText);
+for pLine = optional.MultiCompare.PLine(:)'
+	if isgraphics(pLine)
+		pLine.LineWidth = 1;
+		pLine.Tag = 'PLine';
+		setappdata(pLine, 'TransferLearningPreserveLineWidth', true);
+	end
+end
+for pText = optional.MultiCompare.PText(:)'
+	if isgraphics(pText)
+		pText.Tag = 'PText';
+	end
+end
 end
 
 % ---------- 分层散度（Fig_Undelayed / Fig1E 口径）----------

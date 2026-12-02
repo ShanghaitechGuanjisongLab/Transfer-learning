@@ -1,24 +1,26 @@
-% 英文图3C：分层散度柱状图，Naive/Learned与Naive/12 h两组比较。
-% 行 = 层（上 = MOp2/3，下 = MOp5），列 = 模态（左 =  光，右 =  声）。
-% 会话口径、回合集合、散度公式、时刻取法与 英文图/FigS2B_DelayedVsUndelayed_DivergenceBars.m 完全一致，
-% 仅把细胞集合分成 MOp2/3 与 MOp5 两层分别计算（分层实现同 英文图/Fig_LightWater_NaiveVsTransfer_DivByLayer.m）。
+% Fig3C：Undelayed声/光任务的分层散度柱状图。
+% 上排 = 声任务（Naive vs Learned），下排 = 光任务（Naive vs 12 h transfer）；
+% 横轴 = MOp2/3、MOp5，颜色 = 阶段；不含Delayed/Undelayed比较。
+% 实现沿用 Fig3E_DelayedVsUndelayed_DivergenceBarsByLayer 的Undelayed半套。
+% 相对3E的改动：
+%   - 去掉Delayed数据，只做Undelayed；图上不再标Undelayed/Delayed范式信息；
+%   - tiledlayout 2行1列：上 = 声任务（Naive vs Learned），下 = 光任务（Naive vs 12h transfer）；
+%   - 二维分组表原Paradigm维度换成层维度（MOp2/3 / MOp5），行 = 层、列 = 阶段；
+%   - 配色按阶段语义使用TransferLearning.ColorNaive/ColorLearned/Color12h（原始RGB为0–255，绘图前除以255）：Naive=ColorNaive，Learned=ColorLearned，12h=Color12h；Naive在声、光两个任务中同色。
 %
-% 组覆盖（每 tile 内 X 轴 = 范式 Undelayed/Delayed，条形颜色 = 阶段）：
-%   光列：Naive（NaiveColor 紫）+ Transfer（TransferColor 橙）× {Undelayed, Delayed}；
-%   声列：Naive（NaiveColor 紫）+ Learned（ColorB 绿）× {Undelayed, Delayed}。
+% 会话口径、回合集合、散度公式、时刻取法同3E的Undelayed半套（=英文图S2B无延迟侧）：
+%    Naive = LAB+LAI 首个纯光水 Naive 会话（LAI 中 Naive 期出现过声水者整只排除）；
+%    12h  = ALB 首个 Transfer 光水会话；
+%    Naive = ALB 首个 AudioOnly 会话； Learned = ALB 最后一个 AudioWater 会话（Recall 除外）；
+%   声两侧取同鼠交集。
 % 散度：逐鼠逐组取该会话全部目标回合，QueryNTS ZScore（基线 1:24）构建 细胞×回合×时间 CTT，
-% 取指定时刻的 细胞×回合 矩阵 X，div = sqrt( sum(var(X,[],2)) / sum(mean(X,2).^2) )；
-% Delayed 取 +1.5 s，Undelayed 取 +1 s。每层独立计算，柱高 = 逐鼠均值 ± s.e.m.。
-%
-% 显著性：同 FigS2B——每 X 组内两阶段的组间 P 值线（BarScatterCompare 二维 compareGroup +
+% 取 cue+1 s 的 细胞×回合 矩阵 X，div = sqrt( sum(var(X,[],2)) / sum(mean(X,2).^2) )；
+% 每层（MOp2/3、MOp5）独立计算，柱高 = 逐鼠均值 ± s.e.m.。
+% 显著性：同 3E——每层内两阶段的组间 P 值线（BarScatterCompare 二维 compareGroup +
 % AsteriskThreshold 0.05），不画每鼠散点。
 %
-% Outputs (SVG):
-%   - English_Fig3C_DivergenceByLayer.svg
-%
-% Execution (hard requirement):
-% - Keep this file as a script (do NOT convert to function).
-% - Open in MATLAB Editor and Run/F5.
+% 输出：English_Fig3C_DivergenceByLayer.svg。
+% 保持为脚本，在 MATLAB Editor 中直接 Run/F5。
 
 thisDir = fileparts(mfilename('fullpath'));
 if ~exist('UniExp.DataSet', 'class')
@@ -28,12 +30,10 @@ if ~exist('UniExp.DataSet', 'class')
 	end
 end
 
-% ---- 会话取法（同 FigS2B / 英文图1D）----
+% ---- 会话取法（同 3E 的 Undelayed 半套）----
 LAB = TransferLearning.LightAudioBaseline();
 LAI = TransferLearning.LAInterspersed();
 ALB = TransferLearning.AudioLightBaseline();
-LAD = TransferLearning.LADelayed();
-ALD = TransferLearning.ALDelayed();
 badNaiveLai = iMiceWithStimulusInPhase(LAI, "AudioWater", "Naive");
 sessNU = [iFirstPureLWNaiveSessions(LAB, strings(0, 1)); iFirstPureLWNaiveSessions(LAI, badNaiveLai)];
 sessTU = iFirstTransferLWSessions(ALB);
@@ -42,102 +42,78 @@ sessAWU = iLastStimSession(ALB, "AudioWater", "Recall");
 miceU = intersect(sessAU.Mouse, sessAWU.Mouse);
 sessAU = sessAU(ismember(sessAU.Mouse, miceU), :);
 sessAWU = sessAWU(ismember(sessAWU.Mouse, miceU), :);
-sessND = iFirstLightLearnSessions(LAD);
-sessTD = iFirstLightLearnSessions(ALD);
-sessAD = iFirstStimSession(ALD, "AudioPreTrainCueOnly");
-sessAWD = iLastStimSession(ALD, "AudioLearnWater", "Recall");
-%% 
+%%
 
-% ---- 组规格：模态 × 阶段 × 范式（同 FigS2B）----
-paradigmLabels = ["Undelayed", "Delayed"];
-stageLabels = {["Naive", "Transfer"], ["Naive", "Learned"]};   % {光, 声}
-stageColors = {[TransferLearning.NaiveColor; TransferLearning.TransferColor], ...
-	[TransferLearning.NaiveColor; TransferLearning.ColorB]};
-tileEmoji = ["", ""];   % 列：左光右声
-layerLabels = ["MOp2/3", "MOp5"];   % 行：上 2/3 下 5
-Spec = cell(2, 2, 2);
-Spec{1, 1, 1} = struct('Sess', sessNU, 'Stim', "LightWater");
-Spec{1, 1, 2} = struct('Sess', sessND, 'Stim', ["LightLearnWater", "LightLearnWaterAlways"]);
-Spec{1, 2, 1} = struct('Sess', sessTU, 'Stim', "LightWater");
-Spec{1, 2, 2} = struct('Sess', sessTD, 'Stim', ["LightLearnWater", "LightLearnWaterAlways"]);
-Spec{2, 1, 1} = struct('Sess', sessAU, 'Stim', "AudioOnly");
-Spec{2, 1, 2} = struct('Sess', sessAD, 'Stim', "AudioPreTrainCueOnly");
-Spec{2, 2, 1} = struct('Sess', sessAWU, 'Stim', "AudioWater");
-Spec{2, 2, 2} = struct('Sess', sessAWD, 'Stim', "AudioLearnWater");
+% ---- 组规格：任务(行) × 阶段 × 层(列) ----
+tileEmoji = ["🔊", "💡"];                       % 行标题：上声下光
+stageLabels = {["Naive", "Learned"], ["Naive", "12h"]};   % {声, 光}（12h = Transfer 光迁移组）
+stageColors = {[TransferLearning.ColorNaive; TransferLearning.ColorLearned] / 255, ...
+	[TransferLearning.ColorNaive; TransferLearning.Color12h] / 255};
+layerLabels = ["MOp2/3", "MOp5"];               % 二维分组的行维度：层
+Spec = cell(2, 2);
+Spec{1, 1} = struct('Sess', sessAU, 'Stim', "AudioOnly");           % 声 Naive
+Spec{1, 2} = struct('Sess', sessAWU, 'Stim', "AudioWater");         % 声 Learned
+Spec{2, 1} = struct('Sess', sessNU, 'Stim', "LightWater");          % 光 Naive
+Spec{2, 2} = struct('Sess', sessTU, 'Stim', "LightWater");          % 光 12h transfer
+idxT = iFindTimeIndex(1.0);                                          % Undelayed 取 cue+1 s
 
-% ---- 逐鼠分层散度（Fig1E 口径）----
-% DivByLayer{modality, stage, para} = table(Mouse, DivL23, DivL5)
-DivByLayer = cell(2, 2, 2);
-for iTile = 1:2
+% ---- 逐鼠分层散度（同 3E / Fig1E 口径）----
+DivByLayer = cell(2, 2);   % {task, stage} = table(Mouse, DivL23, DivL5)
+for iTask = 1:2
 	for iStage = 1:2
-		for iPara = 1:2
-			sp = Spec{iTile, iStage, iPara};
-			idxT = iFindTimeIndex(iPara);
-			rows = iSessionDivergenceByLayer(sp.Sess, sp.Stim, idxT);
-			DivByLayer{iTile, iStage, iPara} = iCollapseByMouse(rows);
-		end
+		sp = Spec{iTask, iStage};
+		rows = iSessionDivergenceByLayer(sp.Sess, sp.Stim, idxT);
+		DivByLayer{iTask, iStage} = iCollapseByMouse(rows);
 	end
 end
 %%
 
-% ---------- figure：2×2，行=层，列=模态 ----------
-f = figure('Color', 'w', 'Name', 'English Fig3C divergence by layer');
+% ---------- figure：2×1，行 = 任务 ----------
+f = figure('Color', 'w', 'Name', 'English Fig3C undelayed divergence bars by layer');
 f.Units = 'centimeters';
-f.Position(3:4) = [15, 8];
+f.Position(3:4) = [8, 8.5];
 
-tlo = tiledlayout(f, 2, 2, 'TileSpacing', 'tight', 'Padding', 'tight');
-axAll = gobjects(2, 2);
-barAll = cell(2, 2);
-errAll = cell(2, 2);
-% X 轴刻度标签：给 Delayed 前缀空格使其与 Undelayed 等长
-paradigmTickLabels = ["Undelayed", "Delayed"];
-for iLayer = 1:2
-	layerField = iif(iLayer == 1, "DivL23", "DivL5");
-	for iTile = 1:2
-		ax = nexttile(tlo);
-		dataCell = cell(2, 2);   % 行 = 范式，列 = 阶段
-		for iPara = 1:2
-			for iStage = 1:2
-				dataCell{iPara, iStage} = DivByLayer{iTile, iStage, iPara}.(layerField);
-			end
+tlo = tiledlayout(f, 2, 1, 'TileSpacing', 'tight', 'Padding', 'tight');
+axAll = gobjects(2, 1);
+barAll = cell(2, 1);
+errAll = cell(2, 1);
+for iTask = 1:2
+	ax = nexttile(tlo);
+	dataCell = cell(2, 2);   % 行 = 层，列 = 阶段
+	for iLayer = 1:2
+		layerField = iif(iLayer == 1, "DivL23", "DivL5");
+		for iStage = 1:2
+			dataCell{iLayer, iStage} = DivByLayer{iTask, iStage}.(layerField);
 		end
-		dataTable = cell2table(dataCell, 'VariableNames', cellstr(stageLabels{iTile}), ...
-			'RowNames', cellstr(paradigmLabels));
-		dataTable.Properties.DimensionNames = cellstr(["Paradigm", "Stage"]);
-		compareGroup = iWithinItemCompareGroup(paradigmLabels, stageLabels{iTile}, dataTable.Properties.DimensionNames);
-		colorTable = array2table(stageColors{iTile}, 'VariableNames', {'R','G','B'}, ...
-			'RowNames', cellstr(stageLabels{iTile}));
-		% 不画散点：BarScatterCompare 默认不显示散点（仅加 ShowScatter 旗帜才画），故无需事后删除
-		[~, optional, barHandles, errorBars] = UniExp.BarScatterCompare(dataTable, compareGroup, ...
-			colorTable, ax, UniExp.Flags.IndividualErrorbars, 'AsteriskThreshold', 0.05);
-		iStyleBars(ax, barHandles, errorBars, stageColors{iTile});
-		axAll(iLayer, iTile) = ax;
-		barAll{iLayer, iTile} = barHandles;
-		errAll{iLayer, iTile} = errorBars;
-		legendHandle = optional.Legend;
-		legendHandle.String = cellstr(stageLabels{iTile});
-		legendHandle.Title.String = 'Stage';
-		legendHandle.Title.FontWeight = 'normal';
-		legendHandle.Location = 'eastoutside';
-		legendHandle.Box = 'off';
-		% 列标题（模态 emoji）只写在首行；层名写在首列 ylabel
-		if iLayer == 1
-			title(ax, tileEmoji(iTile));
-		end
-		if iTile == 1
-			ylabel(ax, layerLabels(iLayer));
-		end
-		% 统一 X 轴刻度标签（前缀空格等长）；上行清空刻度标签只保留下行标注
-		xticklabels(ax, paradigmTickLabels);
-		if iLayer == 1
-			xticklabels(ax, {});
-		elseif iLayer == 2
-			xlabel(ax, 'Paradigm');
-		end
-		box(ax, 'off');
-		grid(ax, 'off');
-		iRetunePValueLines(optional);
 	end
+	dataTable = cell2table(dataCell, 'VariableNames', cellstr(stageLabels{iTask}), ...
+		'RowNames', cellstr(layerLabels));
+	dataTable.Properties.DimensionNames = cellstr(["Layer", "Stage"]);
+	compareGroup = iWithinItemCompareGroup(layerLabels, stageLabels{iTask}, dataTable.Properties.DimensionNames);
+	colorTable = array2table(stageColors{iTask}, 'VariableNames', {'R','G','B'}, ...
+		'RowNames', cellstr(stageLabels{iTask}));
+	% 不画散点：BarScatterCompare 默认不显示散点（仅加 ShowScatter 旗帜才画）
+	[~, optional, barHandles, errorBars] = UniExp.BarScatterCompare(dataTable, compareGroup, ...
+		colorTable, ax, UniExp.Flags.IndividualErrorbars, 'AsteriskThreshold', 0.05);
+	iStyleBars(ax, barHandles, errorBars, stageColors{iTask});
+	axAll(iTask) = ax;
+	barAll{iTask} = barHandles;
+	errAll{iTask} = errorBars;
+	legendHandle = optional.Legend;
+	legendHandle.String = cellstr(stageLabels{iTask});
+	legendHandle.Title.String = 'Stage';
+	legendHandle.Title.FontWeight = 'normal';
+	legendHandle.Location = 'eastoutside';
+	legendHandle.Box = 'off';
+	% 行标题（任务 emoji）：每个 tile 各自标注；不再另写任务文字 ylabel（与 emoji 重复）
+	ylabel(ax, tileEmoji(iTask));
+	% 层名放 X 轴刻度；上行清空刻度标签，下行补层维度名
+	xticklabels(ax, layerLabels);
+	if iTask == 1
+		xticklabels(ax, {});
+	end
+	box(ax, 'off');
+	iRetunePValueLines(optional);
 end
 % Divergence 标在 layout 级 ylabel
 ylabel(tlo, 'Divergence');
@@ -149,14 +125,9 @@ TransferLearning.ApplyStandardExportStyle(f, 2);
 iUnifyErrorBarCapSizes(axAll(:).', barAll(:).', errAll(:).', 0.5);
 svgPath = TransferLearning.StandardFigureSvgPath('English_Fig3C_DivergenceByLayer.svg');
 print(f, svgPath, '-dsvg');
-fprintf('Wrote: %s\n', svgPath);
-
-assignin('base', 'Fig3C_DivergenceByLayer', DivByLayer);
-assignin('base', 'Fig3C_GroupLabels', struct('Paradigm', paradigmLabels, ...
-	'Tile', tileEmoji, 'Stage', {stageLabels}, 'Layer', layerLabels));
 
 %% ========== local functions ==========
-% ---------- 分层散度（Fig1E 口径） ----------
+% ---------- 分层散度（Fig1E 口径，同 3E） ----------
 function rows = iSessionDivergenceByLayer(sessTable, stimNames, idxT)
 rows = table(strings(0, 1), nan(0, 1), nan(0, 1), 'VariableNames', {'Mouse', 'DivL23', 'DivL5'});
 for iS = 1:height(sessTable)
@@ -260,12 +231,7 @@ d5 = splitapply(@(v) mean(v, 'omitnan'), rows.DivL5, G);
 rows = table(mouseU, d23, d5, 'VariableNames', {'Mouse', 'DivL23', 'DivL5'});
 end
 
-function idx = iFindTimeIndex(iPara)
-if iPara == 2
-	targetSec = 1.5;
-else
-	targetSec = 1;
-end
+function idx = iFindTimeIndex(targetSec)
 xsSec = seconds(TransferLearning.Xs);
 [~, idx] = min(abs(xsSec(:) - targetSec));
 end
@@ -278,7 +244,7 @@ else
 end
 end
 
-% ---------- 会话取法（同 FigS2B / 英文图1D） ----------
+% ---------- 会话取法（同 3E 的 Undelayed 半套） ----------
 function mice = iMiceWithStimulusInPhase(DS, stimulusName, phaseName)
 T = DS.TableQuery(["Mouse", "Stimulus", "Phase"], Phase=phaseName);
 if isempty(T)
@@ -322,20 +288,6 @@ if isempty(T)
 end
 T = iTidyTrialTable(T);
 T = T(T.Stimulus == "LightWater", :);
-mice = unique(T.Mouse);
-for i = 1:numel(mice)
-	Tm = T(T.Mouse == mice(i), :);
-	sess = [sess; table(DS, mice(i), min(Tm.DateTime), 'VariableNames', {'DS','Mouse','DateTime'})]; %#ok<AGROW>
-end
-end
-
-function sess = iFirstLightLearnSessions(DS)
-sess = iEmptySessTable(DS);
-T = iTrialTable(DS);
-if isempty(T)
-	return;
-end
-T = T(T.Stimulus == "LightLearnWater", :);
 mice = unique(T.Mouse);
 for i = 1:numel(mice)
 	Tm = T(T.Mouse == mice(i), :);
@@ -402,7 +354,7 @@ if ~isempty(T.DateTime.TimeZone)
 end
 end
 
-% ---------- 条形样式（同 FigS2B） ----------
+% ---------- 条形样式（同 3E） ----------
 function compareGroup = iWithinItemCompareGroup(itemLabels, groupLabels, dimensionNames)
 itemLabels = string(itemLabels(:));
 groupLabels = string(groupLabels(:)).';
