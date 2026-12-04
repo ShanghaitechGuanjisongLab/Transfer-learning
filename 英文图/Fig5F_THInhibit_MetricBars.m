@@ -30,7 +30,6 @@ trialTable.Stimulus = repmat("LightWater",height(trialTable),1);
 
 % slope（真正逐trial顺序的无惩罚sigmoid，排除混合鼠和完全阶跃鼠）
 [PM,~,excludedMice] = TransferLearning.Metrics.ContinuousTrialSlopePerMouse(trialTable);
-PM.FitEligible = ~PM.AtSlopeBoundary;
 assignin('base','Fig5F_ContinuousTrialSlopes',PM);
 assignin('base','Fig5F_ExcludedMice',excludedMice);
 gName = ["12h", "THInhibit"];      % 数据里的原始组名，不改筛选键
@@ -59,8 +58,7 @@ end
 V = cell(1, 3);
 V{1} = {perMouse.FirstPerf(perMouse.Group == gName(1)), perMouse.FirstPerf(perMouse.Group == gName(2))};
 V{2} = {perMouse.BlocksToHalf(perMouse.Group == gName(1)), perMouse.BlocksToHalf(perMouse.Group == gName(2))};
-okElig = logical(PM.FitEligible);
-V{3} = {PM.Slope(PM.Group == gName(1) & okElig), PM.Slope(PM.Group == gName(2) & okElig)};
+V{3} = {PM.Slope(PM.Group == gName(1)), PM.Slope(PM.Group == gName(2))};
 
 metricTag = ["FirstBlock", "BlocksTo50", "SigmoidSlope"];
 metricYlab = ["Hit rate", "Blocks to 50%", "Sigmoid slope"];

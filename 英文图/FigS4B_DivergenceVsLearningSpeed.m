@@ -3,8 +3,7 @@
 %
 % divergence = 首个 Transfer 光水会话 cue+1 s 的群体散度，
 %   div = sqrt( sum(var(X,[],2)) / sum(mean(X,2).^2) )，X 为 细胞×试次 的 ZScore 响应（基线 1:24）。
-% learning speed = 逐鼠 sigmoid 斜率，取自 TransferLearning.Metrics.LightWaterMetricData().Slope
-%   （与主图 1C 的 Learning speed 同源）。
+% learning speed 与主图 1C 完全一致：无惩罚逐 trial logistic 回归，使用相同数据窗和排除规则。
 %
 % 输出（\\Data-Server-2\个人数据\杨青宁\<yyyyMM>\）：
 %   English_FigS4B_DivergenceVsLearningSpeed.svg
@@ -22,7 +21,7 @@ warning('off', 'UniExp:Exception:Block_must_warn');
 
 %% ---------------- 数据 ----------------
 ALB = TransferLearning.AudioLightBaseline();
-SlopeT = TransferLearning.Metrics.LightWaterMetricData(ForceRebuild = false).Slope;
+[~, ~, SlopeT] = TransferLearning.Metrics.Fig1BehaviorTrialData();
 Divergence = iDivPhase(ALB, "Transfer");      % 只算 12 h 队列，与原脚本口径一致
 
 [x, y] = iPair(Divergence.DivAll, Divergence.Mouse, "Transfer", SlopeT);

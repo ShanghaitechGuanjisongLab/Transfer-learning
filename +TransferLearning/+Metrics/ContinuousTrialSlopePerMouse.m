@@ -49,8 +49,8 @@ for Group = unique(T.Group,'stable').'
 			continue;
 		end
 		Q = Q(ismember(Q.Stimulus,options.LightStimuli) & isfinite(Q.Behavior),:);
-		if height(Q)<2 || numel(unique(Q.DateTime))<2
-			Excluded = [Excluded;table(Group,Mouse,Source,"InsufficientBlocks",'VariableNames',Excluded.Properties.VariableNames)]; %#ok<AGROW>
+		if height(Q)<2
+			Excluded = [Excluded;table(Group,Mouse,Source,"InsufficientTrials",'VariableNames',Excluded.Properties.VariableNames)]; %#ok<AGROW>
 			continue;
 		end
 		Q = sortrows(Q,{'DateTime','BlockUID','TrialIndex'});

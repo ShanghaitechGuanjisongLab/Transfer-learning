@@ -1,4 +1,4 @@
-% 英文图S4C：AudioWater逐block散度与命中率的相关性（由原 Fig3E2 改名占位，样式待后续统一）。
+% 英文图S4C：AudioWater逐block散度与命中率的相关性，版式与主图3E1一致。
 % 缺少数据、模型或统计量时，运行对应的数据生产脚本。
 % 浅灰线连接同一小鼠的多个block，深灰线与阴影为混合效应模型预测及95%置信区间。
 
@@ -16,12 +16,14 @@ assert(all(isfinite(Trend)) && all(isfinite(CI), 'all'), ...
 Stat = AudioWaterBlockDivergenceStats;
 
 Figure = figure(Color='w', Name='English FigS4C AudioWater learning divergence', Units='centimeters');
-Figure.Position(3:4) = [4, 8];
+Figure.Position(3:4) = [5, 9];
 hold on;
 box off;
 grid off;
 xlabel('Hit rate');
 ylabel('Divergence');
+xlim([0 1]);
+xticks(0:0.5:1);
 title('🔊');
 iPlotTile(AudioWaterBlockDivergence, NewX, Trend, CI, Stat.MedianWithinRho, Stat.WilcoxonP);
 SvgPath = TransferLearning.ExportStandardFigure(Figure, 2, 'English_FigS4C_AudioWaterPerformanceVsDivergence.svg');

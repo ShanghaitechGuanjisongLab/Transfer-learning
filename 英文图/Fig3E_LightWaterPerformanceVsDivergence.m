@@ -1,4 +1,4 @@
-% 英文图3E1：LightWater逐block散度与命中率的相关性。
+% 英文图3E：LightWater逐block散度与命中率的相关性。
 % 缺少数据、模型或统计量时，运行对应的数据生产脚本。
 % 浅灰线连接同一小鼠的多个block，深灰线与阴影为混合效应模型预测及95%置信区间。
 
@@ -16,7 +16,7 @@ assert(all(isfinite(Trend)) && all(isfinite(CI), 'all'), ...
 Stat = LightWaterBlockDivergenceStats(LightWaterBlockDivergenceStats.Measure == "All cells", :);
 %% 
 
-Figure = figure(Color='w', Name='English Fig3E1 LightWater learning divergence', Units='centimeters');
+Figure = figure(Color='w', Name='English Fig3E LightWater learning divergence', Units='centimeters');
 Figure.Position(3:4) = [5, 9];
 hold on;
 box off;
@@ -25,7 +25,7 @@ xlabel('Hit rate');
 ylabel('Divergence');
 title('💡');
 iPlotTile(LightWaterBlockDivergence, NewX, Trend, CI, Stat.MedianWithinRho, Stat.WilcoxonP);
-SvgPath = TransferLearning.ExportStandardFigure(Figure, 2, 'English_Fig3E1_LightWaterPerformanceVsDivergence.svg');
+SvgPath = TransferLearning.ExportStandardFigure(Figure, 2, 'English_Fig3E_LightWaterPerformanceVsDivergence.svg');
 fprintf('Wrote: %s\n', SvgPath);
 
 function [YFit, YCI] = iPopulationTrend(T, Model, ReferenceSource, NewX)
