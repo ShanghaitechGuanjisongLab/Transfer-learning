@@ -107,10 +107,11 @@ yPLine = upBoth + 0.08;
 plot(ax, [1, maxBlock], [yPLine, yPLine], 'k-', 'LineWidth', 1);
 text(ax, (1 + maxBlock) / 2, yPLine + 0.005, ...
 	string(TransferLearning.Style.iFormatPStars(pGroup)), ...
-	'HorizontalAlignment', 'center', 'VerticalAlignment', 'bottom', 'FontSize', 6);
+	'HorizontalAlignment', 'center', 'VerticalAlignment', 'bottom',AffectAutoLimits=true);
 
 lg = legend(ax, hl, cellstr(cohorts), 'Location', 'southeastoutside', 'NumColumns', 1);
 lg.Box = 'off';
+title('💡');
 TransferLearning.ApplyStandardExportStyle(f, figScale);
 set(findall(f, 'Type', 'line', '-regexp', 'Tag', '^errBar'), 'LineWidth', 0.5 * figScale);
 svgPath = TransferLearning.StandardFigureSvgPath('English_FigS1C_DelayedVsUndelayed_LightWaterLearningCurve.svg');

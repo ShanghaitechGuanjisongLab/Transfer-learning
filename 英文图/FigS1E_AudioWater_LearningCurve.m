@@ -88,18 +88,19 @@ if pGroup < 0.05
 	end
 	yPLine = upBoth + 0.08;
 	plot(ax, [1, maxBlock], [yPLine, yPLine], 'k-', 'LineWidth', 1);
-	text(ax, (1 + maxBlock) / 2, yPLine + 0.005, ...
+	text(ax, (1 + maxBlock) / 2, yPLine*1.1, ...
 		string(TransferLearning.Style.iFormatPStars(pGroup)), ...
-		'HorizontalAlignment', 'center', 'VerticalAlignment', 'bottom', 'FontSize', 6);
+		'HorizontalAlignment', 'center', 'VerticalAlignment', 'top', AffectAutoLimits=true);
 end
 
 lg = legend(ax, hPt, cellstr(cohorts), 'Location', 'southeast', 'NumColumns', 1);
 lg.Box = 'off';
-
+title('🔊');
 TransferLearning.ApplyStandardExportStyle(f, figScale);
 set(findall(f, 'Type', 'line', '-regexp', 'Tag', '^errBar'), 'LineWidth', 0.5 * figScale);
 ax.YLim(1)=0;
 ax.XTick(ax.XTick<1)=[];
+ax.YTick(ax.YTick>1.1)=[];
 svgPath = TransferLearning.StandardFigureSvgPath('English_FigS1E_AudioWater_NaiveVsTransfer_LearningCurve.svg');
 print(f, svgPath, '-dsvg');
 

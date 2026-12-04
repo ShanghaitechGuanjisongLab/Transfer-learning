@@ -105,6 +105,7 @@ axT = nexttile(Layout, 1);
 axT.XTickLabel = [];
 axB = nexttile(Layout, 2);
 [BottomPLine, BottomPText] = iBarPair(axB, V{2}{1}, V{2}{2}, barFill, lineColor, barLabel, Pm(2), metricYlab(2));
+title(Layout,'💡');
 TransferLearning.ApplyStandardExportStyle(fb, barScale);
 MATLAB.Graphics.PLineRetune(TopPLine, TopPText);
 MATLAB.Graphics.PLineRetune(BottomPLine, BottomPText);
