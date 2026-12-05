@@ -29,6 +29,11 @@ kSigma = 3;
 if ~ok1s
 	error('Fig1H:No1s', '找不到接近cue+1 s的采样点。');
 end
+plotIdx = find(xMask);
+pos1s = find(plotIdx == idx1s, 1);
+if isempty(pos1s)
+	error('Fig1H:No1sInWindow', 'cue+1 s 不在绘图窗口内。');
+end
 
 qLearnedAudio = struct('Phase', 'Learned', 'Stimulus', 'AudioWater');
 qTransfer = struct('Phase', 'Transfer', 'Stimulus', 'LightWater');
@@ -36,6 +41,7 @@ Y = nan(numel(xsPlot), 2);
 E = nan(numel(xsPlot), 2);
 transferSignals = cell(2, 1);
 activeMasks = cell(2, 1);
+miceOfCellByCohort = cell(2, 1);
 sampleCounts = table();
 for cohortIndex = 1:numel(datasets)
 	DS = datasets{cohortIndex};
@@ -67,9 +73,52 @@ for cohortIndex = 1:numel(datasets)
 	transferData = X(activeMask, xMask, 2);
 	transferSignals{cohortIndex} = transferData;
 	activeMasks{cohortIndex} = activeMask;
+	% 细胞→鼠映射，用于逐鼠统计
+	cellUIDs = uint64(S.CellUID);
+	cellUIDs = cellUIDs(activeMask);
+	cellMouseAll = string(DS.Cells.Mouse);
+	cellUIDRef = uint64(DS.Cells.CellUID);
+	[tfC, locC] = ismember(cellUIDs, cellUIDRef);
+	mc = strings(numel(cellUIDs), 1);
+	mc(tfC) = cellMouseAll(locC(tfC));
+	miceOfCellByCohort{cohortIndex} = mc;
 	Y(:, cohortIndex) = mean(transferData, 1, 'omitnan')';
 	E(:, cohortIndex) = std(transferData, 0, 1, 'omitnan')' / sqrt(size(transferData, 1));
 end
+
+%% cue+1 s 统计检验：12 h vs 7 d（两队列不同鼠，逐鼠取均值后秩和检验）
+mPerMouse = cell(2, 1);
+for cohortIndex = 1:2
+	v = transferSignals{cohortIndex}(:, pos1s);
+	mc = miceOfCellByCohort{cohortIndex};
+	uMice = unique(mc(strlength(mc) > 0), 'stable');
+	vals = nan(numel(uMice), 1);
+	for iM = 1:numel(uMice)
+		vv = v(mc == uMice(iM));
+		vv = vv(isfinite(vv));
+		if ~isempty(vv), vals(iM) = mean(vv); end
+	end
+	mPerMouse{cohortIndex} = vals(isfinite(vals));
+end
+pMouse12v7 = ranksum(mPerMouse{1}, mPerMouse{2});
+a12 = transferSignals{1}(:, pos1s); a12 = a12(isfinite(a12));
+a7 = transferSignals{2}(:, pos1s); a7 = a7(isfinite(a7));
+pCell12v7 = ranksum(a12, a7);
+
+% 混合效应模型（鼠为随机截距，与项目 Style.TwoWayAnovaGroupPValue 同口径）
+Zall = [transferSignals{1}(:, pos1s); transferSignals{2}(:, pos1s)];
+Coh = [repmat("12 h", size(transferSignals{1}, 1), 1); repmat("7 d", size(transferSignals{2}, 1), 1)];
+Mall = [miceOfCellByCohort{1}; miceOfCellByCohort{2}];
+okL = isfinite(Zall) & strlength(Mall) > 0;
+TL = table(Zall(okL), categorical(Coh(okL)), categorical(Mall(okL)), ...
+	'VariableNames', {'Z', 'Cohort', 'Mouse'});
+lmeH = fitlme(TL, 'Z ~ Cohort + (1|Mouse)');
+p12v7 = anova(lmeH, 'DFMethod', 'satterthwaite').pValue(2);
+
+fprintf('Fig1H cue+%.3f s：12 h vs 7 d\n', xsPlot(pos1s));
+fprintf('  LMM（鼠随机截距，作图标注）：p = %.4g\n', p12v7);
+fprintf('  逐鼠（n=%d vs %d 鼠，秩和）：p = %.4g\n', numel(mPerMouse{1}), numel(mPerMouse{2}), pMouse12v7);
+fprintf('  细胞层面（n=%d vs %d 细胞，伪重复，仅参照）：p = %.4g\n', numel(a12), numel(a7), pCell12v7);
 %%
 % 绘制（版式与 Fig1G 完全一致：无坐标轴、只留事件虚线 + emoji、左上标题、
 % 基线左上 0.5 z / 0.5 s 比例尺、右侧手工图例并对齐 emoji 行）
@@ -93,6 +142,10 @@ xlim(Ax, [-1 3]);
 yDash = [min(Y(:) - E(:)) - 0.12, max(Y(:) + E(:)) + 0.12];
 plot(Ax, [0 0], yDash, '--', 'Color', [0.35 0.35 0.35], 'LineWidth', 0.5, 'HandleVisibility', 'off');
 plot(Ax, [1 1], yDash, '--', 'Color', [0.80 0.20 0.15], 'LineWidth', 0.5, 'HandleVisibility', 'off');
+
+%% 显著性标记：黑色短竖线跨于 12 h / 7 d 两线之间，位置在 cue+1 s 之后一个采样点
+posAnn = min(pos1s + 1, numel(xsPlot));
+iBracket(Ax, xsPlot(posAnn), Y(posAnn, 1), Y(posAnn, 2), iStars(p12v7), 0.07);
 
 % 无坐标轴：底线 / 刻度 / y 轴全部去掉
 Ax.XAxis.Visible = 'off';
@@ -193,4 +246,31 @@ if isempty(xsSec) || ~isvector(xsSec)
 end
 [distance, idx] = min(abs(xsSec(:) - tSec));
 ok = isfinite(distance) && distance <= tolSec;
+end
+
+function iBracket(ax, x, y1, y2, txt, capW)
+% 两线之间的黑色短竖线（无横帽，长度取两线间距的 60%）+ 右侧星号
+col = [0 0 0];
+lo = min(y1, y2);
+hi = max(y1, y2);
+mid = (lo + hi) / 2;
+halfH = 0.30 * (hi - lo);
+plot(ax, [x x], [mid - halfH, mid + halfH], '-', 'Color', col, 'LineWidth', 0.6, ...
+	'Clipping', 'off', 'HandleVisibility', 'off');
+text(ax, x + capW * 0.8, mid, txt, 'FontSize', 6, 'Color', col, ...
+	'HorizontalAlignment', 'left', 'VerticalAlignment', 'middle', 'Clipping', 'off');
+end
+
+function s = iStars(p)
+if ~isfinite(p)
+	s = 'n.s.';
+elseif p < 0.001
+	s = '***';
+elseif p < 0.01
+	s = '**';
+elseif p < 0.05
+	s = '*';
+else
+	s = 'n.s.';
+end
 end

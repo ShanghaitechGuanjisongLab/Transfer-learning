@@ -30,6 +30,11 @@ kSigma = 3;
 if ~ok1s
 	error('Fig1P:No1s', 'Cannot find sample close to 1s.');
 end
+plotIdx = find(xMask);
+pos1s = find(plotIdx == idx1s, 1);
+if isempty(pos1s)
+	error('Fig1G:No1sInWindow', 'cue+1 s 不在绘图窗口内。');
+end
 
 qLearnedAudio = struct('Phase', 'Learned', 'Stimulus', 'AudioWater');
 qTHit = struct('Phase', 'Transfer', 'Stimulus', 'LightWater', 'Behavior', 1);
@@ -66,6 +71,50 @@ for iL = 1:3
 	Y(:, iL) = mean(D, 1, 'omitnan')';
 	E(:, iL) = std(D, 0, 1, 'omitnan')' / sqrt(nCells);
 end
+
+%% cue+1 s 统计检验
+% 细胞层面的配对检验（伪重复，仅供参照）与逐鼠检验（每鼠取该鼠细胞均值，
+% 跨鼠配对 Wilcoxon，与 Fig1I 同口径，作为图中标注）
+cellUIDAll = uint64(S.CellUID);
+cellUID = cellUIDAll(activeMask);
+cellMouseAll = string(DS.Cells.Mouse);
+cellUIDRef = uint64(DS.Cells.CellUID);
+[tfC, locC] = ismember(cellUID, cellUIDRef);
+miceOfCell = strings(numel(cellUID), 1);
+miceOfCell(tfC) = cellMouseAll(locC(tfC));
+
+aHit = X(:, pos1s, 2);
+aMiss = X(:, pos1s, 3);
+okPair = isfinite(aHit) & isfinite(aMiss);
+pCell = signrank(aHit(okPair), aMiss(okPair));
+
+uMice = unique(miceOfCell(strlength(miceOfCell) > 0), 'stable');
+mHit = nan(numel(uMice), 1);
+mMiss = nan(numel(uMice), 1);
+for iM = 1:numel(uMice)
+	sel = miceOfCell == uMice(iM);
+	vv = aHit(sel); vv = vv(isfinite(vv));
+	if ~isempty(vv), mHit(iM) = mean(vv); end
+	vv = aMiss(sel); vv = vv(isfinite(vv));
+	if ~isempty(vv), mMiss(iM) = mean(vv); end
+end
+okM = isfinite(mHit) & isfinite(mMiss);
+pMouse = signrank(mHit(okM), mMiss(okM));
+
+% 混合效应模型（鼠为随机截距，与项目 Style.TwoWayAnovaGroupPValue 同口径）
+Zall = [aHit; aMiss];
+Ball = [ones(numel(aHit), 1); zeros(numel(aMiss), 1)];
+Mall = [miceOfCell; miceOfCell];
+okL = isfinite(Zall) & strlength(Mall) > 0;
+TL = table(Zall(okL), categorical(Ball(okL)), categorical(Mall(okL)), ...
+	'VariableNames', {'Z', 'Behavior', 'Mouse'});
+lmeG = fitlme(TL, 'Z ~ Behavior + (1|Mouse)');
+pHitMiss = anova(lmeG, 'DFMethod', 'satterthwaite').pValue(2);
+
+fprintf('Fig1G cue+%.3f s：Hit vs Miss\n', xsPlot(pos1s));
+fprintf('  LMM（鼠随机截距，作图标注）：p = %.4g\n', pHitMiss);
+fprintf('  逐鼠（n=%d 鼠，配对 signrank）：p = %.4g\n', nnz(okM), pMouse);
+fprintf('  细胞层面（n=%d 细胞，伪重复，仅参照）：p = %.4g\n', nnz(okPair), pCell);
 %% 绘图
 f = figure('Color', 'w', 'Name', 'English Fig1G Learned Transfer Hit Miss mean lines');
 f.Units = 'centimeters';
@@ -87,6 +136,10 @@ xlim(Ax, [-1 3]);
 yDash = [min(Y(:) - E(:)) - 0.12, max(Y(:) + E(:)) + 0.12];
 plot(Ax, [0 0], yDash, '--', 'Color', [0.35 0.35 0.35], 'LineWidth', 0.5, 'HandleVisibility', 'off');
 plot(Ax, [1 1], yDash, '--', 'Color', [0.80 0.20 0.15], 'LineWidth', 0.5, 'HandleVisibility', 'off');
+
+%% 显著性标记：黑色短竖线跨于 Hit / Miss 两线之间，位置在 cue+1 s 之后一个采样点
+posAnn = min(pos1s + 1, numel(xsPlot));
+iBracket(Ax, xsPlot(posAnn), Y(posAnn, 2), Y(posAnn, 3), iStars(pHitMiss), 0.07);
 
 % 只保留事件 emoji：底部横线 / 刻度 / y 轴全部去掉
 Ax.XAxis.Visible = 'off';
@@ -186,4 +239,31 @@ if isempty(xsSec) || ~isvector(xsSec)
 end
 [d, idx] = min(abs(xsSec(:) - tSec));
 ok = isfinite(d) && (d <= tolSec);
+end
+
+function iBracket(ax, x, y1, y2, txt, capW)
+% 两线之间的黑色短竖线（无横帽，长度取两线间距的 60%）+ 右侧星号
+col = [0 0 0];
+lo = min(y1, y2);
+hi = max(y1, y2);
+mid = (lo + hi) / 2;
+halfH = 0.30 * (hi - lo);
+plot(ax, [x x], [mid - halfH, mid + halfH], '-', 'Color', col, 'LineWidth', 0.6, ...
+	'Clipping', 'off', 'HandleVisibility', 'off');
+text(ax, x + capW * 0.8, mid, txt, 'FontSize', 6, 'Color', col, ...
+	'HorizontalAlignment', 'left', 'VerticalAlignment', 'middle', 'Clipping', 'off');
+end
+
+function s = iStars(p)
+if ~isfinite(p)
+	s = 'n.s.';
+elseif p < 0.001
+	s = '***';
+elseif p < 0.01
+	s = '**';
+elseif p < 0.05
+	s = '*';
+else
+	s = 'n.s.';
+end
 end

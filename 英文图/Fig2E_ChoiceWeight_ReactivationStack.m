@@ -104,7 +104,7 @@ Metadata.Stimulus = string(Metadata.Stimulus);
 Metadata.Phase = string(Metadata.Phase);
 Metadata.DateTime = datetime(Metadata.DateTime);
 MouseRows = Metadata(Metadata.Mouse == Mouse, :);
-AudioWater = MouseRows(MouseRows.Stimulus == "AudioWater" & MouseRows.Phase ~= "Recall", :);
+	AudioWater = MouseRows(MouseRows.Stimulus == "AudioWater" & MouseRows.Phase == "Learned", :);
 LightWater = MouseRows(MouseRows.Stimulus == "LightWater" & MouseRows.Phase == "Transfer", :);
 if isempty(AudioWater) || isempty(LightWater)
 	return;
