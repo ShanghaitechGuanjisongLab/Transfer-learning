@@ -14,19 +14,27 @@ if ~exist('UniExp.DataSet', 'class') || isempty(which('TransferLearning.DelayCom
 end
 warning('off', 'UniExp:Exception:Block_must_warn');
 
-Tu = TransferLearning.DelayComparison.LightSessionTable(TransferLearning.ALPureBehavior(), ...
+% undelayed = 纯行为队列（ALPureBehavior）+ 成像队列（AudioLightBaseline），共 22 只鼠
+TuA = TransferLearning.DelayComparison.LightSessionTable(TransferLearning.ALPureBehavior(), ...
 	"LightWater", "Transfer", "Final");
-Tu = Tu(isfinite(Tu.Performance) & Tu.NTrial > 0, :);
-Tu.Source = repmat("ALPureBehavior", height(Tu), 1);
-Tu = Tu(:, {'Mouse', 'DateTime', 'Performance', 'Source'});
+TuA = TuA(isfinite(TuA.Performance) & TuA.NTrial > 0, :);
+TuA.Source = repmat("ALPureBehavior", height(TuA), 1);
+TuB = TransferLearning.DelayComparison.LightSessionTable(TransferLearning.AudioLightBaseline(), ...
+	"LightWater", "Transfer", "Final");
+TuB = TuB(isfinite(TuB.Performance) & TuB.NTrial > 0, :);
+TuB.Source = repmat("AudioLightBaseline", height(TuB), 1);
+Tu = [TuA(:, {'Mouse', 'DateTime', 'Performance', 'Source'}); ...
+	TuB(:, {'Mouse', 'DateTime', 'Performance', 'Source'})];
 Td = TransferLearning.DelayComparison.CohortBlocks("DelayedBehaviorTransfer");
+% 排除完全未学会的鼠（Task A 末场命中率：yqn2351 0.44、yqn2302 0.72，均远低于平台/100%）
+Td = Td(~ismember(string(Td.Mouse), ["yqn2302", "yqn2351"]), :);
 Tu.Group = repmat("Undelayed", height(Tu), 1);
 Td.Group = repmat("Delayed", height(Td), 1);
 Tu = TransferLearning.DelayComparison.AddBlockIndex(Tu);
 Td = TransferLearning.DelayComparison.AddBlockIndex(Td);
 allSessions = [Tu; Td];
 cohorts = ["Undelayed", "Delayed"];
-DSu = {TransferLearning.ALPureBehavior()};
+DSu = {TransferLearning.ALPureBehavior(), TransferLearning.AudioLightBaseline()};
 DSd = {UniExp.DataSet(TransferLearning.DelayComparison.BehaviorDataPath("A2L_L"))};
 
 for k = 1:2
@@ -52,10 +60,19 @@ for k = 1:2
 	end
 end
 
-TrialU = DSu{1}.TableQuery(["Mouse","DateTime","BlockUID","TrialIndex","Stimulus","Behavior"],Stimulus=["LightWater","AudioWater"]);
-TrialU = TrialU(ismember(TrialU.DateTime,Tu.DateTime),:);
-TrialU.Group = repmat("Undelayed",height(TrialU),1);
-TrialU.Source = repmat("ALPureBehavior",height(TrialU),1);
+srcU = ["ALPureBehavior", "AudioLightBaseline"];
+TrialU = [];
+for iu = 1:numel(DSu)
+	Ti = DSu{iu}.TableQuery(["Mouse","DateTime","BlockUID","TrialIndex","Stimulus","Behavior"],Stimulus=["LightWater","AudioWater"]);
+	Ti = Ti(ismember(Ti.DateTime,Tu.DateTime),:);
+	Ti.Group = repmat("Undelayed",height(Ti),1);
+	Ti.Source = repmat(srcU(iu),height(Ti),1);
+	if isempty(TrialU)
+		TrialU = Ti;
+	else
+		TrialU = [TrialU; Ti]; %#ok<AGROW>
+	end
+end
 TrialD = DSd{1}.TableQuery(["Mouse","DateTime","BlockUID","TrialIndex","Stimulus","Behavior"],Stimulus=["LightLearnWater","LightLearnWaterAlways","AudioLearnWater","AudioLearnWaterAlways"]);
 TrialD = TrialD(ismember(TrialD.DateTime,Td.DateTime),:);
 TrialD.Group = repmat("Delayed",height(TrialD),1);

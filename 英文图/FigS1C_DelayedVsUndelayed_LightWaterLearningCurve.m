@@ -14,12 +14,20 @@ if ~exist('UniExp.DataSet', 'class')
 end
 warning('off', 'UniExp:Exception:Block_must_warn');
 
-Tu = TransferLearning.DelayComparison.LightSessionTable(TransferLearning.ALPureBehavior(), ...
+% undelayed = 纯行为队列（ALPureBehavior）+ 成像队列（AudioLightBaseline），共 22 只鼠
+TuA = TransferLearning.DelayComparison.LightSessionTable(TransferLearning.ALPureBehavior(), ...
 	"LightWater", "Transfer", "Final");
-Tu = Tu(isfinite(Tu.Performance) & Tu.NTrial > 0, :);
-Tu.Source = repmat("ALPureBehavior", height(Tu), 1);
-Tu = Tu(:, {'Mouse', 'DateTime', 'Performance', 'Source'});
+TuA = TuA(isfinite(TuA.Performance) & TuA.NTrial > 0, :);
+TuA.Source = repmat("ALPureBehavior", height(TuA), 1);
+TuB = TransferLearning.DelayComparison.LightSessionTable(TransferLearning.AudioLightBaseline(), ...
+	"LightWater", "Transfer", "Final");
+TuB = TuB(isfinite(TuB.Performance) & TuB.NTrial > 0, :);
+TuB.Source = repmat("AudioLightBaseline", height(TuB), 1);
+Tu = [TuA(:, {'Mouse', 'DateTime', 'Performance', 'Source'}); ...
+	TuB(:, {'Mouse', 'DateTime', 'Performance', 'Source'})];
 Td = TransferLearning.DelayComparison.CohortBlocks("DelayedBehaviorTransfer");
+% 排除完全未学会的鼠（Task A 末场命中率：yqn2351 0.44、yqn2302 0.72，均远低于平台/100%）
+Td = Td(~ismember(string(Td.Mouse), ["yqn2302", "yqn2351"]), :);
 Tu.Group = repmat("Undelayed", height(Tu), 1);
 Td.Group = repmat("Delayed", height(Td), 1);
 Tu = TransferLearning.DelayComparison.AddBlockIndex(Tu);
@@ -103,9 +111,9 @@ upBoth = 0;
 for k = 1:2
 	upBoth = max(upBoth, max(MU{k} + SEM{k}));
 end
-yPLine = upBoth + 0.08;
+yPLine = upBoth + 0.05;
 plot(ax, [1, maxBlock], [yPLine, yPLine], 'k-', 'LineWidth', 1);
-text(ax, (1 + maxBlock) / 2, yPLine + 0.005, ...
+text(ax, (1 + maxBlock) / 2, yPLine + 0.01, ...
 	string(TransferLearning.Style.iFormatPStars(pGroup)), ...
 	'HorizontalAlignment', 'center', 'VerticalAlignment', 'bottom',AffectAutoLimits=true);
 
@@ -116,6 +124,7 @@ TransferLearning.ApplyStandardExportStyle(f, figScale);
 set(findall(f, 'Type', 'line', '-regexp', 'Tag', '^errBar'), 'LineWidth', 0.5 * figScale);
 svgPath = TransferLearning.StandardFigureSvgPath('English_FigS1C_DelayedVsUndelayed_LightWaterLearningCurve.svg');
 ax.YLim(1)=0;
+ax.YLim(2)=yPLine + 0.16;   % 顶部留白，避免与灯泡标题重叠
 ax.YTick(ax.YTick>1)=[];
 ax.XTick(ax.XTick<1)=[];
 print(f, svgPath, '-dsvg');
