@@ -1,11 +1,11 @@
-function T = ExcludeCeilingSessions(T)
+function T = ExcludeCeilingSessions(T, Options)
 %EXCLUDECEILINGSESSIONS Drop training sessions from the first perfect session.
 %   Same rule as Fig_SlopeVsHeterogeneity: for each mouse keep the sessions
-%   before the first session whose hit rate reaches 1; mice whose first
-%   session is already perfect are dropped, as are mice left with fewer than
-%   two sessions.
+%   before the first session whose hit rate reaches 1. MinSessions defaults
+%   to 2 and can be set to 1 to include mice with a single eligible session.
 arguments
 	T table
+	Options.MinSessions (1,1) double {mustBeInteger, mustBePositive} = 2
 end
 T = sortrows(T, {'Mouse','DateTime'});
 mice = unique(T.Mouse);
@@ -19,7 +19,7 @@ for i = 1:numel(mice)
 	else
 		endIdx = firstPerfect - 1;
 	end
-	if endIdx < 2
+	if endIdx < Options.MinSessions
 		continue;
 	end
 	keep(idx(1:endIdx)) = true;

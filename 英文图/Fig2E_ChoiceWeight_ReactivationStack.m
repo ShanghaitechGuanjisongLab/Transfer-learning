@@ -1,5 +1,5 @@
 % 英文图2E：learned-active细胞的base/cued cue解码权重及reactivated子群堆叠直方图。
-% 左为AudioLightBaseline，右为Vacation7；两者均使用原Learned声水1 s LASSO缓存的全部可用鼠。
+% 左为AudioLightBaseline，右为Vacation7；两者均使用名义cue前后各1 s、训练窗两端各扩展250 ms的Learned声水LASSO缓存。
 % 负系数支持base判别，正系数支持cued判别；零系数画在以0为中心的分箱，不归入任一权重组。
 % 配色按语义：learned-active=ColorLearnedActive（学会期活跃），reactivated=ColorReactivated（重激活类别，不按队列分色）。
 % 活跃与重激活判定保持原定义：末次非Recall声水和首次Transfer光水，+1 s处高于基线均值加3σ。

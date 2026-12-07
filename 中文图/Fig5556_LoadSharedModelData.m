@@ -2,7 +2,7 @@
 
 cacheName = 'Fig5556_ModelData';
 legacyCacheName = 'Fig382383_ModelData';
-cacheVersion = 3;
+cacheVersion = 4;
 seedBase = 38238307;
 permutationCount = 10000;
 permutationSeed = 1;

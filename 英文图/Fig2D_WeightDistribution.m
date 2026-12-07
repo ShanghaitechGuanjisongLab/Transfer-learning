@@ -1,5 +1,5 @@
 % 英文图2D：Learned声水cue前后解码器的base/cued细胞绝对系数分布及逐鼠均值插图。
-% 直接使用原1 s LASSO缓存的全部AudioLightBaseline鼠；负系数支持base判别，正系数支持cued判别。
+% 使用名义cue前后各1 s的LASSO缓存，训练窗两端各扩展250 ms；负系数支持base判别，正系数支持cued判别。
 % 零系数不归入任一组，但保留在全部解码细胞的比例分母中；两组逐鼠均值采用配对符号秩检验。
 
 ThisDir = fileparts(mfilename('fullpath'));

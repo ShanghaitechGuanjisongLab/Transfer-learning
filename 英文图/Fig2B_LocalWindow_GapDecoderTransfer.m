@@ -1,7 +1,7 @@
-% 英文图2B：1×3的1 s局部均值叠加图，按Naive声与Learned声水训练区分颜色，并用共享图例说明。
+% 英文图2B：1×3的cue前后1.5 s局部均值解码曲线，按训练情境区分颜色。
 % 三列依次测试Learned声水、12 h光水和7 d光水；第一列合并两队列，所有情境使用共同细胞。
 % Learned声水训练在第一列使用trial-aware五折OOF自测，标准化仅用各折训练样本；外部测试trial与训练不重叠。
-% 保留±250 ms跨界平滑和200次训练标签shuffle；八项Holm校正不变，同列两条曲线均显著时在1 s上方只标一个共享星号。
+% 置换检验比较cue前后各1 s的平均读出，星号标于+1 s。
 
 %% 计算
 thisDir = fileparts(mfilename('fullpath'));
@@ -16,12 +16,13 @@ Fig2B_LocalWindowPlotData = TransferLearning.ComputeLocalWindowGapDecoderMatrix(
 assignin('base', 'Fig2B_LocalWindowPlotData', Fig2B_LocalWindowPlotData);
 
 %% 作图
-if ~exist('Fig2B_LocalWindowPlotData', 'var')
-	PlotDataPath = TransferLearning.CachePath('Fig2B_LocalWindow_GapDecoderTransfer_PlotData_Results.mat');
+if ~exist('Fig2B_LocalWindowPlotData', 'var') || ~isfield(Fig2B_LocalWindowPlotData, 'PlotDataVersion') || Fig2B_LocalWindowPlotData.PlotDataVersion ~= 4
+	PlotDataPath = TransferLearning.CachePath('Fig3B_LocalWindow_GapDecoderTransfer_Window1500ms_PlotData_Results.mat');
 	assert(isfile(PlotDataPath), 'Fig2BMatrix:MissingPlotData', '没有预计算绘图数据，请先运行计算节。');
 	SavedPlotData = load(PlotDataPath, 'PlotData');
 	Fig2B_LocalWindowPlotData = SavedPlotData.PlotData;
 end
+assert(Fig2B_LocalWindowPlotData.PlotDataVersion == 4 && Fig2B_LocalWindowPlotData.PreDuration == 1.5 && Fig2B_LocalWindowPlotData.StarTime == 1, 'Fig2BMatrix:WindowMismatch', '需要cue前后1.5 s的读出和前后1 s的置换统计，请重新运行计算节。');
 Fig2B_LocalWindowDecoderStats = TransferLearning.PlotLocalWindowGapDecoderMatrix(Fig2B_LocalWindowPlotData, "English_Fig2B_LocalWindow_GapDecoderTransfer.svg");
 assignin('base', 'Fig2B_LocalWindowDecoderStats', Fig2B_LocalWindowDecoderStats);
 

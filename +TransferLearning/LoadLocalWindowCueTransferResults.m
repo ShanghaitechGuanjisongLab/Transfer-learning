@@ -1,13 +1,15 @@
 function S = LoadLocalWindowCueTransferResults(trainPhase, trainStimulus, PostDuration)
 % 加载或生成逐鼠局部均值cue前后解码结果；测试始终为Transfer LightWater，合并hit/miss。
-% 复用旧Learned AudioWater与Naive AudioOnly缓存，保持原3B/3C结果不变；Naive AudioWater另存新缓存。
+% 主图使用 cue 前后 1.5 s 的训练外边界和读出范围，各时窗分别缓存。
 arguments
 	trainPhase (1,1) string
 	trainStimulus (1,1) string
-	PostDuration (1,1) double {mustBeMember(PostDuration, [0.3, 1])} = 1
+	PostDuration (1,1) double {mustBeMember(PostDuration, [0.3, 1, 1.5])} = 1.5
 end
 halfWindow = 0.250;
 nPermutation = 200;
+ReadoutLimit = 1.5;
+PreDuration = 1;
 if trainPhase == "Learned" && trainStimulus == "AudioWater"
 	cacheName = 'CueModel_LocalWindow250ms_TransferAudioToLight_Results.mat';
 elseif trainPhase == "Naive" && trainStimulus == "AudioOnly"
@@ -17,8 +19,26 @@ elseif trainPhase == "Naive" && trainStimulus == "AudioWater"
 else
 	error('LocalWindowCueTransfer:UnsupportedContext', '不支持的训练情境：%s %s。', trainPhase, trainStimulus);
 end
-if PostDuration ~= 1
+if PostDuration == ReadoutLimit
+	PreDuration = ReadoutLimit;
+	cacheName = strrep(cacheName, '_Results.mat', '_Window1500ms_Results.mat');
+elseif PostDuration == 0.3
 	cacheName = strrep(cacheName, '_Results.mat', '_Post300ms_Results.mat');
+end
+xs = seconds(TransferLearning.Xs);
+ReadoutEnd = ReadoutLimit;
+if PostDuration == 0.3
+	ReadoutEnd = PostDuration;
+end
+tIdx = find(xs >= -ReadoutLimit & xs <= ReadoutEnd);
+tVec = reshape(xs(tIdx), 1, []);
+radius = round(halfWindow / median(diff(xs)));
+if PostDuration == ReadoutLimit
+	tPre = xs >= -ReadoutLimit & xs < 0;
+	tPost = xs >= 0 & xs <= ReadoutLimit;
+else
+	tPre = xs >= -1 - halfWindow & xs <= halfWindow;
+	tPost = xs >= -halfWindow & xs <= PostDuration + halfWindow;
 end
 matPath = TransferLearning.CachePath(cacheName);
 if isfile(matPath)
@@ -29,20 +49,14 @@ if isfile(matPath)
 	if (PostDuration ~= 1 && ~isfield(S, 'PostDuration')) || (isfield(S, 'PostDuration') && S.PostDuration ~= PostDuration)
 		error('LocalWindowCueTransfer:CacheSettings', '缓存的线索后时间窗不一致：%s。', matPath);
 	end
+	if PostDuration == ReadoutLimit
+		assert(all(isfield(S, {'PreDuration','FeaturePreTimes','FeaturePostTimes'})) && S.PreDuration == PreDuration && isequal(S.FeaturePreTimes, xs(tPre)) && isequal(S.FeaturePostTimes, xs(tPost)) && isequal(S.tVec, tVec), 'LocalWindowCueTransfer:CacheSettings', '缓存与 cue 前后 1.5 s 的特征或读出时间窗不一致：%s。', matPath);
+	end
+	S.CachePath = matPath;
 	return;
 end
 
 datasets = {TransferLearning.AudioLightBaseline(), TransferLearning.Vacation7()};
-xs = seconds(TransferLearning.Xs);
-tIdx = find(xs >= -1.5 & xs <= 1.5);
-if PostDuration ~= 1
-	tIdx = find(xs >= -1.5 & xs <= PostDuration);
-end
-tVec = xs(tIdx);
-radius = round(halfWindow / median(diff(xs)));
-tPre = xs >= -1 - halfWindow & xs <= halfWindow;
-tPost = xs >= -halfWindow & xs <= PostDuration + halfWindow;
-excludeMice = "vtf0353";
 tasks = {};
 for datasetIndex = 1:numel(datasets)
 	DS = datasets{datasetIndex};
@@ -50,7 +64,13 @@ for datasetIndex = 1:numel(datasets)
 	testMetadata = DS.TableQuery(["Mouse", "BlockUID"], Phase="Transfer", Stimulus="LightWater");
 	trainMetadata.Mouse = string(trainMetadata.Mouse); testMetadata.Mouse = string(testMetadata.Mouse);
 	trainMetadata.BlockUID = uint64(trainMetadata.BlockUID); testMetadata.BlockUID = uint64(testMetadata.BlockUID);
-	mice = setdiff(intersect(unique(trainMetadata.Mouse), unique(testMetadata.Mouse)), excludeMice)';
+	if ismember('MustWarn', DS.Blocks.Properties.VariableNames)
+		% 2/5 层亮度反相的成像 block 不用于解码（如 vtf0353 的光水迁移 block 111）。
+		ReversedBlocks = uint64(DS.Blocks.BlockUID(contains(string(DS.Blocks.MustWarn), "2/5层亮度反相")));
+		trainMetadata = trainMetadata(~ismember(trainMetadata.BlockUID, ReversedBlocks), :);
+		testMetadata = testMetadata(~ismember(testMetadata.BlockUID, ReversedBlocks), :);
+	end
+	mice = intersect(trainMetadata.Mouse, testMetadata.Mouse)';
 	for mouse = mice
 		trainBlocks = unique(trainMetadata.BlockUID(trainMetadata.Mouse == mouse));
 		testBlocks = unique(testMetadata.BlockUID(testMetadata.Mouse == mouse));
@@ -62,11 +82,11 @@ for datasetIndex = 1:numel(datasets)
 		if trainStimulus == "AudioWater", trainTable = trainTable(~isnan(trainTable.Behavior), :); end
 		if isempty(trainTable) || isempty(testTable), continue; end
 		cellUIDs = intersect(unique(uint64(trainTable.CellUID)), unique(uint64(testTable.CellUID)));
-		if numel(cellUIDs) < 5, continue; end
+		if isempty(cellUIDs), continue; end
 		XTrain = TransferLearning.BuildTrialMatrix(trainTable, cellUIDs);
 		XTest = TransferLearning.BuildTrialMatrix(testTable, cellUIDs);
 		if isempty(XTrain) || isempty(XTest) || size(XTrain, 1) < 5, continue; end
-		if PostDuration == 1
+		if ReadoutEnd == ReadoutLimit
 			SmoothedTrain = iLocalMean(XTrain(:, :, tIdx), radius);
 			SmoothedTest = iLocalMean(XTest(:, :, tIdx), radius);
 		else
@@ -90,11 +110,12 @@ parfor (taskIndex = 1:numel(tasks), WorkerLimit)
 	rng(42 + taskIndex, 'twister');
 	res{taskIndex} = TransferLearning.DecodeCuePrePostTransfer(tasks{taskIndex}, tVec, nPermutation);
 end
-S = struct('res', {res}, 'tasks', {tasks}, 'tVec', tVec, 'halfWindow', halfWindow, 'nPermutation', nPermutation, 'excludeMice', excludeMice, 'trainPhase', trainPhase, 'trainStimulus', trainStimulus, 'testPhase', "Transfer", 'testStimulus', "LightWater", 'datasets', ["AudioLightBaseline", "Vacation7"]);
+S = struct('res', {res}, 'tasks', {tasks}, 'tVec', tVec, 'halfWindow', halfWindow, 'nPermutation', nPermutation, 'trainPhase', trainPhase, 'trainStimulus', trainStimulus, 'testPhase', "Transfer", 'testStimulus', "LightWater", 'datasets', ["AudioLightBaseline", "Vacation7"]);
 S.PostDuration = PostDuration;
-S.PreDuration = 1;
+S.PreDuration = PreDuration;
 S.FeaturePreTimes = xs(tPre);
 S.FeaturePostTimes = xs(tPost);
+S.CachePath = matPath;
 save(matPath, '-struct', 'S');
 fprintf('Saved: %s\n', matPath);
 end

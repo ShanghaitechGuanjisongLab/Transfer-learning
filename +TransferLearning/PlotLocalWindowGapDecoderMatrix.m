@@ -4,9 +4,9 @@ arguments
 	PlotData (1,1) struct
 	SvgName (1,1) string = "English_Fig3B_LocalWindow_GapDecoderTransfer.svg"
 end
-assert(isfield(PlotData, 'PlotDataVersion') && PlotData.PlotDataVersion == 1, 'Fig3BMatrix:InvalidPlotData', '绘图数据版本不一致，请重新运行计算节。');
+assert(isfield(PlotData, 'PlotDataVersion') && PlotData.PlotDataVersion == 4, 'Fig3BMatrix:InvalidPlotData', '绘图数据版本不一致，请重新运行计算节。');
 Stats = PlotData;
-[Fig, Axes, StarHandles, SvgPath, LegendHandle, LineHandles] = PlotMatrix(PlotData.tVec, PlotData.rows, PlotData.rowSpecs, PlotData.columnLabels, PlotData.Summary, SvgName, PlotData.DisplayedColumns);
+[Fig, Axes, StarHandles, SvgPath, LegendHandle, LineHandles] = PlotMatrix(PlotData.tVec, PlotData.rows, PlotData.rowSpecs, PlotData.columnLabels, PlotData.Summary, SvgName, PlotData.DisplayedColumns, PlotData.StarTime);
 Stats.figure = Fig;
 Stats.axes = Axes;
 Stats.svgPath = SvgPath;
@@ -18,9 +18,9 @@ disp(PlotData.Summary);
 fprintf('图已导出：%s\n', SvgPath);
 end
 
-function [Fig, Axes, Stars, SvgPath, LegendHandle, LineHandles] = PlotMatrix(Time, RowStats, RowSpecs, ColumnLabels, Summary, SvgName, DisplayedColumns)
+function [Fig, Axes, Stars, SvgPath, LegendHandle, LineHandles] = PlotMatrix(Time, RowStats, RowSpecs, ColumnLabels, Summary, SvgName, DisplayedColumns, StarTime)
 NColumns = numel(DisplayedColumns);
-Fig = figure('Color', 'w', 'Name', '英文图3B：1 s局部均值1×3训练集叠加图');
+Fig = figure('Color', 'w', 'Name', '英文图2B：cue前后1.5 s局部均值1×3训练集叠加图');
 Fig.Units = 'centimeters';
 Fig.Position(3:4) = [12, 10];
 Layout = tiledlayout(Fig, 1, NColumns, 'TileSpacing', 'tight', 'Padding', 'tight');
@@ -44,12 +44,16 @@ for PlotColumn = 1:NColumns
 	yline(Ax, 0.5, '--');
 	xline(Ax, 0, ':');
 	SummaryRows = Summary.TestColumn == Column;
-	Significant = Summary.PValueHolm(SummaryRows) < 0.05;
-	assert(nnz(SummaryRows) == 2 && (all(Significant) || ~any(Significant)), 'Fig3BMatrix:DifferentSignificance', '同列两种训练的显著性不一致，不能共用星号。');
-	if all(Significant)
-		AnchorY = max(interp1(Time, UpperCurves', 1, 'linear'));
-		Stars(PlotColumn) = text(Ax, 1, AnchorY, '*', 'HorizontalAlignment', 'center', 'VerticalAlignment', 'bottom', 'Color', [0, 0, 0], 'Interpreter', 'none', 'Tag', 'ShuffleSignificance');
-		Stars(PlotColumn).UserData = struct('PValue', Summary.PValue(SummaryRows), 'PValueHolm', Summary.PValueHolm(SummaryRows), 'Metric', "PostMinusPrePPost", 'AnchorTime', 1, 'SharedAcrossTraining', true);
+	Comparison = sortrows(Summary(SummaryRows, :), 'TrainRow');
+	Significant = Comparison.PValueHolm < 0.05;
+	if any(Significant)
+		StarColor = [0, 0, 0];
+		if nnz(Significant) == 1
+			StarColor = Colors(Significant, :);
+		end
+		AnchorY = max(interp1(Time, UpperCurves', StarTime, 'linear'));
+		Stars(PlotColumn) = text(Ax, StarTime, AnchorY, '*', 'HorizontalAlignment', 'center', 'VerticalAlignment', 'bottom', 'Color', StarColor, 'Interpreter', 'none', 'Tag', 'ShuffleSignificance');
+		Stars(PlotColumn).UserData = struct('PValue', Comparison.PValue(Significant), 'PValueHolm', Comparison.PValueHolm(Significant), 'Metric', "PostMinusPrePPost", 'AnchorTime', StarTime, 'SharedAcrossTraining', all(Significant));
 	end
 	title(Ax, ColumnLabels(Column), 'FontWeight', 'normal');
 	if PlotColumn > 1
@@ -83,7 +87,7 @@ for PlotColumn = 1:NColumns
 	Span = [max(Time(1), Extent(1)), min(Time(end), Extent(1) + Extent(3))];
 	Support = [Span, Time(Time >= Span(1) & Time <= Span(2))];
 	Stars(PlotColumn).Position(2) = max(interp1(Time, UpperCurves', Support, 'linear'), [], 'all');
-	plot(Axes(PlotColumn), 1, Stars(PlotColumn).Position(2) + Extent(4), 'LineStyle', 'none', 'Marker', 'none', 'HandleVisibility', 'off', 'Tag', 'ShuffleSignificanceBounds');
+	plot(Axes(PlotColumn), StarTime, Stars(PlotColumn).Position(2) + Extent(4), 'LineStyle', 'none', 'Marker', 'none', 'HandleVisibility', 'off', 'Tag', 'ShuffleSignificanceBounds');
 	Axes(PlotColumn).YLimMode = 'auto';
 end
 MATLAB.Graphics.UnifyAxesLims(Axes(:), @xlim, @ylim);

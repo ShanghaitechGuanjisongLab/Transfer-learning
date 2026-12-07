@@ -2,8 +2,6 @@
 % 斜率为无惩罚、无平滑的二项logit MLE；自变量为累计trial序号/每block trial数。
 % 排除LightWater/AudioWater混合鼠和完全阶跃鼠；异质性仍按MOp2/3与MOp5分层。
 
-transferMouseAllow = ["vtf0233"; "vtf0352"; "vtf0353"; "vtf0354"; "vtf1233"; "yqn0133"; "yqn0411"; "yqn1018"];
-
 if ~exist('TransferLearning', 'class') || ~exist('UniExp.DataSet', 'class')
 	thisFile = mfilename('fullpath');
 	thisDir = fileparts(thisFile);
@@ -19,14 +17,14 @@ end
 ALB = TransferLearning.AudioLightBaseline();
 
 trialSessions = TransferLearning.DelayComparison.CohortBlocks("UndelayedRecordingTransfer");
-trialSessions.Mouse = string(trialSessions.Mouse);
-trialSessions = trialSessions(ismember(trialSessions.Mouse, transferMouseAllow), :);
 trialTable = ALB.TableQuery(["Mouse","DateTime","BlockUID","TrialUID","TrialIndex","Stimulus","Behavior"],Stimulus=["LightWater","AudioWater"]);
 trialTable = trialTable(ismember(trialTable.DateTime,trialSessions.DateTime),:);
 trialTable.Group = repmat("Transfer",height(trialTable),1);
 trialTable.Source = repmat("AudioLightBaseline",height(trialTable),1);
 [sigmoidFitTable,~,excludedMice] = TransferLearning.Metrics.ContinuousTrialSlopePerMouse(trialTable);
-assert(isempty(excludedMice),'Fig4C:UnexpectedExcludedMice','Fig4C队列出现混合block或完全阶跃鼠，请检查筛选。');
+if ~isempty(excludedMice)
+	disp(excludedMice);
+end
 assignin('base','Fig4C_ContinuousTrialSlopes',sigmoidFitTable);
 
 layers = ["MOp2/3"; "MOp5"];
@@ -37,8 +35,8 @@ colorFit = [0.5 0.5 0.5];
 dataParts = cell(numel(layers), 1);
 statsRows = table();
 
-heterogeneitySessions = iPreCeilingSessions(trialSessions);
-heterogeneityTable = TransferLearning.Metrics.ResponseHeterogeneity(ALB, heterogeneitySessions, "LightWater");
+heterogeneitySessions = TransferLearning.DelayComparison.ExcludeCeilingSessions(trialSessions, MinSessions=1);
+heterogeneityTable = TransferLearning.Metrics.ResponseHeterogeneity(ALB, heterogeneitySessions, "LightWater", MinCells=1);
 heterogeneityTable = heterogeneityTable(ismember(string(heterogeneityTable.Layer), layers), :);
 %% 
 
@@ -116,22 +114,3 @@ allAxes = findall(f, 'Type', 'axes');
 TransferLearning.ApplyStandardExportStyle(f, 1);
 MATLAB.Graphics.UnifyAxesLims(axAll(:), @ylim);
 print(f, svgPath, '-dsvg');
-
-function SelectedSessions = iPreCeilingSessions(Sessions)
-Sessions = sortrows(Sessions, {'Mouse', 'DateTime'});
-Keep = false(height(Sessions), 1);
-Mice = unique(string(Sessions.Mouse), 'stable');
-for MouseIndex = 1:numel(Mice)
-	SessionIndices = find(string(Sessions.Mouse) == Mice(MouseIndex));
-	FirstCeiling = find(double(Sessions.Performance(SessionIndices)) >= 1 - 1e-12, 1, 'first');
-	if isempty(FirstCeiling)
-		AvailableIndices = SessionIndices;
-	else
-		AvailableIndices = SessionIndices(1:FirstCeiling - 1);
-	end
-	if numel(AvailableIndices) >= 2
-		Keep(AvailableIndices) = true;
-	end
-end
-SelectedSessions = Sessions(Keep, :);
-end

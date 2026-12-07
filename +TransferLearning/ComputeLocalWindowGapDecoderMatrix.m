@@ -1,9 +1,10 @@
 function PlotData = ComputeLocalWindowGapDecoderMatrix()
-% 计算3B的曲线均值、SEM和shuffle统计并保存缓存，不创建图形。
+% 计算图2B的曲线和置换统计，以及图2C在±1 s的读出概率。
 S = LoadMatrixResults();
 Time = S.Time(:)';
-PreMask = Time >= -1 & Time < 0;
-PostMask = Time >= 0 & Time <= 1;
+TestDuration = 1;
+PreMask = Time >= -TestDuration & Time < 0;
+PostMask = Time >= 0 & Time <= TestDuration;
 TrainKeys = ["NaiveAudioOnly", "LearnedAudioWater"];
 TestKeys = ["NaiveAudioOnly", "LearnedAudioWater", "Transfer12hLightWater", "Transfer7dLightWater"];
 RowSpecs = ["Naive", "AudioOnly", "Naive 🔊"; "Learned", "AudioWater", "Learned 🔊💧"];
@@ -49,7 +50,8 @@ for Row = 1:2
 			Delta(MouseIndex) = mean(Curve(PostMask)) - mean(Curve(PreMask));
 			NullDelta(:, MouseIndex) = mean(NullCurve(:, PostMask), 2) - mean(NullCurve(:, PreMask), 2);
 			MouseP = (1 + nnz(NullDelta(:, MouseIndex) >= Delta(MouseIndex))) / (S.NPermutation + 1);
-			PerMouse = [PerMouse; table(Row, Column, TrainKeys(Row), TestKeys(Column), Result.DS, Mice(MouseIndex), IsOOF, Result.nCells, NTrials, Delta(MouseIndex), mean(NullDelta(:, MouseIndex)), MouseP, Accuracy(MouseIndex), 'VariableNames', {'TrainRow', 'TestColumn', 'Training', 'Test', 'Dataset', 'Mouse', 'IsOOF', 'NCells', 'NTrials', 'Delta', 'ShuffleMeanDelta', 'DeltaPermutationP', 'Accuracy'})];
+			PointProbabilities = interp1(Time, Curve, [-TestDuration, TestDuration], 'linear');
+			PerMouse = [PerMouse; table(Row, Column, TrainKeys(Row), TestKeys(Column), Result.DS, Mice(MouseIndex), IsOOF, Result.nCells, NTrials, Delta(MouseIndex), mean(NullDelta(:, MouseIndex)), MouseP, Accuracy(MouseIndex), PointProbabilities(1), PointProbabilities(2), 'VariableNames', {'TrainRow', 'TestColumn', 'Training', 'Test', 'Dataset', 'Mouse', 'IsOOF', 'NCells', 'NTrials', 'Delta', 'ShuffleMeanDelta', 'DeltaPermutationP', 'Accuracy', 'PAtMinus1s', 'PAtPlus1s'})];
 		end
 		assert(NMice >= 3 && numel(unique(Mice)) == NMice && all(isfinite(Values), 'all') && all(isfinite(NullDelta), 'all'));
 		Stream = RandStream('mt19937ar', 'Seed', S.GroupSeed);
@@ -80,37 +82,29 @@ for SummaryIndex = 1:8
 		Summary.Stars(SummaryIndex) = "*";
 	end
 end
-CacheDir = fileparts(S.CachePath);
-writetable(Summary, fullfile(CacheDir, 'Fig3B_LocalWindow_2x4_Post1000ms_Summary.csv'));
-writetable(PerMouse, fullfile(CacheDir, 'Fig3B_LocalWindow_2x4_Post1000ms_PerMouse.csv'));
-PlotData = struct('rows', {RowStats}, 'rowSpecs', RowSpecs, 'columnLabels', ColumnLabels, 'tVec', Time, 'PostDuration', 1, 'Summary', Summary, 'PerMouse', PerMouse, 'CachePath', S.CachePath, 'NPermutation', S.NPermutation, 'NGroupMonteCarlo', S.NMonteCarlo, 'SignificanceMetric', "PostMinusPrePPost", 'Multiplicity', "Holm8TrainingTestConditions", 'StarTime', 1, 'FoldStandardization', true, 'DisplayedColumns', DisplayedColumns, 'DisplayedColumnLabels', ColumnLabels(DisplayedColumns), 'PlotDataVersion', 1);
-PlotData.PlotDataCachePath = TransferLearning.CachePath('Fig3B_LocalWindow_GapDecoderTransfer_PlotData_Results.mat');
+PlotData = struct('rows', {RowStats}, 'rowSpecs', RowSpecs, 'columnLabels', ColumnLabels, 'tVec', Time, 'PreDuration', S.PreDuration, 'PostDuration', S.PostDuration, 'Summary', Summary, 'PerMouse', PerMouse, 'CachePath', S.CachePath, 'NPermutation', S.NPermutation, 'NGroupMonteCarlo', S.NMonteCarlo, 'SignificanceMetric', "PostMinusPrePPost", 'Multiplicity', "Holm8TrainingTestConditions", 'StarTime', TestDuration, 'FoldStandardization', true, 'DisplayedColumns', DisplayedColumns, 'DisplayedColumnLabels', ColumnLabels(DisplayedColumns), 'PlotDataVersion', 4);
+PlotData.PlotDataCachePath = TransferLearning.CachePath('Fig3B_LocalWindow_GapDecoderTransfer_Window1500ms_PlotData_Results.mat');
 save(PlotData.PlotDataCachePath, 'PlotData');
-fprintf('\n3B计算完成：曲线均值、SEM及原八项Holm结果已保存，未创建图形。\n');
+fprintf('\n图2B计算完成：已保存曲线均值、SEM及八项Holm校正结果。\n');
 disp(Summary);
 end
 
 function S = LoadMatrixResults()
 Version = 1;
-MatPath = TransferLearning.CachePath('CueModel_Fig3B_LocalWindow250ms_2x4_Post1000ms_FoldStandardized_Results.mat');
-SourceNames = ["CueModel_LocalWindow250ms_NaiveAudioOnlyToTransferLightWater_12h7d_Results.mat", "CueModel_LocalWindow250ms_TransferAudioToLight_Results.mat"];
-SourceBytes = zeros(2, 1);
-SourceDates = zeros(2, 1);
-for SourceIndex = 1:2
-	SourceInfo = dir(TransferLearning.CachePath(SourceNames(SourceIndex)));
-	assert(isscalar(SourceInfo), 'Fig3BMatrix:MissingSource', '缺少原始1 s解码缓存：%s。', SourceNames(SourceIndex));
-	SourceBytes(SourceIndex) = SourceInfo.bytes;
-	SourceDates(SourceIndex) = SourceInfo.datenum;
-end
+MatPath = TransferLearning.CachePath('CueModel_Fig3B_LocalWindow250ms_2x4_Window1500ms_FoldStandardized_Results.mat');
+Naive = TransferLearning.LoadLocalWindowCueTransferResults("Naive", "AudioOnly", 1.5);
+Learned = TransferLearning.LoadLocalWindowCueTransferResults("Learned", "AudioWater", 1.5);
+assert(isequal(Naive.tVec, Learned.tVec) && Naive.halfWindow == 0.25 && Learned.halfWindow == 0.25);
+SourceInfo = [dir(Naive.CachePath); dir(Learned.CachePath)];
+SourceBytes = [SourceInfo.bytes]';
+SourceDates = [SourceInfo.datenum]';
 if isfile(MatPath)
 	S = load(MatPath);
-	assert(S.Version == Version && isequal(S.SourceBytes, SourceBytes) && isequal(S.SourceDates, SourceDates), 'Fig3BMatrix:StaleCache', '2×4缓存与源数据不一致。');
-	ValidateTasks(S.Tasks, S.Results);
-	return;
+	if S.Version == Version && isequal(S.SourceBytes, SourceBytes) && isequal(S.SourceDates, SourceDates)
+		ValidateTasks(S.Tasks, S.Results);
+		return;
+	end
 end
-Naive = TransferLearning.LoadLocalWindowCueTransferResults("Naive", "AudioOnly", 1);
-Learned = TransferLearning.LoadLocalWindowCueTransferResults("Learned", "AudioWater", 1);
-assert(isequal(Naive.tVec, Learned.tVec) && Naive.halfWindow == 0.25 && Learned.halfWindow == 0.25);
 Tasks = cell(2, 0);
 for NaiveIndex = 1:numel(Naive.tasks)
 	NaiveTask = Naive.tasks{NaiveIndex};
@@ -119,10 +113,9 @@ for NaiveIndex = 1:numel(Naive.tasks)
 		continue;
 	end
 	assert(isscalar(Matches));
-	LearnedTask = RecoverLearnedTrialIDs(Learned.tasks{Matches});
+	LearnedTask = Learned.tasks{Matches};
 	CommonCells = intersect(uint64(NaiveTask.CellUIDs), uint64(LearnedTask.CellUIDs));
-	if numel(CommonCells) < 5
-		fprintf('3B跳过%s：三情境共同细胞不足5个。\n', string(NaiveTask.Mouse));
+	if isempty(CommonCells)
 		continue;
 	end
 	assert(isequal(uint64(NaiveTask.TestTrialUIDs), uint64(LearnedTask.TestTrialUIDs)), 'Fig3BMatrix:DifferentTrials', '两种训练必须使用相同的迁移测试trial。');
@@ -150,48 +143,8 @@ parfor (TaskIndex = 1:numel(Tasks), WorkerLimit)
 	fprintf('3B矩阵解码 %d/%d：%s，训练%s，%d细胞。\n', TaskIndex, numel(Tasks), Tasks{TaskIndex}.Mouse, Tasks{TaskIndex}.Training, Tasks{TaskIndex}.NCells);
 end
 ValidateTasks(Tasks, Results);
-S = struct('Version', Version, 'SourceBytes', SourceBytes, 'SourceDates', SourceDates, 'Tasks', {Tasks}, 'Results', {Results}, 'Time', Time, 'PostDuration', 1, 'HalfWindow', 0.25, 'NPermutation', 200, 'NMonteCarlo', 1000000, 'GroupSeed', 20261112, 'CachePath', MatPath);
+S = struct('Version', Version, 'SourceBytes', SourceBytes, 'SourceDates', SourceDates, 'Tasks', {Tasks}, 'Results', {Results}, 'Time', Time, 'PreDuration', 1.5, 'PostDuration', 1.5, 'HalfWindow', 0.25, 'NPermutation', 200, 'NMonteCarlo', 1000000, 'GroupSeed', 20261112, 'CachePath', MatPath);
 save(MatPath, '-struct', 'S');
-end
-
-function Task = RecoverLearnedTrialIDs(Task)
-if isfield(Task, 'TrainTrialUIDs') && isfield(Task, 'TestTrialUIDs')
-	return;
-end
-if Task.DS == 1
-	DS = TransferLearning.AudioLightBaseline();
-else
-	DS = TransferLearning.Vacation7();
-end
-Specs = ["Learned", "AudioWater"; "Transfer", "LightWater"];
-Xs = seconds(TransferLearning.Xs);
-PreMask = Xs >= -1.25 & Xs <= 0.25;
-PostMask = Xs >= -0.25 & Xs <= 1.25;
-for ContextIndex = 1:2
-	Metadata = DS.TableQuery(["Mouse", "BlockUID"], Phase=Specs(ContextIndex, 1), Stimulus=Specs(ContextIndex, 2));
-	Blocks = unique(uint64(Metadata.BlockUID(string(Metadata.Mouse) == string(Task.Mouse))));
-	Raw = TransferLearning.QueryZScoreNts(DS, Task.Mouse, Specs(ContextIndex, 2));
-	Raw = Raw(ismember(uint64(Raw.BlockUID), Blocks) & ismember(uint64(Raw.CellUID), uint64(Task.CellUIDs)), :);
-	if ContextIndex == 1
-		Raw = Raw(~isnan(Raw.Behavior), :);
-		ExpectedPre = Task.preTr;
-		ExpectedPost = Task.postTr;
-	else
-		ExpectedPre = Task.preTe;
-		ExpectedPost = Task.postTe;
-	end
-	X = TransferLearning.BuildTrialMatrix(Raw, Task.CellUIDs);
-	Pre = mean(X(:, :, PreMask), 3);
-	Post = mean(X(:, :, PostMask), 3);
-	assert(isequal(size(Pre), size(ExpectedPre)) && max(abs(Pre - ExpectedPre), [], 'all') < 1e-8 && max(abs(Post - ExpectedPost), [], 'all') < 1e-8, 'Fig3BMatrix:RecoveredTrialsMismatch', '恢复的%s %s特征不能复现旧缓存。', string(Task.Mouse), Specs(ContextIndex, 2));
-	TrialUIDs = unique(uint64(Raw.TrialUID));
-	assert(numel(TrialUIDs) == size(ExpectedPre, 1));
-	if ContextIndex == 1
-		Task.TrainTrialUIDs = TrialUIDs;
-	else
-		Task.TestTrialUIDs = TrialUIDs;
-	end
-end
 end
 
 function Task = MakeTask(Source, Cells, Train, Tests)

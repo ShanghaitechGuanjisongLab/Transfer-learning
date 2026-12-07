@@ -1,4 +1,4 @@
-% 英文图2C：二维分组表比较3B两种训练的±1 s时点差，只展示Learned声水与12 h首Transfer block两个测试集。
+% 英文图2C：比较两种训练的P(cued)在cue后1 s与cue前1 s的时点差值。
 % 横向分组为测试集，颜色为Naive声与Learned声水训练；只比较同一测试集内的两种训练，不画跨测试集比较。
 % 直接将BarScatterCompare返回的PText改成双侧精确配对符号秩检验的两项Holm结果，默认ANOVA值另存。
 % 短分组名、二维表、分组柱样式、p线调距及导出顺序沿用同类分层分组柱图。
@@ -10,68 +10,38 @@ if ~exist('UniExp.DataSet', 'class')
 		matlab.project.loadProject(PrjFile);
 	end
 end
-CacheDir = fileparts(TransferLearning.CachePath('Fig2C_TrainingComparison.mat'));
-SourceCSV = fullfile(CacheDir, 'Fig3B_LocalWindow_2x4_Post1000ms_PerMouse.csv');
-if ~isfile(SourceCSV)
-	TransferLearning.ComputeLocalWindowGapDecoderMatrix();
-end
-Source = readtable(SourceCSV, 'TextType', 'string');
-SourceCache = TransferLearning.CachePath('CueModel_Fig3B_LocalWindow250ms_2x4_Post1000ms_FoldStandardized_Results.mat');
-DecoderCache = load(SourceCache, 'Tasks', 'Results', 'Time');
-Time = DecoderCache.Time(:)';
+PlotData = TransferLearning.ComputeLocalWindowGapDecoderMatrix();
+assert(PlotData.PlotDataVersion == 4 && PlotData.PreDuration == 1.5 && PlotData.PostDuration == 1.5, 'Fig2C:InvalidPlotData', '需要cue前后各1.5 s的解码和±1 s时点概率。');
+Source = PlotData.PerMouse;
+Metric = "PPostAtPlus1sMinusPPostAtMinus1s";
 TestKeys = ["LearnedAudioWater", "Transfer12hLightWater"];
 TrainKeys = ["NaiveAudioOnly", "LearnedAudioWater"];
 TestLabels = ["Learned🔊💧", "12h💡💧"];
 TrainLabels = ["Naive🔊", "Learned🔊💧"];
 DataCell = cell(2, 2);
-MouseNames = cell(2, 1);
 PairedStats = table(TestKeys', zeros(2, 1), nan(2, 1), nan(2, 1), nan(2, 1), nan(2, 1), 'VariableNames', {'Test', 'N', 'MeanNaiveTrain', 'MeanLearnedTrain', 'MeanLearnedMinusNaive', 'SignedRankP'});
 Selected = Source(ismember(Source.Test, TestKeys), :);
-Selected.WindowMeanDelta = Selected.Delta;
-Selected.PMinus1 = nan(height(Selected), 1);
-Selected.PPlus1 = nan(height(Selected), 1);
-for SampleIndex = 1:height(Selected)
-	TrainingIndex = find(TrainKeys == Selected.Training(SampleIndex));
-	PairIndex = find(cellfun(@(Task) Task.DS == Selected.Dataset(SampleIndex) && string(Task.Mouse) == Selected.Mouse(SampleIndex), DecoderCache.Tasks(1, :)));
-	assert(isscalar(TrainingIndex) && isscalar(PairIndex));
-	Result = DecoderCache.Results{TrainingIndex, PairIndex};
-	if TrainingIndex == 2 && Selected.Test(SampleIndex) == "LearnedAudioWater"
-		assert(Selected.IsOOF(SampleIndex));
-		Curve = Result.pPostS1T(:)';
-	else
-		TestIndex = find(TestKeys == Selected.Test(SampleIndex));
-		Curve = Result.Tests(TestIndex).pPostByT(:)';
-		if TestIndex == 2
-			assert(Result.DS == 1 && Result.Tests(2).nTe == 30);
-		end
-	end
-	PointValues = interp1(Time, Curve, [-1, 1], 'linear');
-	assert(all(isfinite(PointValues)));
-	Selected.PMinus1(SampleIndex) = PointValues(1);
-	Selected.PPlus1(SampleIndex) = PointValues(2);
-	Selected.Delta(SampleIndex) = PointValues(2) - PointValues(1);
-end
-Selected.Metric = repmat("PPostAtPlus1sMinusPPostAtMinus1s", height(Selected), 1);
+Selected.PointDelta = Selected.PAtPlus1s - Selected.PAtMinus1s;
+Selected.Metric = repmat(Metric, height(Selected), 1);
 for TestIndex = 1:2
 	NaiveRows = sortrows(Selected(Selected.Test == TestKeys(TestIndex) & Selected.Training == TrainKeys(1), :), {'Dataset', 'Mouse'});
 	LearnedRows = sortrows(Selected(Selected.Test == TestKeys(TestIndex) & Selected.Training == TrainKeys(2), :), {'Dataset', 'Mouse'});
 	assert(isequal(NaiveRows.Mouse, LearnedRows.Mouse) && isequal(NaiveRows.Dataset, LearnedRows.Dataset), 'Fig2C:UnpairedMice', '两种训练必须使用相同且顺序一致的鼠。');
-	assert(height(NaiveRows) == numel(unique(NaiveRows.Mouse)) && all(isfinite([NaiveRows.Delta; LearnedRows.Delta])));
+	assert(height(NaiveRows) == numel(unique(NaiveRows.Mouse)) && all(isfinite([NaiveRows.PointDelta; LearnedRows.PointDelta])));
 	assert(isequal(NaiveRows.NCells, LearnedRows.NCells), 'Fig2C:DifferentCells', '两种训练必须使用相同的共同细胞。');
-	DataCell{TestIndex, 1} = NaiveRows.Delta;
-	DataCell{TestIndex, 2} = LearnedRows.Delta;
-	MouseNames{TestIndex} = NaiveRows.Mouse;
+	DataCell{TestIndex, 1} = NaiveRows.PointDelta;
+	DataCell{TestIndex, 2} = LearnedRows.PointDelta;
 	PairedStats.N(TestIndex) = height(NaiveRows);
-	PairedStats.MeanNaiveTrain(TestIndex) = mean(NaiveRows.Delta);
-	PairedStats.MeanLearnedTrain(TestIndex) = mean(LearnedRows.Delta);
-	PairedStats.MeanLearnedMinusNaive(TestIndex) = mean(LearnedRows.Delta - NaiveRows.Delta);
-	PairedStats.SignedRankP(TestIndex) = signrank(LearnedRows.Delta, NaiveRows.Delta, 'method', 'exact');
+	PairedStats.MeanNaiveTrain(TestIndex) = mean(NaiveRows.PointDelta);
+	PairedStats.MeanLearnedTrain(TestIndex) = mean(LearnedRows.PointDelta);
+	PairedStats.MeanLearnedMinusNaive(TestIndex) = mean(LearnedRows.PointDelta - NaiveRows.PointDelta);
+	PairedStats.SignedRankP(TestIndex) = signrank(LearnedRows.PointDelta, NaiveRows.PointDelta, 'method', 'exact');
 end
 assert(isequal(PairedStats.N, [15; 9]));
 [SortedP, POrder] = sort(PairedStats.SignedRankP);
 PairedStats.SignedRankPHolm = nan(2, 1);
 PairedStats.SignedRankPHolm(POrder) = min(cummax([2; 1] .* SortedP), 1);
-PairedStats.Metric = repmat("PPostAtPlus1sMinusPPostAtMinus1s", 2, 1);
+PairedStats.Metric = repmat(Metric, 2, 1);
 DataTable = cell2table(DataCell, 'VariableNames', cellstr(TrainLabels), 'RowNames', cellstr(TestLabels));
 DataTable.Properties.DimensionNames = {'Test', 'Training'};
 GroupPair = table([TestLabels(:), TestLabels(:)], repmat(TrainLabels, 2, 1), 'VariableNames', {'Test', 'Training'});
@@ -85,7 +55,7 @@ Fig.Position(3:4) = [6, 10];
 Ax = gca;
 [~, Optional, Bars, ErrorBars] = UniExp.BarScatterCompare(DataTable, CompareGroup, ColorTable, Ax, UniExp.Flags.IndividualErrorbars, 'AsteriskThreshold', 0.05);
 StyleBars(Ax, Bars, ErrorBars, Colors);
-ylabel(Ax, 'ΔP(cued), ±1s');
+ylabel(Ax, 'ΔP(cued), ±1 s');
 xlabel(Ax, 'Tested with');
 box(Ax, 'off');
 grid(Ax, 'off');
@@ -112,7 +82,7 @@ for ComparisonIndex = 1:height(Comparisons)
 	PLine = Comparisons.PLine(ComparisonIndex);
 	DisplayedP = PairedStats.SignedRankPHolm(TestIndex);
 	PText.String = TransferLearning.Style.iFormatPText(DisplayedP);
-	PText.UserData = struct('Method', "PairedSignedRankExactTwoSidedHolm2", 'PValue', DisplayedP, 'PairedRawP', PairedStats.SignedRankP(TestIndex), 'AnovaP', PairedStats.AnovaP(TestIndex), 'Metric', "PPostAtPlus1sMinusPPostAtMinus1s");
+	PText.UserData = struct('Method', "PairedSignedRankExactTwoSidedHolm2", 'PValue', DisplayedP, 'PairedRawP', PairedStats.SignedRankP(TestIndex), 'AnovaP', PairedStats.AnovaP(TestIndex), 'Metric', Metric);
 	Comparisons.DisplayedPValue(ComparisonIndex) = DisplayedP;
 	PText.Tag = 'PText';
 	PLine.Tag = 'PLine';

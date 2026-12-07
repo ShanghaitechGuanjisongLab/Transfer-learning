@@ -1,13 +1,13 @@
-function T = ResponseHeterogeneity(DS, sessions, stimulus)
-%RESPONSEHETEROGENEITY 每只鼠每层的响应异质性（跨细胞 SD of trial-mean z@1 s）
+function T = ResponseHeterogeneity(DS, sessions, stimulus, Options)
+%RESPONSEHETEROGENEITY 每只鼠每层的响应异质性（cue +1 s 试次中位数的跨细胞 SD）
 %
 %   T = TransferLearning.Metrics.ResponseHeterogeneity(DS, sessions, stimulus)
 %
 %   sessions：table，至少含 Mouse、DateTime 两列，指定要纳入平均的会话。
 %   stimulus：会话内取用的刺激（"LightWater" 或 "AudioWater"）。
 %
-%   口径（与 Fig1I 一致）：逐细胞、逐会话取 cue +1 s 的 z 分数中位数 →
-%   跨会话平均 → 限 |z| ≤ 1 → 跨细胞求 SD；细胞数 < 3 的层不出值。
+%   合并入选会话中的试次，逐细胞取 cue +1 s 的 z 分数中位数，保留 |z| ≤ 1 的细胞并计算跨细胞 SD。
+%   MinCells 默认 3，设为 1 时纳入所有有合格细胞的鼠层。
 %
 %   输出 T：Mouse | Layer | SD | NCells
 
@@ -15,6 +15,7 @@ arguments
 	DS
 	sessions table
 	stimulus {mustBeTextScalar} = "LightWater"
+	Options.MinCells (1,1) double {mustBeInteger, mustBePositive} = 3
 end
 
 idx1s = iTimeIndex(1);
@@ -72,7 +73,7 @@ for iM = 1:numel(unique(medTbl.Mouse))
 		[~, ~, id] = unique(R.CellUID);
 		perCell = accumarray(id, R.Med1s, [], @mean);
 		vals = perCell(isfinite(perCell) & perCell >= -1 & perCell <= 1);
-		if numel(vals) >= 3
+		if numel(vals) >= Options.MinCells
 			rows(end+1, :) = {m(iM), lvl(iL), std(vals), numel(vals)}; %#ok<AGROW>
 		end
 	end
