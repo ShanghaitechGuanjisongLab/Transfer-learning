@@ -30,16 +30,10 @@ fprintf('FigS4B：12 h 队列 %d 只鼠（散度 × 学习速度）\n', sum(isfi
 %% ---------------- 作图（与 Fig1K 同一样式）----------------
 PanelColor = TransferLearning.Color12h / 255;
 Fig = iPanelFigure('English FigS4B divergence vs learning speed', 3.0, 4.0);
-Ax = axes(Fig, 'Position', [0.225, 0.155, 0.705, 0.775]);
-St = iPanel1K(Ax, x, y, PanelColor, '12 h', 'divergence', iCommonYLim({y}), true);
+St = iPanel1K(x, y, PanelColor, '💡12h', 'Divergence');
 fprintf('  n = %d, ρ = %+.3f, p = %.4g\n', St.N, St.Rho, St.PValue);
 
 SvgPath = TransferLearning.ExportStandardFigure(Fig, 1, 'English_FigS4B_DivergenceVsLearningSpeed.svg');
-fprintf('Wrote: %s\n', SvgPath);
-
-assignin('base', 'FigS4B_Stats', table("12 h", "All", St.N, St.Rho, St.PValue, ...
-	'VariableNames', {'Group', 'Layers', 'N', 'Rho', 'PValue'}));
-assignin('base', 'FigS4B_Divergence', Divergence);
 
 %% ================= 局部函数 =================
 function [x, y] = iPair(val, mouseNames, slopeGroup, SlopeT)
@@ -51,40 +45,29 @@ Sg = SlopeT(string(SlopeT.Group) == string(slopeGroup), :);
 y(has) = double(Sg.Slope(loc(has)));
 end
 
-function st = iPanel1K(ax, x, y, col, ttl, xlab, yLim, doYLabel)
+function st = iPanel1K(x, y, col, ttl, xlab)
 %与 Fig1K 完全一致的单面板散点样式：实心圆点 + 淡灰拟合线 + 左上角 ρ/p + 彩色粗标题
 x = double(x(:)); y = double(y(:));
 ok = isfinite(x) & isfinite(y);
 x = x(ok); y = y(ok);
 n = numel(x);
-hold(ax, 'on');
+hold on;
 
-plot(ax, x, y, 'o', 'MarkerSize', 3.6, 'MarkerFaceColor', col, 'MarkerEdgeColor', 'none');
+scatter(x, y, 'o', 'MarkerFaceColor', col, 'MarkerEdgeColor', 'none');
 
 rho = NaN; pv = NaN;
 if n >= 3 && std(x) > 0 && std(y) > 0
 	pFit = polyfit(x, y, 1);
 	xf = linspace(min(x), max(x), 60).';
-	hFit = plot(ax, xf, polyval(pFit, xf), '-', 'Color', [0.62 0.62 0.62], 'LineWidth', 0.5);
+	hFit = plot(xf, polyval(pFit, xf), '-', 'Color', [0.62 0.62 0.62], 'LineWidth', 0.5);
 	setappdata(hFit, 'TransferLearningPreserveLineWidth', true);
 	[rho, pv] = corr(x, y, 'Type', 'Spearman');
 end
 
-ax.Box = 'off';
-ax.LineWidth = 0.75;
-ax.TickDir = 'out';
-ax.TickLength = [0.025 0.025];
-ax.FontSize = 6;
-if n > 0 && std(x) > 0
-	xPad = 0.06 * (max(x) - min(x));
-	xlim(ax, [min(x) - xPad, max(x) + xPad]);
-end
-ylim(ax, yLim);
-xlabel(ax, xlab);
-if doYLabel
-	ylabel(ax, 'learning speed');
-end
-title(ax, ttl, 'Color', col, 'FontWeight', 'bold', 'FontSize', 6);
+box off
+xlabel(xlab);
+	ylabel('Learning speed');
+title(ttl);
 
 if isfinite(rho)
 	star = '';
@@ -96,8 +79,8 @@ if isfinite(rho)
 	else
 		labelStr = {sprintf('\\rho = %.2f%s', rho, star), sprintf('p = %.2f', pv)};
 	end
-	text(ax, 0.04, 0.96, labelStr, 'Units', 'normalized', 'FontSize', 6, ...
-		'Color', [0.1 0.1 0.1], 'HorizontalAlignment', 'left', 'VerticalAlignment', 'top');
+	text(0.96, 0.96, labelStr, 'Units', 'normalized', 'FontSize', 6, ...
+		'Color', [0.1 0.1 0.1], 'HorizontalAlignment', 'right', 'VerticalAlignment', 'top');
 end
 st = struct('N', n, 'Rho', rho, 'PValue', pv);
 end
@@ -106,17 +89,6 @@ function f = iPanelFigure(name, wCm, hCm)
 %固定画布与纸张尺寸（cm），与 Fig1K 同一套尺寸逻辑
 f = figure('Color', 'w', 'Name', name, 'Units', 'centimeters');
 f.Position(3:4) = [wCm hCm];
-f.PaperUnits = 'centimeters';
-f.PaperSize = [wCm hCm];
-f.PaperPosition = [0 0 wCm hCm];
-f.PaperPositionMode = 'manual';
-end
-
-function yl = iCommonYLim(YV)
-%顶部多留空间给 ρ/p 文字，避免压住散点
-v = cellfun(@(x) x(isfinite(x)), YV, 'UniformOutput', false);
-v = vertcat(v{:});
-yl = [0, max(v) * 1.45];
 end
 
 %% ---------- divergence ----------

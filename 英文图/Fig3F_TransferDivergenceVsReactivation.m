@@ -14,13 +14,12 @@ if isduration(xs)
 else
 	xsSec = double(xs);
 end
-[idx0, ok0] = iFindTimeIndex(xsSec, 0, 0.25);
 [idx1s, ok1s] = iFindTimeIndex(xsSec, 1, 0.25);
-if ~ok0 || ~ok1s
-	error('Fig3:TimeIndexMissing', 'Cannot find 0 s or 1 s sample in TransferLearning.Xs.');
+if ~ok1s
+	error('Fig3:TimeIndexMissing', '找不到 cue 后 1 s 的采样点。');
 end
 
-Div = iBuildTransferDivergenceTable(ALB, string(R.Mouse), R.DateTimeTransfer, idx0, idx1s);
+Div = iBuildTransferDivergenceTable(ALB, string(R.Mouse), R.DateTimeTransfer, idx1s);
 M = outerjoin(R(:, {'Mouse','DateTimeTransfer','Reactivation'}), Div, 'Keys', 'Mouse', 'MergeKeys', true, 'Type', 'left');
 
 ReactivationColor = TransferLearning.ColorReactivated / 255;
@@ -144,7 +143,7 @@ T = table(strings(0, 1), NaT(0, 1), NaT(0, 1), nan(0, 1), nan(0, 1), nan(0, 1), 
 	'VariableNames', {'Mouse','DateTimeLearned','DateTimeTransfer','TransferHitRate','NLearnedActive','Reactivation','Source'});
 end
 
-function Div = iBuildTransferDivergenceTable(DS, mice, dateTimes, idx0, idx1s)
+function Div = iBuildTransferDivergenceTable(DS, mice, dateTimes, idx1s)
 Div = table(strings(0, 1), nan(0, 1), 'VariableNames', {'Mouse','Divergence'});
 for i = 1:numel(mice)
 	m = string(mice(i));
@@ -165,7 +164,7 @@ for i = 1:numel(mice)
 	if isempty(nts)
 		continue;
 	end
-	[ctt, ~] = iBuildCTT(nts, trialUIDs, idx0);
+	[ctt, ~] = iBuildCTT(nts, trialUIDs);
 	if isempty(ctt) || size(ctt, 2) < 2
 		continue;
 	end
@@ -190,7 +189,7 @@ else
 end
 end
 
-function [ctt, cellUIDs] = iBuildCTT(nts, trialUIDs, idx0)
+function [ctt, cellUIDs] = iBuildCTT(nts, trialUIDs)
 ctt = [];
 cellUIDs = uint64([]);
 keepTrial = ismember(uint64(nts.TrialUID), trialUIDs);
@@ -234,7 +233,6 @@ ctt = nan(nKeep, nTrial, nTime);
 for iC = 1:nKeep
 	ctt(iC, :, :) = traceCell{iC};
 end
-ctt = ctt - ctt(:, :, idx0);
 cellUIDs = keepUID;
 end
 

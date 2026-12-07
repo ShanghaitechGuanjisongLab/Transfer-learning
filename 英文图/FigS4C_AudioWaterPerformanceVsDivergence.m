@@ -1,53 +1,34 @@
 % 英文图S4C：AudioWater逐block散度与命中率的相关性，版式与主图3E1一致。
 % 缺少数据、模型或统计量时，运行对应的数据生产脚本。
-% 浅灰线连接同一小鼠的多个block，深灰线与阴影为混合效应模型预测及95%置信区间。
+% 浅灰线连接同一小鼠的多个block，深灰线与阴影为普通线性回归及95%置信区间。
 
 ThisDir = fileparts(mfilename('fullpath'));
 AudioWaterVariables = {'AudioWaterBlockDivergence', 'AudioWaterBlockDivergenceStats', 'AudioWaterBlockDivergenceModel'};
-if ~all(cellfun(@(Name) evalin('base', sprintf('exist(''%s'', ''var'')', Name)), AudioWaterVariables))
+if ~all(cellfun(@(Name) evalin('base', sprintf('exist(''%s'', ''var'')', Name)), AudioWaterVariables)) || ~isequal(AudioWaterBlockDivergenceStats.Properties.UserData, "AudioWaterLearningOLSBlockSpearman")
 	run(fullfile(ThisDir, 'BlockDivergenceData_AudioWater.m'));
 end
 
-NewX = linspace(0, 1, 101)';
-[Trend, CI] = iPopulationTrend(AudioWaterBlockDivergence, ...
-	AudioWaterBlockDivergenceModel, "ALB", NewX);
+ObservedHitRates = AudioWaterBlockDivergenceModel.Variables.Performance;
+NewX = linspace(min(ObservedHitRates), max(ObservedHitRates), 101)';
+[Trend, CI] = predict(AudioWaterBlockDivergenceModel, table(NewX, VariableNames={'Performance'}));
 assert(all(isfinite(Trend)) && all(isfinite(CI), 'all'), ...
 	'AudioWater trend prediction contains NaN or Inf.');
 Stat = AudioWaterBlockDivergenceStats;
+%% 
 
 Figure = figure(Color='w', Name='English FigS4C AudioWater learning divergence', Units='centimeters');
-Figure.Position(3:4) = [5, 9];
+Figure.Position(3:4) = [3,4];
 hold on;
 box off;
-grid off;
 xlabel('Hit rate');
 ylabel('Divergence');
-xlim([0 1]);
-xticks(0:0.5:1);
+iPlotTile(AudioWaterBlockDivergence, NewX, Trend, CI);
 title('🔊');
-iPlotTile(AudioWaterBlockDivergence, NewX, Trend, CI, Stat.MedianWithinRho, Stat.WilcoxonP);
-SvgPath = TransferLearning.ExportStandardFigure(Figure, 2, 'English_FigS4C_AudioWaterPerformanceVsDivergence.svg');
+subtitle(sprintf('ρ = %.2f, p = %.3g', Stat.SpearmanRho, Stat.SpearmanP));
+SvgPath = TransferLearning.ExportStandardFigure(Figure, 1, 'English_FigS4C_AudioWaterPerformanceVsDivergence.svg');
 fprintf('Wrote: %s\n', SvgPath);
 
-function [YFit, YCI] = iPopulationTrend(T, Model, ReferenceSource, NewX)
-Use = isfinite(T.Performance) & isfinite(T.DivergenceAll) & T.DivergenceAll > 0;
-T = T(Use, :);
-T.Mouse = categorical(T.Mouse);
-T.Source = categorical(T.Source);
-MouseLevels = categories(T.Mouse);
-NewTbl = table(NewX, repmat(MouseLevels(1), numel(NewX), 1), ...
-	'VariableNames', {'Performance','Mouse'});
-NewTbl.Mouse = categorical(NewTbl.Mouse, MouseLevels);
-if strlength(ReferenceSource) > 0
-	NewTbl.Source = repmat(ReferenceSource, numel(NewX), 1);
-	NewTbl.Source = categorical(NewTbl.Source);
-end
-[YLog, YLogCI] = predict(Model, NewTbl, Conditional=false);
-YFit = exp(YLog);
-YCI = exp(YLogCI);
-end
-
-function iPlotTile(T, NewX, YFit, YCI, Rho, P)
+function iPlotTile(T, NewX, YFit, YCI)
 Use = isfinite(T.Performance) & isfinite(T.DivergenceAll) & T.DivergenceAll > 0;
 T = T(Use, :);
 fill([NewX; flipud(NewX)], [YCI(:, 1); flipud(YCI(:, 2))], [0.35, 0.35, 0.35], ...
@@ -61,6 +42,4 @@ for Mouse = unique(T.Mouse)'
 end
 HFit = plot(NewX, YFit, '-', Color=[0.2, 0.2, 0.2], LineWidth=2);
 setappdata(HFit, 'TransferLearningPreserveLineWidth', true);
-text(0.97, 0.97, sprintf('ρ = %.2f\np = %.4f', Rho, P), Units='normalized', ...
-	HorizontalAlignment='right', VerticalAlignment='top');
 end

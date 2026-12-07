@@ -1,5 +1,5 @@
-% Fig3E数据依赖：AudioWater Naive→Learned逐block散度、行为关联统计与混合效应模型。
-% Same ZScore/cue-subtraction/+1 s divergence and statistical tests as the
+% FigS4C数据依赖：声水学习的逐block散度、Spearman相关与普通线性回归。
+% Same baseline z-scoring, +1 s divergence and statistical tests as the
 % LightWater data script. Sources: ALB, ALInterspersed, Vacation7 and THInhibit.
 % AudioOnly calibration is excluded. Begin after each mouse's last Naive
 % session without AudioWater, then include AudioWater blocks through the last
@@ -16,10 +16,9 @@ DSs = {TransferLearning.AudioLightBaseline(); TransferLearning.ALInterspersed();
 	TransferLearning.Vacation7(); TransferLearning.THInhibit()};
 sourceNames = ["ALB"; "ALI"; "V7"; "TH"];
 xsSec = seconds(TransferLearning.Xs);
-[idx0, ok0] = iFindTimeIndex(xsSec, 0, 0.25);
 [idx1s, ok1s] = iFindTimeIndex(xsSec, 1, 0.25);
-if ~ok0 || ~ok1s
-	error('AudioBlockDivergence:TimeIndexMissing', 'Cannot locate cue onset or +1 s.');
+if ~ok1s
+	error('AudioBlockDivergence:TimeIndexMissing', '找不到 cue 后 1 s 的采样点。');
 end
 Sess = table();
 for i = 1:numel(DSs)
@@ -30,10 +29,10 @@ if numel(unique(Sess.Mouse)) ~= sum(cellfun(@(D) numel(unique(string(D.DateTimes
 end
 ResultAll = table();
 for i = 1:numel(DSs)
-	ResultAll = [ResultAll; iBlockDivergenceTable(Sess(Sess.Source == sourceNames(i), :), DSs{i}, idx0, idx1s)]; %#ok<AGROW>
+	ResultAll = [ResultAll; iBlockDivergenceTable(Sess(Sess.Source == sourceNames(i), :), DSs{i}, idx1s)]; %#ok<AGROW>
 end
 ResultAll = sortrows(ResultAll, {'Mouse','DateTime'});
-[MouseStats, Stats, Model] = iTestAssociation(ResultAll);
+[Stats, Model] = iTestAssociation(ResultAll);
 fprintf('\n=== AudioWater Naive -> Learned block coverage ===\n');
 fprintf('Behavior blocks: %d; mice: %d; valid all-cell blocks: %d\n', ...
 	height(ResultAll), numel(unique(ResultAll.Mouse)), nnz(isfinite(ResultAll.DivergenceAll)));
@@ -47,12 +46,11 @@ if any(ResultAll.Status ~= "OK")
 end
 fprintf('\n=== AudioWater divergence versus behavior ===\n');
 disp(Stats);
-disp(MouseStats);
+Stats.Properties.UserData = "AudioWaterLearningOLSBlockSpearman";
 cachePath = TransferLearning.CachePath('Fig3E_AudioWater_BlockDivergenceData_Results.mat');
-save(cachePath, 'ResultAll', 'MouseStats', 'Stats', 'Model');
+save(cachePath, 'ResultAll', 'Stats', 'Model');
 fprintf('Wrote: %s\n', cachePath);
 assignin('base', 'AudioWaterBlockDivergence', ResultAll);
-assignin('base', 'AudioWaterBlockDivergenceMouseStats', MouseStats);
 assignin('base', 'AudioWaterBlockDivergenceStats', Stats);
 assignin('base', 'AudioWaterBlockDivergenceModel', Model);
 
@@ -112,7 +110,7 @@ for mouse = unique(S.Mouse)'
 end
 end
 
-function R = iBlockDivergenceTable(S, DS, idx0, idx1s)
+function R = iBlockDivergenceTable(S, DS, idx1s)
 R = table();
 for i = 1:height(S)
 	row = S(i, :);
@@ -143,7 +141,7 @@ for i = 1:height(S)
 		R = [R; row]; %#ok<AGROW>
 		continue;
 	end
-	[ctt, status] = iBuildCTT(nts, idx0);
+	[ctt, status] = iBuildCTT(nts);
 	row.Status = status;
 	if isempty(ctt)
 		R = [R; row]; %#ok<AGROW>
@@ -163,7 +161,7 @@ for i = 1:height(S)
 end
 end
 
-function [ctt, status] = iBuildCTT(nts, idx0)
+function [ctt, status] = iBuildCTT(nts)
 ctt = [];
 trialUIDs = unique(uint64(nts.TrialUID), 'stable');
 if numel(trialUIDs) < 2
@@ -199,49 +197,21 @@ ctt = nan(nKeep, nTrial, nTime);
 for iC = 1:nKeep
 	ctt(iC, :, :) = traceCell{iC};
 end
-ctt = ctt - ctt(:, :, idx0);
 status = "OK";
 end
 
-function [MouseStats, Stats, Model] = iTestAssociation(T)
+function [Stats, Model] = iTestAssociation(T)
 use = isfinite(T.DivergenceAll) & isfinite(T.Performance) & T.DivergenceAll > 0;
 T = T(use, :);
-MouseStats = table();
-rhos = [];
-for mouse = unique(T.Mouse)'
-	R = T(T.Mouse == mouse, :);
-	rho = NaN;
-	pWithin = NaN;
-	if height(R) >= 3 && numel(unique(R.Performance)) > 1 && numel(unique(R.DivergenceAll)) > 1
-		[rho, pWithin] = corr(R.Performance, R.DivergenceAll, 'Type', 'Spearman');
-		rhos(end+1, 1) = rho; %#ok<AGROW>
-	end
-	MouseStats = [MouseStats; table(mouse, string(R.Source(1)), height(R), min(R.Performance), max(R.Performance), rho, pWithin, ...
-		'VariableNames', {'Mouse','Source','NBlocks','MinPerformance','MaxPerformance','SpearmanRho','PWithinDescriptive'})]; %#ok<AGROW>
-end
-if numel(rhos) >= 3
-	if numel(rhos) <= 15
-		pWilcoxon = signrank(rhos, 0, 'tail', 'both', 'method', 'exact');
-	else
-		pWilcoxon = signrank(rhos, 0, 'tail', 'both');
-	end
-else
-	pWilcoxon = NaN;
-end
-T.LogDivergence = log(T.DivergenceAll);
-T.Mouse = categorical(T.Mouse);
-T.Source = categorical(T.Source);
-Model = fitlme(T, 'LogDivergence ~ Performance + Source + (1|Mouse)', 'FitMethod', 'REML');
-coef = Model.Coefficients;
-idx = find(string(coef.Name) == "Performance", 1);
-ci = coefCI(Model);
-beta = coef.Estimate(idx);
-Stats = table(height(T), numel(unique(T.Mouse)), numel(rhos), mean(rhos), median(rhos), ...
-	nnz(rhos < 0), pWilcoxon, beta, 100 * (exp(beta) - 1), ...
-	100 * (exp(ci(idx, 1)) - 1), 100 * (exp(ci(idx, 2)) - 1), coef.pValue(idx), ...
-	'VariableNames', {'NBlocks','NMiceModel','NMiceRho','MeanWithinRho','MedianWithinRho', ...
-	'NNegativeRho','WilcoxonP','LMELogSlopePerFullHitRange','LMEPercentChange0To1', ...
-	'LMEPercentCI95Low','LMEPercentCI95High','LMEP'});
+[SpearmanRho, SpearmanP] = corr(T.Performance, T.DivergenceAll, Type='Spearman', Tail='both');
+Model = fitlm(T, 'DivergenceAll ~ Performance');
+SlopeIndex = strcmp(Model.CoefficientNames, 'Performance');
+SlopeCI = coefCI(Model);
+Stats = table(height(T), numel(unique(T.Mouse)), SpearmanRho, SpearmanP, ...
+	Model.Coefficients.Estimate(SlopeIndex), ...
+	SlopeCI(SlopeIndex, 1), SlopeCI(SlopeIndex, 2), Model.Coefficients.pValue(SlopeIndex), ...
+	'VariableNames', {'NBlocks','NMiceModel','SpearmanRho','SpearmanP', ...
+	'OLSSlope','OLSSlopeCI95Low','OLSSlopeCI95High','OLSP'});
 end
 
 function phase = iModalPhase(phases)

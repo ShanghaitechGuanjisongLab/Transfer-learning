@@ -1,10 +1,9 @@
 function Result = ComputeDivergenceWithoutLearnedActive()
 %COMPUTEDIVERGENCEWITHOUTLEARNEDACTIVE 比较12 h Transfer剔除Learned活跃细胞前后的逐鼠相对散度。
 % 活跃判定沿用中文Fig45E：每细胞Learned跨trial均值响应在cue+1 s超过基线均值+3SD。
-% Transfer与Learned均按cue时刻零锚，保留完整trial的细胞；剔除只发生在Transfer光水侧。
+% Transfer与Learned均使用基线标准化的响应，保留完整trial的细胞；剔除只发生在Transfer光水侧。
 DS = TransferLearning.AudioLightBaseline();
 Xs = seconds(TransferLearning.Xs);
-[~, IndexZero] = min(abs(Xs));
 [~, IndexOne] = min(abs(Xs - 1));
 BaseMask = Xs >= -3 & Xs < 0;
 Layers = ["MOp2/3"; "MOp5"];
@@ -36,12 +35,12 @@ for MouseIndex = 1:numel(Mice)
 	if isempty(NtsTransfer) || isempty(NtsLearned)
 		continue;
 	end
-	[CttTransfer, UidTransfer] = iBuildCtt(NtsTransfer, TransferTrials, IndexZero);
-	[CttLearned, UidLearned] = iBuildCtt(NtsLearned, LearnedTrials, IndexZero);
+	[CttTransfer, UidTransfer] = iBuildCtt(NtsTransfer, TransferTrials);
+	[CttLearned, UidLearned] = iBuildCtt(NtsLearned, LearnedTrials);
 	if isempty(CttTransfer) || isempty(CttLearned)
 		continue;
 	end
-	LearnedMean = squeeze(mean(CttLearned, 2, 'omitnan'));
+	LearnedMean = reshape(mean(CttLearned, 2, 'omitnan'), size(CttLearned, 1), []);
 	BaseMu = mean(LearnedMean(:, BaseMask), 2, 'omitnan');
 	BaseSd = std(LearnedMean(:, BaseMask), 0, 2, 'omitnan');
 	LearnedActive = isfinite(LearnedMean(:, IndexOne)) & isfinite(BaseMu) & isfinite(BaseSd) & (LearnedMean(:, IndexOne) > BaseMu + 3*BaseSd);
@@ -57,7 +56,7 @@ for MouseIndex = 1:numel(Mice)
 		NAll = nnz(InLayer);
 		NActive = nnz(InLayer & IsActive);
 		NRemoved = nnz(InLayer & ~IsActive);
-		if NAll < 3 || NActive < 3 || NRemoved < 3
+		if NActive == 0 || NRemoved == 0
 			continue;
 		end
 		[DivFull, NoiseFull, SignalFull] = iRelativeDivergence(AtOne(InLayer, :));
@@ -101,7 +100,7 @@ for LayerIndex = 1:numel(Layers)+1
 	NewStat = table(Layer, height(R), PValue, PActiveRemoved, mean(R.DivFull), mean(R.DivRemoved), mean(R.DivActive), MeanReduction, median((R.DivFull - R.DivRemoved) ./ R.DivFull), nnz(R.DivRemoved < R.DivFull), nnz(R.DivRemoved > R.DivFull), nnz(R.DivRemoved == R.DivFull), sum(R.NActive), sum(R.NRemoved), sum(R.NoiseFull)/sum(R.SignalFull), sum(R.NoiseRemoved)/sum(R.SignalRemoved), sum(R.NoiseActive)/sum(R.SignalActive), VariableNames=["Layer", "NMouse", "PValueSignrank", "PActiveVsRemovedSignrank", "MeanFull", "MeanRemoved", "MeanActive", "MeanRelativeReduction", "MedianRelativeReduction", "NDecrease", "NIncrease", "NSame", "NActiveTotal", "NRemovedTotal", "PooledD2Full", "PooledD2Removed", "PooledD2Active"]);
 	Stats = [Stats; NewStat]; %#ok<AGROW>
 end
-Result = struct('Rows', Rows, 'Stats', Stats, 'Dataset', "AudioLightBaseline", 'Selection', "earliest Transfer LightWater and latest Learned AudioWater", 'ActiveThreshold', "mean trial response at cue+1 s > baseline mean+3SD", 'IndexZero', IndexZero, 'IndexOne', IndexOne);
+Result = struct('Rows', Rows, 'Stats', Stats, 'Dataset', "AudioLightBaseline", 'Selection', "earliest Transfer LightWater and latest Learned AudioWater", 'ActiveThreshold', "mean trial response at cue+1 s > baseline mean+3SD", 'IndexOne', IndexOne);
 assignin('base', 'TransferDivergenceActiveRemoval', Result);
 disp(Stats);
 end
@@ -120,7 +119,7 @@ else
 end
 end
 
-function [Ctt, CellUIDs] = iBuildCtt(Nts, TrialUIDs, IndexZero)
+function [Ctt, CellUIDs] = iBuildCtt(Nts, TrialUIDs)
 Ctt = [];
 CellUIDs = uint64([]);
 Nts = Nts(ismember(uint64(Nts.TrialUID), TrialUIDs), :);
@@ -158,14 +157,13 @@ Ctt = nan(NKeep, numel(TrialUIDs), size(TraceCell{1}, 2));
 for CellIndex = 1:NKeep
 	Ctt(CellIndex, :, :) = reshape(TraceCell{CellIndex}, 1, numel(TrialUIDs), size(TraceCell{1}, 2));
 end
-Ctt = Ctt - Ctt(:, :, IndexZero);
 CellUIDs = KeepUID;
 end
 
 function [Div, NoisePower, SignalPower] = iRelativeDivergence(X)
 SignalPower = sum(mean(X, 2, 'omitnan').^2, 'omitnan');
 NoisePower = sum(var(X, 0, 2, 'omitnan'), 'omitnan');
-if size(X, 1) < 3 || size(X, 2) < 2 || SignalPower <= 0 || ~isfinite(SignalPower) || ~isfinite(NoisePower)
+if size(X, 2) < 2 || SignalPower <= 0 || ~isfinite(SignalPower) || ~isfinite(NoisePower)
 	Div = NaN;
 else
 	Div = sqrt(NoisePower / SignalPower);

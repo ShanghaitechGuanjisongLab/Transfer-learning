@@ -147,8 +147,8 @@ for iS = 1:height(sessTable)
 	if numel(trialUIDs) < 2
 		continue;
 	end
-	[CTT, cellUIDs] = iBuildCtt(nts, trialUIDs);
-	if isempty(CTT) || size(CTT, 1) < 3
+	[CTT, cellUIDs] = iBuildCtt(nts, trialUIDs, idxT);
+	if isempty(CTT)
 		continue;
 	end
 	X = CTT(:, :, idxT);
@@ -164,17 +164,17 @@ for iS = 1:height(sessTable)
 	mask5 = layers == "MOp5";
 	d23 = NaN;
 	d5 = NaN;
-	if sum(mask23) >= 3
+	if any(mask23)
 		d23 = iDivFromX(X(mask23, :));
 	end
-	if sum(mask5) >= 3
+	if any(mask5)
 		d5 = iDivFromX(X(mask5, :));
 	end
 	rows = [rows; table(string(m), d23, d5, 'VariableNames', {'Mouse', 'DivL23', 'DivL5'})]; %#ok<AGROW>
 end
 end
 
-function [CTT, cellUIDs] = iBuildCtt(nts, trialUIDs)
+function [CTT, cellUIDs] = iBuildCtt(nts, trialUIDs, idxT)
 allCells = unique(uint64(nts.CellUID));
 traces = cell(numel(allCells), 1);
 keepUID = zeros(numel(allCells), 1, 'uint64');
@@ -189,14 +189,14 @@ for iC = 1:numel(allCells)
 		continue;
 	end
 	so = sig(loc, :);
-	if any(~isfinite(so), 'all')
+	if any(~isfinite(so(:, idxT)))
 		continue;
 	end
 	nKeep = nKeep + 1;
 	traces{nKeep} = so;
 	keepUID(nKeep) = cid;
 end
-if nKeep < 3
+if nKeep == 0
 	CTT = [];
 	cellUIDs = uint64([]);
 	return;
