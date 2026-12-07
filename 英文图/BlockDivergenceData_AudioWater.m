@@ -186,7 +186,7 @@ for iC = 1:numel(allCells)
 	nKeep = nKeep + 1;
 	traceCell{nKeep} = ordered;
 end
-if nKeep < 3
+if nKeep == 0
 	status = "TooFewCells";
 	return;
 end

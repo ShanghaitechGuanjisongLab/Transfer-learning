@@ -123,14 +123,14 @@ if numel(trialUIDs) < 2, return; end
 dt = SessTbl.DateTime(1);
 
 [X, layers, cellUIDs] = iResponseMatrix(DS, mouseName, dt, trialUIDs);
-if isempty(X) || size(X, 1) < 3, return; end
+if isempty(X), return; end
 
 T.DivAll  = iDivergence(X);
 T.NCells  = size(X, 1);
 m23 = layers == "MOp2/3";
 m5  = layers == "MOp5";
-if sum(m23) >= 3, T.DivL23 = iDivergence(X(m23, :)); end
-if sum(m5)  >= 3, T.DivL5  = iDivergence(X(m5,  :)); end
+if any(m23), T.DivL23 = iDivergence(X(m23, :)); end
+if any(m5), T.DivL5 = iDivergence(X(m5, :)); end
 T.CellUID = numel(cellUIDs);
 end
 
@@ -166,7 +166,7 @@ for c = 1:numel(allC)
 	tr{nk} = so;
 	keep(nk) = allC(c);
 end
-if nk < 3, return; end
+if nk == 0, return; end
 tr = tr(1:nk); keep = keep(1:nk);
 
 X = zeros(nk, numel(trialUIDs));

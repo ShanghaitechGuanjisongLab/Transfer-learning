@@ -190,7 +190,7 @@ for iM = 1:nMice
 		[~, ~, cellID23] = unique(mRows23.CellUID);
 		meanPerCell23 = accumarray(cellID23, mRows23.Med1s, [], @mean);
 		vals23 = meanPerCell23(isfinite(meanPerCell23) & meanPerCell23 >= -1 & meanPerCell23 <= 1);
-		if numel(vals23) >= 3
+		if numel(vals23) >= 2
 			sdL23Vec(iM) = std(vals23);
 		end
 	end
@@ -199,7 +199,7 @@ for iM = 1:nMice
 		[~, ~, cellID5] = unique(mRows5.CellUID);
 		meanPerCell5 = accumarray(cellID5, mRows5.Med1s, [], @mean);
 		vals5 = meanPerCell5(isfinite(meanPerCell5) & meanPerCell5 >= -1 & meanPerCell5 <= 1);
-		if numel(vals5) >= 3
+		if numel(vals5) >= 2
 			sdL5Vec(iM) = std(vals5);
 		end
 	end

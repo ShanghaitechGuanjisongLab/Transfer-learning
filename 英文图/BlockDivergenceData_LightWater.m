@@ -195,7 +195,7 @@ for iC = 1:numel(allCells)
 	traceCell{nKeep} = ordered;
 	keepUID(nKeep) = allCells(iC);
 end
-if nKeep < 3
+if nKeep == 0
 	status = "TooFewCells";
 	return;
 end
@@ -212,7 +212,7 @@ end
 
 function [value, status] = iDivergence(X)
 value = NaN;
-if size(X, 1) < 3 || size(X, 2) < 2
+if isempty(X) || size(X, 2) < 2
 	status = "TooFewCells";
 	return;
 end

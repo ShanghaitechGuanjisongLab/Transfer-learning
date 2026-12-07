@@ -3,7 +3,7 @@
 % 口径与 英文图/Fig_Undelayed_DivergenceBarsByLayer.m、Fig1E 完全一致：
 %   会话 = 各队列【首个 Transfer 期的 LightWater 会话】
 %   散度 div = sqrt( sum(var(X,[],2)) / sum(mean(X,2).^2) )，X = cue+1 s 的 细胞×回合 矩阵
-%   每层（MOp2/3、MOp5）独立计算，要求该层细胞数 >= 3；每鼠一个值
+%   每层（MOp2/3、MOp5）独立计算，每鼠一个值
 %   统计：同层内 12 h vs 7 d 非配对 ranksum
 %
 % 配色（最新 Catppuccin）：12 h = Color12h(#FAB387)，7 d = Color7d(#F5C2E7)
@@ -233,7 +233,7 @@ for iS = 1:height(sessTable)
 		continue;
 	end
 	[CTT, cellUIDs] = iBuildCtt(nts, trialUIDs);
-	if isempty(CTT) || size(CTT, 1) < 3
+	if isempty(CTT)
 		continue;
 	end
 	X = CTT(:, :, idxT);
@@ -249,10 +249,10 @@ for iS = 1:height(sessTable)
 	mask5 = layers == "MOp5";
 	d23 = NaN;
 	d5 = NaN;
-	if sum(mask23) >= 3
+	if any(mask23)
 		d23 = iDivFromX(X(mask23, :));
 	end
-	if sum(mask5) >= 3
+	if any(mask5)
 		d5 = iDivFromX(X(mask5, :));
 	end
 	rows = [rows; table(string(m), d23, d5, 'VariableNames', {'Mouse', 'DivL23', 'DivL5'})]; %#ok<AGROW>
@@ -281,7 +281,7 @@ for iC = 1:numel(allCells)
 	traces{nKeep} = so;
 	keepUID(nKeep) = cid;
 end
-if nKeep < 3
+if nKeep == 0
 	CTT = [];
 	cellUIDs = uint64([]);
 	return;

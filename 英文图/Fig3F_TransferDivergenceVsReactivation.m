@@ -175,13 +175,8 @@ for i = 1:numel(mice)
 end
 
 function div = iAllCellDivergence(xAt1)
-if size(xAt1, 1) < 3
-	div = NaN;
-	return;
-end
-X = xAt1;
-totalSignal = sum(mean(X, 2).^2);
-totalNoise = sum(var(X, [], 2));
+totalSignal = sum(mean(xAt1, 2).^2);
+totalNoise = sum(var(xAt1, [], 2));
 if totalSignal > 0
 	div = sqrt(totalNoise / totalSignal);
 else

@@ -39,7 +39,6 @@ deltaHit = double(SessSpeed.Speed_DeltaNext);
 sd1sMean = nan(nPairs, 1);
 sd1sK    = nan(nPairs, 1);
 sd1sK1   = nan(nPairs, 1);
-nCellMin = nan(nPairs, 1);
 
 for iP = 1:nPairs
 	dtK  = SessSpeed.DateTime(iP);
@@ -51,8 +50,7 @@ for iP = 1:nPairs
 	vK1 = double(ntatsK1(:, idx1s));
 	vK  = vK(isfinite(vK) & vK >= -1 & vK <= 1);
 	vK1 = vK1(isfinite(vK1) & vK1 >= -1 & vK1 <= 1);
-	nCellMin(iP) = min(numel(vK), numel(vK1));
-	if numel(vK) >= 3 && numel(vK1) >= 3
+	if numel(vK) >= 2 && numel(vK1) >= 2
 		sd1sK(iP)  = std(vK);
 		sd1sK1(iP) = std(vK1);
 		sd1sMean(iP) = (sd1sK(iP) + sd1sK1(iP)) / 2;
@@ -60,7 +58,7 @@ for iP = 1:nPairs
 end
 
 %% ===== 3) Select Pair A (max SD) and Pair B (min SD), ΔHit(A)>ΔHit(B) =====
-valid = isfinite(deltaHit) & isfinite(sd1sMean) & (nCellMin >= 10);
+valid = isfinite(deltaHit) & isfinite(sd1sMean);
 validIdx = find(valid);
 
 [~, sortDesc] = sort(sd1sMean(validIdx), 'descend');
@@ -342,7 +340,7 @@ for i = 1:numel(allDTs)
 	if isempty(ntats), continue; end
 	v = double(ntats(:, idx1s));
 	v = v(isfinite(v) & v >= -1 & v <= 1);
-	if numel(v) < 3, continue; end
+	if numel(v) < 2, continue; end
 	s = std(v);
 	if isfinite(s) && s > bestSD
 		bestSD = s;

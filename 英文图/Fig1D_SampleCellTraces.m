@@ -334,7 +334,7 @@ for i = 1:height(S)
 
 	common = U{1};
 	for k = 2:4, common = intersect(common, U{k}, 'stable'); end
-	if numel(common) < 3, continue; end
+	if isempty(common), continue; end
 	idx = cell(1, 4);
 	for k = 1:4
 		[~, idx{k}] = ismember(common, U{k});

@@ -156,10 +156,7 @@ end
 
 function value = iRestrictedStd(values)
 values = values(isfinite(values) & values >= -1 & values <= 1);
-if numel(values) < 3
-	values = values(isfinite(values));
-end
-if numel(values) < 3
+if numel(values) < 2
 	value = NaN;
 else
 	value = std(values, 0, 'omitnan');
