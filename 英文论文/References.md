@@ -28,7 +28,7 @@ Inagaki, H. K., Inagaki, M., Romani, S., & Svoboda, K. (2018). Low-dimensional a
 
 Josselyn, S. A., & Tonegawa, S. (2020). Memory engrams: Recalling the past and imagining the future. *Science, 367*(6473), eaaw4325. https://doi.org/10.1126/science.aaw4325
 
-Komiyama, T., Sato, T. R., O'Connor, D. H., Zhang, S. X., Huber, D., Hooks, B. M., Gabitto, M., & Svoboda, K. (2010). Learning-related fine-scale specificity imaged in motor cortex circuits of behaving mice. *Nature, 464*(7292), 1182-1186. https://doi.org/10.1038/nature08886
+Komiyama, T., Sato, T. R., O'Connor, D. H., Zhang, Y.-X., Huber, D., Hooks, B. M., Gabitto, M., & Svoboda, K. (2010). Learning-related fine-scale specificity imaged in motor cortex circuits of behaving mice. *Nature, 464*(7292), 1182-1186. https://doi.org/10.1038/nature08897
 
 Machado, T. A., Kauvar, I. V., & Deisseroth, K. (2022). Multiregion neuronal activity: The forest and the trees. *Nature Reviews Neuroscience, 23*(11), 683-704. https://doi.org/10.1038/s41583-022-00634-0
 
@@ -58,7 +58,7 @@ Shepherd, G. M. G., & Yamawaki, N. (2021). Untangling the cortico-thalamo-cortic
 
 Smith, M. A., Ghazizadeh, A., & Shadmehr, R. (2006). Interacting adaptive processes with different timescales underlie short-term motor learning. *PLoS Biology, 4*(6), e179. https://doi.org/10.1371/journal.pbio.0040179
 
-Thorndike, E. L. (1898). Animal intelligence: An experimental study of the associative processes in animals. *Psychological Review Monograph Supplements, 2*(4), 1-109. https://doi.org/10.1037/h0072978
+Thorndike, E. L. (1898). Animal intelligence: An experimental study of the associative processes in animals. *The Psychological Review: Monograph Supplements, 2*(4), i-109. https://doi.org/10.1037/h0092987
 
 Thorndike, E. L., & Woodworth, R. S. (1901). The influence of improvement in one mental function upon the efficiency of other functions. *Psychological Review, 8*(3), 247-261. https://doi.org/10.1037/h0074012
 
