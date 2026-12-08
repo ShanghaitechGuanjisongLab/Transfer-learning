@@ -1,4 +1,4 @@
-﻿Engram-based cross-modal transfer depends on temporal continuity
+﻿Temporal continuity of ensemble reuse gates cross-modal transfer
 # Introduction
 
 Transfer of learning describes the influence of previously acquired knowledge and skills on the acquisition of new ones (Thorndike and Woodworth, 1901). Prior frameworks have characterized transfer mainly at the behavioral and psychological levels (Perkins and Salomon, 1994), and even contemporary neural evidence on transfer itself has remained largely at brain-region resolution (Rasooli et al., 2024). A cellular account has to explain not only whether the benefit of a first task carries over, but also how long it survives: transfer must be carried by something the first task leaves behind, and that substrate can be used only while it persists.
