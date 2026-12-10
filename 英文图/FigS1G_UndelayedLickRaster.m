@@ -50,7 +50,7 @@ end
 % 起点不是纯白，而是分组色的 12% 淡色调，使低值区也带色，色棒对比更明显；
 % 终点仍为调色板原色（不做 ×系数 压暗）。
 nColors = 256;
-tint = 0.12;
+tint = 0;
 rampNaive = iRGB(TransferLearning.ColorNaive);
 rampTransfer = iRGB(TransferLearning.Color12h);
 startNaive = 1 - tint * (1 - rampNaive);
@@ -63,7 +63,7 @@ colorTransfer = rampTransfer;
 %% --- 绘图 ---
 f = figure('Color','w', 'Name','FigS1G first-block lick raster (CD2 color)');
 f.Units = 'centimeters';
-f.Position(3:4) = [9,8];
+f.Position(3:4) = [7,8];
 
 layout = tiledlayout(f, 2, 1, 'TileSpacing','tight','Padding','tight');
 
@@ -98,7 +98,7 @@ xline(axBot, 1,'--', 'Color', xlineColor);
 
 xlabel(axBot, 'Time (s)');
 ylabel(layout, 'Trial');
-title(layout, 'Light→water first block');
+title(layout, '💡💧 first block');
 
 
 % --- Colorbar（每个面板各自一条，与面板色阶一致；CLim 统一 0–1）---
@@ -111,7 +111,7 @@ cbBot.Ticks = 0:0.5:1;
 cbBot.Label.String = 'Lick (CD2, a.u.)';
 
 TransferLearning.Style.ApplyStandardFigureStyle(f, 2);
-axBot.XTickLabels(ismember(axBot.XTick,[0,1])) = {'Cue','Water'};
+axBot.XTickLabels(ismember(axBot.XTick,[0,1])) = {'💡','💧'};
 svgPath = TransferLearning.StandardFigureSvgPath('English_FigS1G_UndelayedLickRaster.svg');
 print(f, svgPath, '-dsvg');
 fprintf('Wrote: %s\n', svgPath);

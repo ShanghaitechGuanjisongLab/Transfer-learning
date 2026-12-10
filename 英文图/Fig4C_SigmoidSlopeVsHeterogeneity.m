@@ -95,13 +95,6 @@ for iL = 1:numel(layers)
 	fprintf('Spearman ρ=%.3f, p=%.4g\n', rho, p);
 end
 
+title(tl,'💡');
 MATLAB.Graphics.UnifyAxesLims(axAll(:), @ylim);
-
-svgName = 'English_Fig4C_SigmoidSlopeVsHeterogeneity.svg';
-
-svgPath = TransferLearning.StandardFigureSvgPath(svgName);
-allAxes = findall(f, 'Type', 'axes');
-% 先结算散点padding，再统一轴限，最后直接导出SVG。
-TransferLearning.ApplyStandardExportStyle(f, 1);
-MATLAB.Graphics.UnifyAxesLims(axAll(:), @ylim);
-print(f, svgPath, '-dsvg');
+TransferLearning.ExportStandardFigure(f, 1,'English_Fig4C_SigmoidSlopeVsHeterogeneity.svg');

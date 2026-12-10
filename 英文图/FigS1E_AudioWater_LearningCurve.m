@@ -68,7 +68,7 @@ f.Position(3:4) = [figWmm, figHmm] / 10 * figScale;
 hold on;
 ax=gca;
 
-markerSize = 8;
+markerSize = 6;
 hPt = gobjects(2, 1);
 for k = 1:2
 	plot(ax, X{k}, MU{k}, '-', 'Color', groupColor(k, :), 'LineWidth', 1, 'Tag', 'connLine');

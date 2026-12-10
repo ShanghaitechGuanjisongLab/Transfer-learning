@@ -91,7 +91,7 @@ assignin('base', 'Fig5C_cFos_P', struct('BlocksTo50', pHalf));
 
 %% ================= 局部函数 =================
 function iMetricBar(vals, barColor, ylab, pVal, outName)
-%两柱对比图：22×40 mm、6 pt、柱宽 3 mm、单向误差棒 + 星号（同 Fig1 柱图口径）
+% 两柱对比图：单面板 BarScatterCompare，外部 P 值使用逐鼠秩和检验结果。
 barScale = 2;
 barWcm = 2;
 barHcm = 4.0;
@@ -99,97 +99,42 @@ fb = figure('Color', 'w', 'Name', outName);
 fb.Units = 'centimeters';
 fb.Position(3:4) = [barWcm barHcm] * barScale;
 axb = axes(fb, 'Position', [0.44 0.13 0.52 0.82]);
-iBarPair(axb, vals{1}, vals{2}, barColor, ["Ctrl", "cFos"], pVal, ylab);
-iExactPaper(fb, barWcm * barScale, barHcm * barScale);
+compareGroup = table([1 2], 'VariableNames', {'GroupPair'});
+[~, optional, bars, errorBars] = UniExp.BarScatterCompare(vals, compareGroup, axb, ...
+	UniExp.Flags.IndividualErrorbars, 'AsteriskThreshold', 0.05);
+ax = axb;
+if isscalar(bars)
+	bars.FaceColor = 'flat';
+	bars.CData = barColor;
+else
+	for iBar = 1:numel(bars)
+		bars(iBar).FaceColor = barColor(iBar, :);
+	end
+end
+for barHandle = bars(:).'
+	barHandle.EdgeColor = 'none';
+	barHandle.BaseLine.Visible = 'off';
+end
+for iError = 1:height(errorBars)
+	errorBar = errorBars.Object(iError);
+	if isgraphics(errorBar)
+		groupIndex = round(errorBar.XData);
+		errorBar.Color = barColor(groupIndex, :);
+		errorBar.YPositiveDelta = iSEM(vals{groupIndex});
+	end
+end
+ax.XTick = 1:2;
+ax.XTickLabel = {'Ctrl', 'cFos'};
+ylabel(ax, ylab);
+box(ax, 'off');
+grid(ax, 'off');
+legend(ax, 'off');
+TransferLearning.Style.SetBarPValues(optional, pVal);
 TransferLearning.ApplyStandardExportStyle(fb, barScale);
-iFixBarWidths(fb, barWcm * 10, 1 * barScale);
+MATLAB.Graphics.PLineRetune(optional.MultiCompare.PLine, optional.MultiCompare.PText);
 svgBar = TransferLearning.StandardFigureSvgPath(outName);
 print(fb, svgBar, '-dsvg');
 fprintf('Wrote: %s\n', svgBar);
-end
-
-function iBarPair(ax, va, vb, cols, grpLabels, pVal, ylab)
-hold(ax, 'on');
-y = [mean(va), mean(vb)];
-e = [iSEM(va), iSEM(vb)];
-h = bar(ax, 1:2, y, 0.5, 'FaceColor', 'flat');   %宽度先给占位值，最后由 iFixBarWidths 统一校正
-h.CData = cols;
-h.EdgeColor = 'none';
-h.LineWidth = 0.5;
-setappdata(ax, 'BarPairData', struct('y', y, 'e', e, 'cols', cols));
-ax.XTick = 1:2;
-ax.XTickLabel = cellstr(grpLabels);
-ax.XTickLabelRotation = 0;
-ax.FontSize = 6;
-ax.LineWidth = 0.5;
-xlim(ax, [0.5 2.5]);
-ylabel(ax, ylab);
-yTop = max([y + e, eps]) * 1.20;   %只给 PLine 留 20% 余量，避免上半幅全空
-if yTop <= 0
-	yTop = 1;
-end
-ax.YLim = [0, yTop];
-%DONE 误差棒先按占位宽度画，打印前由 iFixBarWidths 重绘
-iDrawErrorBars(ax, y, e, cols, 0.16);
-%用一个不可见的两点 errorbar 作为定位对象，PLine 按误差条顶端放线
-EB = errorbar(ax, 1:2, y, [0 0], e, 'LineStyle', 'none', 'Color', 'none', 'CapSize', 0.01);
-D = table(repmat(EB, 1, 1), repmat(EB, 1, 1), 1, 2, ...
-	TransferLearning.Style.FormatPValueText(pVal), ...
-	'VariableNames', ["ObjectA", "ObjectB", "IndexA", "IndexB", "Text"]);
-MATLAB.Graphics.PLine(D);
-tx = findall(ax, 'Type', 'text');
-if ~isempty(tx)
-	set(tx, 'VerticalAlignment', 'bottom');
-end
-box(ax, 'off');
-end
-
-function iFixBarWidths(f, figWmm, lw)
-%柱宽/横帽按【物理 mm】固定，而不是数据单位（同 Fig1 柱图口径）
-iAxesLeft = 0.44;
-iAxesWidth = 0.52;
-drawnow;
-fpx = getpixelposition(f);
-xSpan = 2;
-barWmm = 3.0;
-capHalfMm = 0.95;
-for ax = findall(f, 'Type', 'axes').'
-	p = ax.Position;
-	ax.Position = [iAxesLeft, p(2), iAxesWidth, p(4)];
-end
-drawnow;
-for ax = findall(f, 'Type', 'axes').'
-	apx = getpixelposition(ax);
-	axesWmm = apx(3) / fpx(3) * figWmm;
-	set(findall(ax, 'Type', 'bar'), 'BarWidth', barWmm * xSpan / axesWmm);
-	delete(findall(ax, 'Type', 'line', '-regexp', 'Tag', '^barWhisker|^barCap'));
-	D = getappdata(ax, 'BarPairData');
-	iDrawErrorBars(ax, D.y, D.e, D.cols, capHalfMm * xSpan / axesWmm, lw);
-end
-drawnow;
-end
-
-function iDrawErrorBars(ax, y, e, cols, capHalf, lw)
-%单向误差棒（只向上）。不用 errorbar：下误差给 0 时会在柱顶多画一条横帽，
-%且 CapSize 以点为单位、不随字号/画布缩放。
-if nargin < 6
-	lw = 1;
-end
-for k = 1:2
-	yTopBar = y(k) + e(k);
-	plot(ax, [k k k], [y(k) yTopBar yTopBar], '-', 'Color', cols(k, :), ...
-		'LineWidth', lw, 'Tag', 'barWhisker');
-	plot(ax, [k - capHalf, k, k + capHalf], [yTopBar yTopBar yTopBar], '-', ...
-		'Color', cols(k, :), 'LineWidth', lw, 'Tag', 'barCap');
-end
-end
-
-function iExactPaper(f, wCm, hCm)
-%固定画布尺寸：PaperPositionMode='auto' 会在小图上额外加边距
-f.PaperUnits = 'centimeters';
-f.PaperSize = [wCm hCm];
-f.PaperPosition = [0 0 wCm hCm];
-f.PaperPositionMode = 'manual';
 end
 
 function p = iRanksum(a, b)

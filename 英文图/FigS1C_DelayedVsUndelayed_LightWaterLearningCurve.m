@@ -90,7 +90,7 @@ f.Position(3:4) = [figWmm, figHmm] / 10 * figScale;
 hold on;
 ax=gca;
 
-markerSize = 8;
+markerSize = 6;
 hl = gobjects(2, 1);
 for k = 1:2
 	hl(k) = plot(ax, X{k}, MU{k}, lineStyles{k}, 'Color', lineColor, 'LineWidth', 1, 'Tag', 'connLine');
