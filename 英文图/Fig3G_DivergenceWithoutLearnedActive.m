@@ -48,7 +48,7 @@ for LayerIndex = 1:2
 	box(Ax, 'off');
 	S = scatter(Ax, [ones(size(Full)); 2*ones(size(Removed))], [Full; Removed], 1, 'k', 'filled', Visible='off', HandleVisibility='off');
 	xlim([0.5,2.5]);
-	Descriptors = table(S, 0, 0, TransferLearning.Style.iFormatPText(PValues(LayerIndex)), 0, VariableNames={'ObjectA','IndexA','IndexB','Text','ExtraOffset'});
+		Descriptors = table(S, 0, 0, TransferLearning.Style.FormatPValueText(PValues(LayerIndex)), 0, VariableNames={'ObjectA','IndexA','IndexB','Text','ExtraOffset'});
 	[PLines, PTexts] = MATLAB.Graphics.PLine(Descriptors);
 	for PLine = PLines(:)'
 		PLine.LineWidth = 1;

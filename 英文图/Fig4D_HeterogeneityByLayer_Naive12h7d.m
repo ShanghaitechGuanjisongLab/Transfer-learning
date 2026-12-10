@@ -92,6 +92,7 @@ for tileIndex = 1:size(pairs, 1)
 	colorTable = array2table(tileColors, 'VariableNames', {'R', 'G', 'B'}, 'RowNames', cellstr(tileCohorts));
 	ax = nexttile(layout, tileIndex);
 	[~, optional, barHandles, errorBars] = UniExp.BarScatterCompare(tileData, compareGroup, colorTable, ax, UniExp.Flags.IndividualErrorbars, 'AsteriskThreshold', 0.05);
+	TransferLearning.Style.SetBarPValues(optional);
 	iStyleBars(ax, barHandles, errorBars, tileColors);
 	box(ax, 'off');
 	legendHandle = optional.Legend;

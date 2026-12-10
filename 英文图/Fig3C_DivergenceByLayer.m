@@ -71,7 +71,7 @@ end
 % ---------- figure：2×1，行 = 任务 ----------
 f = figure('Color', 'w', 'Name', 'English Fig3C undelayed divergence bars by layer');
 f.Units = 'centimeters';
-f.Position(3:4) = [8, 8.5];
+f.Position(3:4) = [9, 8.5];
 
 tlo = tiledlayout(f, 2, 1, 'TileSpacing', 'tight', 'Padding', 'tight');
 axAll = gobjects(2, 1);
@@ -95,6 +95,7 @@ for iTask = 1:2
 	% 不画散点：BarScatterCompare 默认不显示散点（仅加 ShowScatter 旗帜才画）
 	[~, optional, barHandles, errorBars] = UniExp.BarScatterCompare(dataTable, compareGroup, ...
 		colorTable, ax, UniExp.Flags.IndividualErrorbars, 'AsteriskThreshold', 0.05);
+	TransferLearning.Style.SetBarPValues(optional);
 	iStyleBars(ax, barHandles, errorBars, stageColors{iTask});
 	axAll(iTask) = ax;
 	barAll{iTask} = barHandles;

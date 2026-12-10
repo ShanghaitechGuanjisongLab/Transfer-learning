@@ -103,11 +103,5 @@ end
 end
 
 function Text = iFormatPValue(PValue)
-if ~isfinite(PValue) || PValue >= 0.05
-	Text = 'n.s.';
-elseif PValue < 0.001
-	Text = 'p < 0.001';
-else
-	Text = sprintf('p = %.3f', PValue);
-end
+Text = char(TransferLearning.Style.FormatPValueText(PValue));
 end

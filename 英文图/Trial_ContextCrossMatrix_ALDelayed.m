@@ -201,13 +201,7 @@ end
 function iSigBar(ax, p)
 % 显著性标注（2A 版式，用户裁定）：不画 P 值横线，窗口整体显著性 P 值文本
 % 贴靠 tile 右上角（归一化定位，不越界）。
-if ~isfinite(p)
-	starStr = 'n.s.';
-elseif p < 0.001
-	starStr = '＊＊＊＊';
-else
-	starStr = TransferLearning.Style.iFormatPText(p);
-end
+starStr = TransferLearning.Style.FormatPValueText(p);
 text(ax, 0.98, 0.98, starStr, 'Units', 'normalized', ...
 	'HorizontalAlignment', 'right', 'VerticalAlignment', 'top', ...
 	'FontSize', 7, 'HandleVisibility', 'off');

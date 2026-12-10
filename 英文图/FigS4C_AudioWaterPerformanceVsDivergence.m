@@ -24,7 +24,7 @@ xlabel('Hit rate');
 ylabel('Divergence');
 iPlotTile(AudioWaterBlockDivergence, NewX, Trend, CI);
 title('🔊');
-subtitle(sprintf('ρ = %.2f, p = %.3g', Stat.SpearmanRho, Stat.SpearmanP));
+subtitle(sprintf('ρ = %.2f, %s', Stat.SpearmanRho, TransferLearning.Style.FormatPValueText(Stat.SpearmanP)));
 SvgPath = TransferLearning.ExportStandardFigure(Figure, 1, 'English_FigS4C_AudioWaterPerformanceVsDivergence.svg');
 fprintf('Wrote: %s\n', SvgPath);
 

@@ -396,6 +396,7 @@ function iApplyPText(optional)
 if ~isstruct(optional) || ~isfield(optional, 'MultiCompare') || ~istable(optional.MultiCompare)
 	return;
 end
+TransferLearning.Style.SetBarPValues(optional);
 if ismember('PText', optional.MultiCompare.Properties.VariableNames)
 	for textObject = optional.MultiCompare.PText(:)'
 		if isgraphics(textObject)
@@ -458,18 +459,6 @@ for rowIndex = 1:height(stats)
 		stats.Unit(rowIndex), stats.NaiveMean(rowIndex), stats.NaiveSem(rowIndex), stats.NaiveN(rowIndex), ...
 		stats.TransferMean(rowIndex), stats.TransferSem(rowIndex), stats.TransferN(rowIndex), ...
 		stats.TransferMinusNaive(rowIndex), stats.PValue(rowIndex));
-end
-end
-
-function textValue = iFormatPValue(pValue)
-if ~isfinite(pValue)
-	textValue = 'p = NaN';
-elseif pValue < 0.001
-	textValue = 'p < 0.001';
-elseif pValue < 0.01
-	textValue = sprintf('p = %.3f', pValue);
-else
-	textValue = sprintf('p = %.2f', pValue);
 end
 end
 

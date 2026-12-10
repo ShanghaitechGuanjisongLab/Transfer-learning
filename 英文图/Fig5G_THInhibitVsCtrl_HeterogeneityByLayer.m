@@ -335,7 +335,7 @@ end
 for iP = 1:min(height(mc), numel(pLayers))
 	pt = mc.PText(iP);
 	if isgraphics(pt)
-		pt.String = TransferLearning.Style.iFormatPText(pLayers(iP));
+		pt.String = TransferLearning.Style.FormatPValueText(pLayers(iP));
 		pt.Tag = 'PText';
 	end
 end

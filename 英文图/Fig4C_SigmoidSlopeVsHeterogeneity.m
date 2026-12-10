@@ -67,16 +67,7 @@ for iL = 1:numel(layers)
 	statsRows = [statsRows; table(layerLabel, nnz(use & dataL.Group == "Transfer"), rho, p, ...
 		'VariableNames', {'Layer','TransferN','SpearmanRho','SpearmanP'})]; %#ok<AGROW>
 
-	if ~isfinite(p)
-		pLabel = 'p = NaN';
-	elseif p < 0.001
-		pLabel = 'p < 0.001';
-	elseif p < 0.05
-		% 0.001–0.05 用三位小数，避免临界值被 %.2f 抹成 0.05
-		pLabel = sprintf('p = %.3f', p);
-	else
-		pLabel = sprintf('p = %.2f', p);
-	end
+	pLabel = char(TransferLearning.Style.FormatPValueText(p));
 
 	ax = nexttile(tl, iL);
 	hold(ax, 'on');

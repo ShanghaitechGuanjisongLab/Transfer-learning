@@ -195,7 +195,7 @@ end
 for ip = 1:height(mc)
 	pt = mc.PText(ip);
 	if isgraphics(pt)
-		pt.String = TransferLearning.Style.iFormatPText(pVec(ip));
+		pt.String = TransferLearning.Style.FormatPValueText(pVec(ip));
 		pt.Tag = 'PText';
 	end
 	if ismember('PLine', mc.Properties.VariableNames) && isgraphics(mc.PLine(ip))

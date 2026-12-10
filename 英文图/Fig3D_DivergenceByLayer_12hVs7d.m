@@ -129,7 +129,7 @@ end
 for iP = 1:min(height(optional.MultiCompare), numel(pLayers))
 	pText = optional.MultiCompare.PText(iP);
 	if isgraphics(pText)
-		pText.String = TransferLearning.Style.iFormatPStars(pLayers(iP));
+		pText.String = TransferLearning.Style.FormatPValueText(pLayers(iP));
 	end
 end
 end

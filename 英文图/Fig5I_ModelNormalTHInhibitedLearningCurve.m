@@ -64,7 +64,7 @@ yl = ylim(ax);
 yrange = yl(2) - yl(1);
 plot(ax, [1, 7], [yPLine, yPLine], 'k-', 'LineWidth', 1, 'Tag', 'PLine_1', 'HandleVisibility', 'off');
 textY = yPLine + 0.2 * yrange;
-starStr = TransferLearning.Style.iFormatPText(groupP7);
+starStr = TransferLearning.Style.FormatPValueText(groupP7);
 text(ax, 4, textY, starStr, 'HorizontalAlignment', 'center', 'VerticalAlignment', 'top', 'Tag', 'PText_1', AffectAutoLimits = true);
 
 xlim(ax, [0, size(summary.Mean, 1) + 1]);

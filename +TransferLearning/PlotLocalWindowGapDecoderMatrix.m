@@ -46,13 +46,11 @@ for PlotColumn = 1:NColumns
 	SummaryRows = Summary.TestColumn == Column;
 	Comparison = sortrows(Summary(SummaryRows, :), 'TrainRow');
 	Significant = Comparison.PValueHolm < 0.05;
-	if any(Significant)
+	if any(isfinite(Comparison.PValueHolm))
 		StarColor = [0, 0, 0];
-		if nnz(Significant) == 1
-			StarColor = Colors(Significant, :);
-		end
+		PLabels = arrayfun(@TransferLearning.Style.FormatPValueText, Comparison.PValueHolm);
 		AnchorY = max(interp1(Time, UpperCurves', StarTime, 'linear'));
-		Stars(PlotColumn) = text(Ax, StarTime, AnchorY, '*', 'HorizontalAlignment', 'center', 'VerticalAlignment', 'bottom', 'Color', StarColor, 'Interpreter', 'none', 'Tag', 'ShuffleSignificance');
+		Stars(PlotColumn) = text(Ax, StarTime, AnchorY, PLabels, 'HorizontalAlignment', 'center', 'VerticalAlignment', 'bottom', 'Color', StarColor, 'Interpreter', 'none', 'Tag', 'ShuffleSignificance');
 		Stars(PlotColumn).UserData = struct('PValue', Comparison.PValue(Significant), 'PValueHolm', Comparison.PValueHolm(Significant), 'Metric', "PostMinusPrePPost", 'AnchorTime', StarTime, 'SharedAcrossTraining', all(Significant));
 	end
 	title(Ax, ColumnLabels(Column), 'FontWeight', 'normal');

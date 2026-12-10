@@ -113,7 +113,7 @@ if isfield(Optional, 'MultiCompare') && istable(Optional.MultiCompare)
 		for ComparisonIndex = 1:height(Comparisons)
 			PText = Comparisons.PText(ComparisonIndex);
 			if isgraphics(PText)
-				PText.String = TransferLearning.Style.iFormatPText(PPaired);
+				PText.String = TransferLearning.Style.FormatPValueText(PPaired);
 				PText.Tag = 'PText';
 				PText.UserData = struct('Method', "PairedSignedRank", 'PValue', PPaired, 'Classes', ["base", "cued"]);
 			end

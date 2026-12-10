@@ -326,13 +326,5 @@ cellUIDs = keepU;
 end
 
 function txt = iFormatPValue(p)
-if ~isfinite(p)
-	txt = 'p = NaN';
-elseif p < 0.001
-	txt = 'p < 0.001';
-elseif p < 0.01
-	txt = sprintf('p = %.3f', p);
-else
-	txt = sprintf('p = %.2f', p);
-end
+txt = char(TransferLearning.Style.FormatPValueText(p));
 end

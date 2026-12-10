@@ -262,15 +262,5 @@ text(ax, x + capW * 0.8, mid, txt, 'FontSize', 6, 'Color', col, ...
 end
 
 function s = iStars(p)
-if ~isfinite(p)
-	s = 'n.s.';
-elseif p < 0.001
-	s = '***';
-elseif p < 0.01
-	s = '**';
-elseif p < 0.05
-	s = '*';
-else
-	s = 'n.s.';
-end
+s = TransferLearning.Style.FormatPValueText(p);
 end

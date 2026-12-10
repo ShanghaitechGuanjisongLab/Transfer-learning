@@ -26,7 +26,8 @@ xlabel('Hit rate');
 ylabel('Divergence');
 iPlotTile(LightWaterBlockDivergence, NewX, Trend, CI);
 title('💡');
-subtitle({sprintf('ρ = %.2f', Stat.SpearmanRho), sprintf('p = %.3g', Stat.SpearmanP)});
+subtitle({sprintf('ρ = %.2f', Stat.SpearmanRho), ...
+	char(TransferLearning.Style.FormatPValueText(Stat.SpearmanP))});
 SvgPath = TransferLearning.ExportStandardFigure(Figure, 2, 'English_Fig3E_LightWaterPerformanceVsDivergence.svg');
 fprintf('Wrote: %s\n', SvgPath);
 

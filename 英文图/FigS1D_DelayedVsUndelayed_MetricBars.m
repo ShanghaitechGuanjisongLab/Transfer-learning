@@ -105,7 +105,7 @@ for m = 1:2
 	Pm(m) = TransferLearning.BehaviorSessions.iRanksumSafe(a, b);
 	fprintf('%-14s Undelayed %.3f ± %.3f (n=%d) | Delayed %.3f ± %.3f (n=%d) | ranksum p = %.4g %s\n', ...
 		metricTag(m), mean(a), iSEM(a), numel(a), mean(b), iSEM(b), numel(b), Pm(m), ...
-		string(TransferLearning.Style.iFormatPStars(Pm(m))));
+		TransferLearning.Style.FormatPValueText(Pm(m)));
 end
 %% 
 
@@ -150,7 +150,7 @@ ylabel(ax, ylab);
 iDrawErrorBars(ax, y, e, [edgeCol; edgeCol], 0.16);
 EB = errorbar(ax, 1:2, y, [0 0], e, 'LineStyle', 'none', 'Color', 'none', 'CapSize', 0.01);
 D = table(repmat(EB, 1, 1), repmat(EB, 1, 1), 1, 2, ...
-	string(TransferLearning.Style.iFormatPStars(pVal)), ...
+	TransferLearning.Style.FormatPValueText(pVal), ...
 	'VariableNames', ["ObjectA", "ObjectB", "IndexA", "IndexB", "Text"]);
 [PLine,PText]=MATLAB.Graphics.PLine(D);
 PLine.Tag="PLine";

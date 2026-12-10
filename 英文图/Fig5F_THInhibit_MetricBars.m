@@ -110,7 +110,7 @@ Comparisons = Optional.MultiCompare;
 if istable(Comparisons) && ismember('PText', Comparisons.Properties.VariableNames)
 	assert(height(Comparisons) == 1, 'Fig5F:UnexpectedComparisons', '每组应只有一个组间比较。');
 	PText = Comparisons.PText(1);
-	PText.String = TransferLearning.Style.iFormatPText(pVal);
+	PText.String = TransferLearning.Style.FormatPValueText(pVal);
 	PText.Tag = 'PText';
 	if ismember('PLine', Comparisons.Properties.VariableNames)
 		PLine = Comparisons.PLine(1);

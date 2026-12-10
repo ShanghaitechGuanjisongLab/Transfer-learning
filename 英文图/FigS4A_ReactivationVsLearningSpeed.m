@@ -92,13 +92,5 @@ St = struct('N', N, 'Rho', Rho, 'PValue', PValue);
 end
 
 function Text = iPLabel(PValue)
-if ~isfinite(PValue)
-	Text = 'p = NaN';
-elseif PValue < 0.001
-	Text = 'p < 0.001';
-elseif PValue < 0.01
-	Text = sprintf('p = %.3f', PValue);
-else
-	Text = sprintf('p = %.2f', PValue);
-end
+Text = TransferLearning.Style.FormatPValueText(PValue);
 end

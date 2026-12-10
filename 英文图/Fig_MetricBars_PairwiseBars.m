@@ -133,14 +133,7 @@ if isempty(x), s = NaN; else, s = std(x) / sqrt(numel(x)); end
 end
 
 function s = iFmtP(p)
-% 显著→数值 p；不显著→n.s.
-if ~isfinite(p) || p >= 0.05
-	s = 'n.s.';
-elseif p < 1e-3
-	s = 'p < 0.001';
-else
-	s = sprintf('p = %.3f', p);
-end
+s = char(TransferLearning.Style.FormatPValueText(p));
 end
 
 function c = iDark(rgb, vMul)

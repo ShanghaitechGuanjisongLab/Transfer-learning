@@ -63,7 +63,7 @@ ttl = title( '💡💧12h');
 
 % p-value line with asterisk (paired signrank) via MATLAB.Graphics.PLine
 if isfinite(p)
-	pText = TransferLearning.Style.iFormatPText(p);
+	pText = TransferLearning.Style.FormatPValueText(p);
 	Descriptors = table(PointHandle, 0, 0, pText, 0, ...
 		'VariableNames', {'ObjectA','IndexA','IndexB','Text','ExtraOffset'});
 	[pLines, pTexts] = MATLAB.Graphics.PLine(Descriptors);

@@ -110,6 +110,7 @@ for iLayer = 1:2
 		% 不画散点：BarScatterCompare 默认不显示散点（仅加 ShowScatter 旗帜才画），故无需事后删除
 		[~, optional, barHandles, errorBars] = UniExp.BarScatterCompare(dataTable, compareGroup, ...
 			colorTable, ax, UniExp.Flags.IndividualErrorbars, 'AsteriskThreshold', 0.05);
+		TransferLearning.Style.SetBarPValues(optional);
 		iStyleBars(ax, barHandles, errorBars, stageColors{iTile});
 		axAll(iLayer, iTile) = ax;
 		barAll{iLayer, iTile} = barHandles;

@@ -82,11 +82,8 @@ title(ax, 'Transfer', 'Color', colData);
 if isfinite(p) && isfinite(rho)
 	star = '';
 	if p < 0.05, star = ' *'; end
-	if p < 0.001
-		labelStr = {sprintf('\\rho = %.2f%s', rho, star), 'p < 0.001'};
-	else
-		labelStr = {sprintf('\\rho = %.2f%s', rho, star), sprintf('p = %.3f', p)};
-	end
+	labelStr = {sprintf('\\rho = %.2f%s', rho, star), ...
+		char(TransferLearning.Style.FormatPValueText(p))};
 	text(ax, 0.04, 0.96, labelStr, 'Units', 'normalized', ...
 		'Color', [0.1 0.1 0.1], 'HorizontalAlignment', 'left', 'VerticalAlignment', 'top');
 end

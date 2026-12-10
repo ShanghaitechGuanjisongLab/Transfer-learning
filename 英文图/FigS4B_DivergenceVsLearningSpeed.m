@@ -72,13 +72,8 @@ title(ttl);
 if isfinite(rho)
 	star = '';
 	if pv < 0.05, star = ' *'; end
-	if pv < 1e-3
-		labelStr = {sprintf('\\rho = %.2f%s', rho, star), 'p < 0.001'};
-	elseif pv < 0.01
-		labelStr = {sprintf('\\rho = %.2f%s', rho, star), sprintf('p = %.3f', pv)};
-	else
-		labelStr = {sprintf('\\rho = %.2f%s', rho, star), sprintf('p = %.2f', pv)};
-	end
+	labelStr = {sprintf('\\rho = %.2f%s', rho, star), ...
+		char(TransferLearning.Style.FormatPValueText(pv))};
 	text(0.96, 0.96, labelStr, 'Units', 'normalized', 'FontSize', 6, ...
 		'Color', [0.1 0.1 0.1], 'HorizontalAlignment', 'right', 'VerticalAlignment', 'top');
 end

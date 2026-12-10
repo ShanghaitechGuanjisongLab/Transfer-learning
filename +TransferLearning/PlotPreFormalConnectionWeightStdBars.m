@@ -64,6 +64,7 @@ end
 
 function [barHandles, optional] = iPlotGroupedBars(ax, dataTable, compareGroup, groupLabels, groupColors, xLabelText, yLabelText)
 [~, optional, barHandles, errorBars] = UniExp.BarScatterCompare(dataTable, compareGroup, iColorTable(groupLabels, groupColors), ax, UniExp.Flags.IndividualErrorbars, 'AsteriskThreshold', 0.05);
+TransferLearning.Style.SetBarPValues(optional);
 for iBar = 1:numel(barHandles)
 	barHandles(iBar).LineStyle = 'none';
 	barHandles(iBar).FaceColor = groupColors(iBar, :);
