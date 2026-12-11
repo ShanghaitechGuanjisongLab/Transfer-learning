@@ -74,7 +74,7 @@ end
 
 f = figure('Color', 'w', 'Name', 'English Fig4D heterogeneity by layer Naive 12h 7d');
 f.Units = 'centimeters';
-f.Position(3:4) = [9, 8];
+f.Position(3:4) = [7, 7.5];
 layout = tiledlayout(f, 2, 1, 'TileSpacing', 'tight', 'Padding', 'tight');
 axesHandles = gobjects(size(pairs, 1), 1);
 barsByTile = cell(size(pairs, 1), 1);
@@ -111,18 +111,14 @@ for tileIndex = 1:size(pairs, 1)
 	fprintf('\n%s - %s\n', tileCohorts(1), tileCohorts(2));
 	disp(optional.MultiCompare(:, {'Layer', 'Cohort', 'PValue'}));
 end
-xlabel(layout, 'Layer');
 ylabel(layout, 'Response heterogeneity');
 title(layout, 'Transfer💡💧');
 TransferLearning.ApplyStandardExportStyle(f, 2);
-MATLAB.Graphics.UnifyAxesLims(axesHandles, @xlim, @ylim);
 
 % Keep error-bar caps visually consistent after standard styling / P-line layout.
 iUnifyErrorBarCapSizes(axesHandles, barsByTile, errorsByTile, 0.5);
 svgPath = TransferLearning.StandardFigureSvgPath('English_Fig4D_HeterogeneityByLayer_Naive12h7d.svg');
 print(f, svgPath, '-dsvg');
-fprintf('Wrote: %s\n', svgPath);
-assignin('base', 'Fig4D_HeterogeneityByLayer', H);
 
 %% ========== local functions ==========
 function T = iCohortRH(DataSet, Sessions, Cohort)
@@ -152,7 +148,6 @@ for iRow = 1:height(errorBars)
 	end
 	eBar.Color = bestColor;
 end
-if isprop(ax, 'Toolbar') && ~isempty(ax.Toolbar), ax.Toolbar.Visible = 'off'; end
 end
 
 function iUnifyErrorBarCapSizes(axList, barHandlesList, errorBarsList, capSizeRatio)

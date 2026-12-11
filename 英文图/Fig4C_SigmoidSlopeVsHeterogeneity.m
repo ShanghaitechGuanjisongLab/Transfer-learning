@@ -42,7 +42,7 @@ heterogeneityTable = heterogeneityTable(ismember(string(heterogeneityTable.Layer
 
 f = figure;
 f.Units = 'centimeters';
-f.Position(3:4) = [4.5,4];
+f.Position(3:4) = [3.5,4];
 
 tl = tiledlayout(f, 1, 2, 'TileSpacing', 'tight', 'Padding', 'tight');
 xlabel(tl, 'Response heterogeneity');

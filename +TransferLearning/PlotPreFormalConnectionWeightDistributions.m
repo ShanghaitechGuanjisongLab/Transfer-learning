@@ -12,11 +12,7 @@ binEdges = iSharedBinEdges(WeightValues, classNames);
 
 fig = figure('Color', 'w', 'Name', 'Fig54A pre-formal connection weight distributions');
 fig.Units = 'centimeters';
-fig.Position(3:4) = [9, 8];
-fig.PaperUnits = 'centimeters';
-fig.PaperPositionMode = 'manual';
-fig.PaperPosition = [0, 0, 9, 8];
-fig.PaperSize = [9, 8];
+fig.Position(3:4) = [8, 8];
 
 layout = tiledlayout(fig, 2, 2, 'TileSpacing', 'tight', 'Padding', 'tight');
 axesGrid = gobjects(2, 2);
