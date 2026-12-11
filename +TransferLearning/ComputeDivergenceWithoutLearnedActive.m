@@ -1,7 +1,11 @@
-function Result = ComputeDivergenceWithoutLearnedActive()
+function Result = ComputeDivergenceWithoutLearnedActive(options)
 %COMPUTEDIVERGENCEWITHOUTLEARNEDACTIVE 比较12 h Transfer剔除Learned活跃细胞前后的逐鼠相对散度。
 % 活跃判定沿用中文Fig45E：每细胞Learned跨trial均值响应在cue+1 s超过基线均值+3SD。
 % Transfer与Learned均使用基线标准化的响应，保留完整trial的细胞；剔除只发生在Transfer光水侧。
+arguments
+	options.RandomDraws (1, 1) double {mustBeInteger, mustBeNonnegative, mustBeFinite} = 0
+end
+
 DS = TransferLearning.AudioLightBaseline();
 Xs = seconds(TransferLearning.Xs);
 [~, IndexOne] = min(abs(Xs - 1));
@@ -19,6 +23,10 @@ TTransfer.DateTime = iNormalizeDateTime(TTransfer.DateTime);
 TLearned.DateTime = iNormalizeDateTime(TLearned.DateTime);
 Mice = intersect(unique(TTransfer.Mouse), unique(TLearned.Mouse));
 Rows = table();
+if options.RandomDraws > 0
+	RandomStream = RandStream('mt19937ar', 'Seed', 0);
+	RandomDivergence = zeros(0, options.RandomDraws);
+end
 for MouseIndex = 1:numel(Mice)
 	Mouse = Mice(MouseIndex);
 	TransferMeta = TTransfer(TTransfer.Mouse == Mouse, :);
@@ -64,6 +72,9 @@ for MouseIndex = 1:numel(Mice)
 		[DivActive, NoiseActive, SignalActive] = iRelativeDivergence(AtOne(InLayer & IsActive, :));
 		NewRow = table(Mouse, TransferDate, LearnedDate, Layer, DivFull, DivRemoved, DivActive, NAll, NActive, NRemoved, NoiseFull, SignalFull, NoiseRemoved, SignalRemoved, NoiseActive, SignalActive, VariableNames=["Mouse", "DateTimeTransfer", "DateTimeLearned", "Layer", "DivFull", "DivRemoved", "DivActive", "NAll", "NActive", "NRemoved", "NoiseFull", "SignalFull", "NoiseRemoved", "SignalRemoved", "NoiseActive", "SignalActive"]);
 		Rows = [Rows; NewRow]; %#ok<AGROW>
+		if options.RandomDraws > 0
+			RandomDivergence(end+1, :) = iRandomRemovalDivergence(AtOne(InLayer, :), NActive, options.RandomDraws, RandomStream); %#ok<AGROW>
+		end
 	end
 end
 Stats = table();
@@ -101,6 +112,9 @@ for LayerIndex = 1:numel(Layers)+1
 	Stats = [Stats; NewStat]; %#ok<AGROW>
 end
 Result = struct('Rows', Rows, 'Stats', Stats, 'Dataset', "AudioLightBaseline", 'Selection', "earliest Transfer LightWater and latest Learned AudioWater", 'ActiveThreshold', "mean trial response at cue+1 s > baseline mean+3SD", 'IndexOne', IndexOne);
+if options.RandomDraws > 0
+	Result.RandomDivergence = RandomDivergence;
+end
 assignin('base', 'TransferDivergenceActiveRemoval', Result);
 disp(Stats);
 end
@@ -167,6 +181,22 @@ if size(X, 2) < 2 || SignalPower <= 0 || ~isfinite(SignalPower) || ~isfinite(Noi
 	Div = NaN;
 else
 	Div = sqrt(NoisePower / SignalPower);
+end
+end
+
+function Values = iRandomRemovalDivergence(Responses, RemovalCount, DrawCount, Stream)
+CellCount = size(Responses, 1);
+CellNoise = var(Responses, 0, 2, 'omitnan');
+CellSignal = mean(Responses, 2, 'omitnan').^2;
+Values = nan(1, DrawCount);
+for DrawIndex = 1:DrawCount
+	Keep = true(CellCount, 1);
+	Keep(randperm(Stream, CellCount, RemovalCount)) = false;
+	SignalPower = sum(CellSignal(Keep));
+	NoisePower = sum(CellNoise(Keep));
+	if SignalPower > 0 && isfinite(SignalPower) && isfinite(NoisePower)
+		Values(DrawIndex) = sqrt(NoisePower / SignalPower);
+	end
 end
 end
 

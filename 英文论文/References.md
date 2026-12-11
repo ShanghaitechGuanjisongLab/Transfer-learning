@@ -4,6 +4,8 @@ Barnett, S. M., & Ceci, S. J. (2002). When and where do we apply what we learn?:
 
 Bernardi, S., Benna, M. K., Rigotti, M., Munuera, J., Fusi, S., & Salzman, C. D. (2020). The geometry of abstraction in the hippocampus and prefrontal cortex. *Cell, 183*(4), 954-967.e21. https://doi.org/10.1016/j.cell.2020.09.031
 
+Bransford, J. D., & Schwartz, D. L. (1999). Rethinking transfer: A simple proposal with multiple implications. In *Review of Research in Education* (Vol. 24, pp. 61-100). American Educational Research Association. https://www.jstor.org/stable/1167267
+
 Chen, T.-W., Wardill, T. J., Sun, Y., Pulver, S. R., Renninger, S. L., Baohan, A., Schreiter, E. R., Kerr, R. A., Orger, M. B., Jayaraman, V., Looger, L. L., Svoboda, K., & Kim, D. S. (2013). Ultrasensitive fluorescent proteins for imaging neuronal activity. *Nature, 499*(7458), 295-300. https://doi.org/10.1038/nature12354
 
 Choucry, A., Nomoto, M., & Inokuchi, K. (2024). Engram mechanisms of memory linking and identity. *Nature Reviews Neuroscience, 25*(6), 375-392. https://doi.org/10.1038/s41583-024-00814-0
@@ -21,6 +23,8 @@ Guo, Z. V., Li, N., Huber, D., Ophir, E., Gutnisky, D., Ting, J. T., Feng, G., &
 Guyoton, M., Matteucci, G., Foucher, C. G., Getz, M. P., Gjorgjieva, J., & El-Boustani, S. (2025). Cortical circuits for cross-modal generalization. *Nature Communications, 16*, 4230. https://doi.org/10.1038/s41467-025-59342-9
 
 Halassa, M. M., & Sherman, S. M. (2019). Thalamocortical circuit motifs: A general framework. *Neuron, 103*(5), 762-770. https://doi.org/10.1016/j.neuron.2019.08.005
+
+Harlow, H. F. (1949). The formation of learning sets. *Psychological Review, 56*(1), 51-65. https://doi.org/10.1037/h0062474
 
 Horrocks, E. A. B., Rodrigues, F. R., & Saleem, A. B. (2024). Flexible neural population dynamics govern the speed and stability of sensory encoding in mouse visual cortex. *Nature Communications, 15*, 6415. https://doi.org/10.1038/s41467-024-50563-y
 
@@ -65,6 +69,8 @@ Thorndike, E. L., & Woodworth, R. S. (1901). The influence of improvement in one
 Tonegawa, S., Liu, X., Ramirez, S., & Redondo, R. (2015). Memory engram cells have come of age. *Neuron, 87*(5), 918-931. https://doi.org/10.1016/j.neuron.2015.08.002
 
 Vyas, S., Golub, M. D., Sussillo, D., & Shenoy, K. V. (2020). Computation through neural population dynamics. *Annual Review of Neuroscience, 43*, 249-275. https://doi.org/10.1146/annurev-neuro-092619-094115
+
+Wylie, H. H. (1917). *An experimental study of transfer of response in white rats* [Doctoral dissertation, The University of Chicago]. https://catalog.hathitrust.org/Record/001503333
 
 Xie, H., Liu, Y., Zhu, Y., Ding, X., et al. (2014). In vivo imaging of immediate early gene expression reveals layer-specific memory traces in the mammalian brain. *PNAS, 111*(7), 2788-2793. https://doi.org/10.1073/pnas.1316808111
 
