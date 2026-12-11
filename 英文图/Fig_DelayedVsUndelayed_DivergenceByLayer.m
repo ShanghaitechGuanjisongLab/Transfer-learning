@@ -1,4 +1,4 @@
-% 英文图3C：分层散度柱状图，Naive/Learned与Naive/12 h两组比较。
+% 英文图3E：分层散度柱状图，Naive/Learned与Naive/12 h两组比较。
 % 行 = 层（上 = MOp2/3，下 = MOp5），列 = 模态（左 =  光，右 =  声）。
 % 会话口径、回合集合、散度公式、时刻取法与 英文图/FigS2B_DelayedVsUndelayed_DivergenceBars.m 完全一致，
 % 仅把细胞集合分成 MOp2/3 与 MOp5 两层分别计算（分层实现同 英文图/Fig_LightWater_NaiveVsTransfer_DivByLayer.m）。
@@ -14,7 +14,7 @@
 % AsteriskThreshold 0.05），不画每鼠散点。
 %
 % Outputs (SVG):
-%   - English_Fig3C_DivergenceByLayer.svg
+%   - English_Fig3E_DivergenceByLayer.svg
 %
 % Execution (hard requirement):
 % - Keep this file as a script (do NOT convert to function).
@@ -81,7 +81,7 @@ end
 %%
 
 % ---------- figure：2×2，行=层，列=模态 ----------
-f = figure('Color', 'w', 'Name', 'English Fig3C divergence by layer');
+f = figure('Color', 'w', 'Name', 'English Fig3E divergence by layer');
 f.Units = 'centimeters';
 f.Position(3:4) = [15, 9];
 
@@ -148,7 +148,7 @@ ylabel(tlo, 'Divergence');
 TransferLearning.ApplyStandardExportStyle(f, 2);
 % 统一各 tile 误差条 CapSize
 iUnifyErrorBarCapSizes(axAll(:).', barAll(:).', errAll(:).', 0.5);
-svgPath = TransferLearning.StandardFigureSvgPath('English_Fig3C_DivergenceByLayer.svg');
+svgPath = TransferLearning.StandardFigureSvgPath('English_Fig3E_DivergenceByLayer.svg');
 print(f, svgPath, '-dsvg');
 
 %% ========== local functions ==========

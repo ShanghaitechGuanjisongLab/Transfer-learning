@@ -1,4 +1,4 @@
-% Fig3C：Undelayed声/光任务的分层散度柱状图。
+% Fig3E：Undelayed声/光任务的分层散度柱状图。
 % 上排 = 声任务（Naive vs Learned），下排 = 光任务（Naive vs 12 h transfer）；
 % 横轴 = MOp2/3、MOp5，颜色 = 阶段；不含Delayed/Undelayed比较。
 % 实现沿用 Fig3E_DelayedVsUndelayed_DivergenceBarsByLayer 的Undelayed半套。
@@ -19,7 +19,7 @@
 % 显著性：同 3E——每层内两阶段的组间 P 值线（BarScatterCompare 二维 compareGroup +
 % AsteriskThreshold 0.05），不画每鼠散点。
 %
-% 输出：English_Fig3C_DivergenceByLayer.svg。
+% 输出：English_Fig3E_DivergenceByLayer.svg。
 % 保持为脚本，在 MATLAB Editor 中直接 Run/F5。
 
 thisDir = fileparts(mfilename('fullpath'));
@@ -45,7 +45,7 @@ sessAWU = sessAWU(ismember(sessAWU.Mouse, miceU), :);
 %%
 
 % ---- 组规格：任务(行) × 阶段 × 层(列) ----
-tileEmoji = ["🔊", "💡"];                       % 行标题：上声下光
+tileEmoji = ["🔊", "💡"];                       % 图例标题：上声下光
 stageLabels = {["Naive", "Learned"], ["Naive", "12h"]};   % {声, 光}（12h = Transfer 光迁移组）
 stageColors = {[TransferLearning.ColorNaive; TransferLearning.ColorLearned] / 255, ...
 	[TransferLearning.ColorNaive; TransferLearning.Color12h] / 255};
@@ -69,9 +69,9 @@ end
 %%
 
 % ---------- figure：2×1，行 = 任务 ----------
-f = figure('Color', 'w', 'Name', 'English Fig3C undelayed divergence bars by layer');
+f = figure('Color', 'w', 'Name', 'English Fig3E undelayed divergence bars by layer');
 f.Units = 'centimeters';
-f.Position(3:4) = [9, 8.5];
+f.Position(3:4) = [8, 9];
 
 tlo = tiledlayout(f, 2, 1, 'TileSpacing', 'tight', 'Padding', 'tight');
 axAll = gobjects(2, 1);
@@ -102,12 +102,10 @@ for iTask = 1:2
 	errAll{iTask} = errorBars;
 	legendHandle = optional.Legend;
 	legendHandle.String = cellstr(stageLabels{iTask});
-	legendHandle.Title.String = 'Stage';
+	legendHandle.Title.String = tileEmoji(iTask);
 	legendHandle.Title.FontWeight = 'normal';
 	legendHandle.Location = 'eastoutside';
 	legendHandle.Box = 'off';
-	% 行标题（任务 emoji）：每个 tile 各自标注；不再另写任务文字 ylabel（与 emoji 重复）
-	ylabel(ax, tileEmoji(iTask));
 	% 层名放 X 轴刻度；上行清空刻度标签，下行补层维度名
 	xticklabels(ax, layerLabels);
 	if iTask == 1
@@ -124,7 +122,7 @@ ylabel(tlo, 'Divergence');
 TransferLearning.ApplyStandardExportStyle(f, 2);
 % 统一各 tile 误差条 CapSize
 iUnifyErrorBarCapSizes(axAll(:).', barAll(:).', errAll(:).', 0.5);
-svgPath = TransferLearning.StandardFigureSvgPath('English_Fig3C_DivergenceByLayer.svg');
+svgPath = TransferLearning.StandardFigureSvgPath('English_Fig3E_DivergenceByLayer.svg');
 print(f, svgPath, '-dsvg');
 
 %% ========== local functions ==========

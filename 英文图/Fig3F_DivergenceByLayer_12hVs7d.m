@@ -1,4 +1,4 @@
-% English Fig3D：12 h vs 7 d的分层散度柱状图（MOp2/3上、MOp5下）
+% English Fig3F：12 h vs 7 d的分层散度柱状图（MOp2/3上、MOp5下）
 %
 % 口径与 英文图/Fig_Undelayed_DivergenceBarsByLayer.m、Fig1E 完全一致：
 %   会话 = 各队列【首个 Transfer 期的 LightWater 会话】
@@ -8,12 +8,12 @@
 %
 % 配色（最新 Catppuccin）：12 h = Color12h(#FAB387)，7 d = Color7d(#F5C2E7)
 % 版式：上下两个 tile，每层内比较 12 h 与 7 d；使用 BarScatterCompare 和 tiledlayout，
-%       队列用图例表示，层名用横轴刻度表示，共用 Divergence 纵轴标题。
+%       每格横轴标队列，纵轴标层名，共用 Divergence 纵轴标题。
 %
-% 输出（SVG）：English_Fig3D_DivergenceByLayer_12hVs7d.svg
+% 输出（SVG）：English_Fig3F_DivergenceByLayer_12hVs7d.svg
 
 %% ---------- 数据 ----------
-cohName = ["12 h", "7 d"];
+cohName = ["12h", "7d"];
 DSList = {TransferLearning.AudioLightBaseline(), TransferLearning.Vacation7()};
 idxT = iFindTimeIndex(1.0);
 
@@ -42,14 +42,11 @@ end
 
 %% ---------- 画图 ----------
 pairCols = [TransferLearning.Color12h; TransferLearning.Color7d] / 255;
-dataTable = cell2table(V, 'VariableNames', cellstr(cohName), 'RowNames', cellstr(layerName));
-dataTable.Properties.DimensionNames = {'Layer', 'Cohort'};
-compareGroup = iWithinLayerCompareGroup(layerName, cohName, dataTable.Properties.DimensionNames);
-colorTable = array2table(pairCols, 'VariableNames', {'R', 'G', 'B'}, 'RowNames', cellstr(cohName));
+compareGroup = table([1 2], 'VariableNames', {'GroupPair'});
 
-f = figure('Color', 'w', 'Name', 'English Fig3D divergence by layer 12h vs 7d');
+f = figure('Color', 'w', 'Name', 'English Fig3F divergence by layer 12h vs 7d');
 f.Units = 'centimeters';
-f.Position(3:4) = [9, 8];
+f.Position(3:4) = [4, 9];
 layout = tiledlayout(f, 2, 1, 'TileSpacing', 'tight', 'Padding', 'tight');
 axAll = gobjects(2, 1);
 barAll = cell(2, 1);
@@ -57,21 +54,13 @@ errAll = cell(2, 1);
 comparisonsByTile = cell(2, 1);
 for iTile = 1:2
 	ax = nexttile(layout, iTile);
-	[~, optional, barHandles, errorBars] = UniExp.BarScatterCompare(dataTable, compareGroup, ...
-		colorTable, ax, UniExp.Flags.IndividualErrorbars, 'AsteriskThreshold', 0.05);
-	optional = iKeepLayerComparison(optional, iTile);
+	[~, optional, barHandles, errorBars] = UniExp.BarScatterCompare(V(iTile, :), compareGroup, UniExp.Flags.empty, ax, UniExp.Flags.IndividualErrorbars, AsteriskThreshold=0.05);
 	iStyleBars(ax, barHandles, errorBars, pairCols);
 	iOverridePText(optional, P(iTile));
-	legendHandle = optional.Legend;
-	legendHandle.String = cellstr(cohName);
-	legendHandle.Title.String = 'Cohort';
-	legendHandle.Title.FontWeight = 'normal';
-	legendHandle.Location = 'eastoutside';
-	legendHandle.Box = 'off';
-	xticklabels(ax, layerName);
-	if iTile == 1
-		xticklabels(ax, {});
-	end
+	legend(ax, 'off');
+	xticks(ax, 1:2);
+	xticklabels(ax, cohName);
+	ylabel(ax, layerName(iTile));
 	box(ax, 'off');
 	grid(ax, 'off');
 	axAll(iTile) = ax;
@@ -79,7 +68,7 @@ for iTile = 1:2
 	errAll{iTile} = errorBars;
 	comparisonsByTile{iTile} = optional;
 end
-xlabel(layout, 'Layer');
+xticks(axAll(1),[]);
 ylabel(layout, 'Divergence');
 
 TransferLearning.ApplyStandardExportStyle(f, 2);
@@ -89,37 +78,10 @@ drawnow;
 for iTile = 1:2
 	iRetunePValueLines(comparisonsByTile{iTile});
 end
-svgPath = TransferLearning.StandardFigureSvgPath('English_Fig3D_DivergenceByLayer_12hVs7d.svg');
+svgPath = TransferLearning.StandardFigureSvgPath('English_Fig3F_DivergenceByLayer_12hVs7d.svg');
 print(f, svgPath, '-dsvg');
-fprintf('Wrote: %s\n', svgPath);
-
-assignin('base', 'Fig3D_DivergenceByLayer', struct('V', {V}, 'P', P, 'Layer', layerName, 'Cohort', cohName));
 
 %% ================= 局部函数 =================
-function compareGroup = iWithinLayerCompareGroup(layerLabels, groupLabels, dimensionNames)
-layerPair = [layerLabels(:), layerLabels(:)];
-groupPair = repmat(groupLabels(1:2), numel(layerLabels), 1);
-GroupPair = table(layerPair, groupPair, 'VariableNames', cellstr(dimensionNames));
-compareGroup = table(GroupPair);
-end
-
-function optional = iKeepLayerComparison(optional, iLayer)
-% 二维表的单比较索引受限，因此生成两条层内比较后只保留本层；图内检验另由秩和检验提供。
-mc = optional.MultiCompare;
-for iComparison = 1:height(mc)
-	if iComparison == iLayer
-		continue;
-	end
-	if isgraphics(mc.PLine(iComparison))
-		delete(mc.PLine(iComparison));
-	end
-	if isgraphics(mc.PText(iComparison))
-		delete(mc.PText(iComparison));
-	end
-end
-optional.MultiCompare = mc(iLayer, :);
-end
-
 function iOverridePText(optional, pLayers)
 % BarScatterCompare 仅负责布局和比较线；星号仍对应本脚本逐层独立样本秩和检验。
 if ~isfield(optional, 'MultiCompare') || ~istable(optional.MultiCompare) || ...
@@ -137,7 +99,12 @@ end
 function iStyleBars(ax, barHandles, errorBars, groupColors)
 for iBar = 1:numel(barHandles)
 	barHandles(iBar).LineStyle = 'none';
-	barHandles(iBar).FaceColor = groupColors(iBar, :);
+	if isscalar(barHandles)
+		barHandles(iBar).FaceColor = 'flat';
+		barHandles(iBar).CData = groupColors;
+	else
+		barHandles(iBar).FaceColor = groupColors(iBar, :);
+	end
 	if isprop(barHandles(iBar), 'BaseLine') && isgraphics(barHandles(iBar).BaseLine)
 		barHandles(iBar).BaseLine.Visible = 'off';
 	end
@@ -147,21 +114,8 @@ for iRow = 1:height(errorBars)
 	if ~isgraphics(eBar)
 		continue;
 	end
-	x = double(eBar.XData(1));
-	bestDist = inf;
-	bestColor = groupColors(1, :);
-	for iBar = 1:numel(barHandles)
-		xPoints = double(barHandles(iBar).XEndPoints(:));
-		d = min(abs(xPoints - x));
-		if d < bestDist
-			bestDist = d;
-			bestColor = barHandles(iBar).FaceColor;
-		end
-	end
-	eBar.Color = bestColor;
-end
-if isprop(ax, 'Toolbar') && ~isempty(ax.Toolbar)
-	ax.Toolbar.Visible = 'off';
+	[~, ColorIndex] = min(abs((1:size(groupColors, 1)) - double(eBar.XData(1))));
+	eBar.Color = groupColors(ColorIndex, :);
 end
 end
 
@@ -175,10 +129,8 @@ for iTile = 1:numel(axList)
 	ax.Units = axUnits;
 	barHandles = barHandlesList{iTile};
 	barWidth = barHandles(1).BarWidth;
-	groupWidth = barHandles(1).GroupWidth;
 	xRange = diff(xlim(ax));
-	nBars = numel(barHandles);
-	capSizes(iTile) = axWidth * barWidth * groupWidth * capSizeRatio / (xRange * nBars);
+	capSizes(iTile) = axWidth * barWidth * capSizeRatio / xRange;
 end
 capSize = mean(capSizes, 'omitnan');
 for iTile = 1:numel(errorBarsList)

@@ -1,4 +1,4 @@
-% Fig3E数据依赖：ALB光水迁移全程的逐block散度、Spearman相关与普通线性回归。
+% 英文图3G：Naive与Transfer光水学习的逐block散度、Spearman相关与普通线性回归。
 % 散度使用 QueryNTS ZScore(1:24) 标准化后的 cue+1 s 响应。
 
 if ~exist('TransferLearning', 'class') || ~exist('UniExp.DataSet', 'class')
@@ -9,20 +9,27 @@ if ~exist('TransferLearning', 'class') || ~exist('UniExp.DataSet', 'class')
 	end
 end
 
-ALB = TransferLearning.AudioLightBaseline();
+Datasets = {TransferLearning.LightAudioBaseline(), TransferLearning.LAInterspersed(), TransferLearning.AudioLightBaseline()};
+Sources = ["LAB", "LAI", "ALB"];
+Cohorts = ["Naive", "Naive", "Transfer"];
+StartPhases = ["Naive", "Naive", "Transfer"];
+EndPhases = ["Learned", "Learned", "Final"];
 xsSec = seconds(TransferLearning.Xs);
 [idx1s, ok1s] = iFindTimeIndex(xsSec, 1, 0.25);
 if ~ok1s
 	error('BlockDivergence:TimeIndexMissing', '找不到 cue 后 1 s 的采样点。');
 end
 
-Sess = iLearningSessions(ALB, 'ALB');
-if isempty(Sess)
-	error('BlockDivergence:NoSessions', '未找到 ALB 光水迁移训练 block。');
+ResultAll = table();
+for SourceIndex = 1:numel(Sources)
+	Dataset = Datasets{SourceIndex};
+	Sess = iLearningSessions(Dataset, Sources(SourceIndex), StartPhases(SourceIndex), EndPhases(SourceIndex));
+	assert(~isempty(Sess), 'BlockDivergence:NoSessions', '未找到 %s 的光水训练 block。', Sources(SourceIndex));
+	Sess.Cohort = repmat(Cohorts(SourceIndex), height(Sess), 1);
+	ResultAll = [ResultAll; iBlockDivergenceTable(Sess, Dataset, idx1s)];
 end
 
-ResultAll = iBlockDivergenceTable(Sess, ALB, idx1s);
-ResultAll = sortrows(ResultAll, {'Mouse','DateTime'});
+ResultAll = sortrows(ResultAll, {'Cohort','Source','Mouse','DateTime'});
 ResultAll.Properties.VariableNames{'Divergence'} = 'DivergenceAll';
 ResultAll.Properties.VariableNames{'DivergenceL23'} = 'DivergenceMOp23';
 ResultAll.Properties.VariableNames{'DivergenceL5'} = 'DivergenceMOp5';
@@ -31,13 +38,17 @@ measureNames = ["DivergenceAll","DivergenceMOp23","DivergenceMOp5"];
 measureLabels = ["All cells","MOp2/3","MOp5"];
 Stats = table();
 ModelStats = struct();
-for iM = 1:numel(measureNames)
-	[StatRow, Model] = iTestAssociation(ResultAll, measureNames(iM), measureLabels(iM));
-	Stats = [Stats; StatRow]; %#ok<AGROW>
-	ModelStats.(measureNames(iM)) = Model;
+for Cohort = unique(Cohorts, 'stable')
+	CohortRows = ResultAll(ResultAll.Cohort == Cohort, :);
+	for iM = 1:numel(measureNames)
+		[StatRow, Model] = iTestAssociation(CohortRows, measureNames(iM), measureLabels(iM));
+		StatRow.Cohort = Cohort;
+		Stats = [Stats; StatRow]; %#ok<AGROW>
+		ModelStats.(Cohort).(measureNames(iM)) = Model;
+	end
 end
 
-fprintf('\n=== ALB 光水迁移 block 覆盖 ===\n');
+fprintf('\n=== Naive 与 Transfer 光水 block 覆盖 ===\n');
 fprintf('Behavior blocks: %d; mice: %d; blocks with valid all-cell divergence: %d\n', ...
 	height(ResultAll), numel(unique(ResultAll.Mouse)), nnz(isfinite(ResultAll.DivergenceAll)));
 for status = unique(ResultAll.Status)'
@@ -46,18 +57,17 @@ for status = unique(ResultAll.Status)'
 end
 fprintf('\nExcluded/no-divergence blocks:\n');
 disp(ResultAll(ResultAll.Status ~= "OK", {'Mouse','Source','DateTime','Block','Performance','Status'}));
-fprintf('\n=== 光水迁移：block 散度与命中率 ===\n');
+fprintf('\n=== 光水学习：block 散度与命中率 ===\n');
 disp(Stats);
 
-Stats.Properties.UserData = "ALBLightWaterTransferOLSBlockSpearman";
-cachePath = TransferLearning.CachePath('Fig3E_LightWater_BlockDivergenceData_Results.mat');
+cachePath = TransferLearning.CachePath('Fig3G_LightWater_NaiveTransfer_BlockDivergenceData_Results.mat');
 save(cachePath, 'ResultAll', 'Stats', 'ModelStats');
 fprintf('Wrote: %s\n', cachePath);
 assignin('base', 'LightWaterBlockDivergence', ResultAll);
 assignin('base', 'LightWaterBlockDivergenceStats', Stats);
 assignin('base', 'LightWaterBlockDivergenceModels', ModelStats);
 
-function S = iLearningSessions(DS, sourceName)
+function S = iLearningSessions(DS, sourceName, StartPhase, EndPhase)
 T = DS.TableQuery(["Mouse","DateTime","Stimulus","Phase","Behavior"]);
 if isempty(T)
 	S = table();
@@ -79,15 +89,15 @@ keep = false(height(S), 1);
 for mouse = unique(S.Mouse)'
 	idx = find(S.Mouse == mouse);
 	ph = S.Phase(idx);
-	FirstTransfer = find(ph == "Transfer", 1, 'first');
-	if isempty(FirstTransfer)
+	FirstBlock = find(ph == StartPhase, 1, 'first');
+	if isempty(FirstBlock)
 		continue;
 	end
-	FirstFinal = find(ph == "Final" & (1:numel(ph))' >= FirstTransfer, 1, 'first');
-	if isempty(FirstFinal)
-		FirstFinal = numel(ph);
+	LastBlock = find(ph == EndPhase & (1:numel(ph))' >= FirstBlock, 1, 'first');
+	if isempty(LastBlock)
+		LastBlock = numel(ph);
 	end
-	keep(idx(FirstTransfer:FirstFinal)) = true;
+	keep(idx(FirstBlock:LastBlock)) = true;
 end
 S = S(keep, :);
 S = iExcludeAudioWaterSessions(S, DS);

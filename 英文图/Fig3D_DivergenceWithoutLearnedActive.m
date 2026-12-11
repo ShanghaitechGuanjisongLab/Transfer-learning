@@ -1,4 +1,4 @@
-% 英文图3G：剔除声水Learned活跃细胞前后，Transfer光水散度的逐鼠配对比较。
+% 英文图3D：剔除声水Learned活跃细胞前后，Transfer光水散度的逐鼠配对比较。
 % 参照Hit/Miss Reactivation：两tile、逐鼠黑线、彩色散点和PLine配对检验。
 ThisDir = fileparts(mfilename('fullpath'));
 if ~exist('TransferLearning', 'class')
@@ -68,5 +68,5 @@ MATLAB.Graphics.UnifyAxesLims(Axes, @xlim, @ylim);
 for LayerIndex = 1:2
 	MATLAB.Graphics.PLineRetune(findall(Axes(LayerIndex), 'Tag', 'PLine'), findall(Axes(LayerIndex), 'Tag', 'PText'));
 end
-SvgPath = TransferLearning.StandardFigureSvgPath('English_Fig3G_DivergenceWithoutLearnedActive.svg');
+SvgPath = TransferLearning.StandardFigureSvgPath('English_Fig3D_DivergenceWithoutLearnedActive.svg');
 print(Figure, SvgPath, '-dsvg');
