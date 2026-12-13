@@ -6,6 +6,10 @@ Bernardi, S., Benna, M. K., Rigotti, M., Munuera, J., Fusi, S., & Salzman, C. D.
 
 Bransford, J. D., & Schwartz, D. L. (1999). Rethinking transfer: A simple proposal with multiple implications. In *Review of Research in Education* (Vol. 24, pp. 61-100). American Educational Research Association. https://www.jstor.org/stable/1167267
 
+Cai, D. J., Aharoni, D., Shuman, T., et al. (2016). A shared neural ensemble links distinct contextual memories encoded close in time. *Nature, 534*(7605), 115-118. https://doi.org/10.1038/nature17955
+
+Chen, Q., Wu, A., Yu, B., Chae, S., Tan, Z., Ramot, A., Aljadeff, J., & Komiyama, T. (2026). Targeted stimulation of motor cortex ensembles drives learned movements. *Nature, 660*, 482-491. https://doi.org/10.1038/s41586-026-11174-3
+
 Chen, T.-W., Wardill, T. J., Sun, Y., Pulver, S. R., Renninger, S. L., Baohan, A., Schreiter, E. R., Kerr, R. A., Orger, M. B., Jayaraman, V., Looger, L. L., Svoboda, K., & Kim, D. S. (2013). Ultrasensitive fluorescent proteins for imaging neuronal activity. *Nature, 499*(7458), 295-300. https://doi.org/10.1038/nature12354
 
 Choucry, A., Nomoto, M., & Inokuchi, K. (2024). Engram mechanisms of memory linking and identity. *Nature Reviews Neuroscience, 25*(6), 375-392. https://doi.org/10.1038/s41583-024-00814-0
@@ -13,6 +17,8 @@ Choucry, A., Nomoto, M., & Inokuchi, K. (2024). Engram mechanisms of memory link
 Churchland, M. M., Yu, B. M., Cunningham, J. P., et al. (2010). Stimulus onset quenches neural variability: A widespread cortical phenomenon. *Nature Neuroscience, 13*(3), 369-378. https://doi.org/10.1038/nn.2501
 
 Currie, S. P., Ammer, J. J., Premchand, B., et al. (2022). Movement-specific signaling is differentially distributed across motor cortex layer 5 projection neuron classes. *Cell Reports, 39*(6), 110801. https://doi.org/10.1016/j.celrep.2022.110801
+
+Feulner, B., Perich, M. G., Miller, L. E., Clopath, C., & Gallego, J. A. (2025). A neural implementation model of feedback-based motor learning. *Nature Communications, 16*, 1805. https://doi.org/10.1038/s41467-024-54738-5
 
 Gallego, J. A., Perich, M. G., Chowdhury, R. H., Solla, S. A., & Miller, L. E. (2020). Long-term stability of cortical population dynamics underlying consistent behavior. *Nature Neuroscience, 23*(2), 260-270. https://doi.org/10.1038/s41593-019-0555-4
 
@@ -36,6 +42,8 @@ Komiyama, T., Sato, T. R., O'Connor, D. H., Zhang, Y.-X., Huber, D., Hooks, B. M
 
 Machado, T. A., Kauvar, I. V., & Deisseroth, K. (2022). Multiregion neuronal activity: The forest and the trees. *Nature Reviews Neuroscience, 23*(11), 683-704. https://doi.org/10.1038/s41583-022-00634-0
 
+Musall, S., Kaufman, M. T., Juavinett, A. L., Gluf, S., & Churchland, A. K. (2019). Single-trial neural dynamics are dominated by richly varied movements. *Nature Neuroscience, 22*(10), 1677-1686. https://doi.org/10.1038/s41593-019-0502-4
+
 Oswald, M. J., Tantirigama, M. L. S., Sonntag, I., Hughes, S. M., & Empson, R. M. (2013). Diversity of layer 5 projection neurons in the mouse motor cortex. *Frontiers in Cellular Neuroscience, 7*, 174. https://doi.org/10.3389/fncel.2013.00174
 
 Perich, M. G., Gallego, J. A., & Miller, L. E. (2018). A neural population mechanism for rapid learning. *Neuron, 100*(4), 964-976.e5. https://doi.org/10.1016/j.neuron.2018.09.030
@@ -43,6 +51,8 @@ Perich, M. G., Gallego, J. A., & Miller, L. E. (2018). A neural population mecha
 Perkins, D. N., & Salomon, G. (1994). Transfer of learning. In *International Encyclopedia of Education* (2nd ed., Vol. 11, pp. 6452-6457). Pergamon.
 
 Perez-Nieves, N., Leung, V. C. H., Dragotti, P. L., & Goodman, D. F. M. (2021). Neural heterogeneity promotes robust learning. *Nature Communications, 12*, 5791. https://doi.org/10.1038/s41467-021-26022-3
+
+Peters, A. J., Chen, S. X., & Komiyama, T. (2014). Emergence of reproducible spatiotemporal activity during motor learning. *Nature, 510*(7504), 263-267. https://doi.org/10.1038/nature13235
 
 Poort, J., Khan, A. G., Pachitariu, M., Nemri, A., Orsolic, I., Krupic, J., Bauza, M., Sahani, M., Keller, G. B., Mrsic-Flogel, T. D., & Hofer, S. B. (2015). Learning enhances sensory and multiple non-sensory representations in primary visual cortex. *Neuron, 86*(6), 1478-1490. https://doi.org/10.1016/j.neuron.2015.05.037
 
