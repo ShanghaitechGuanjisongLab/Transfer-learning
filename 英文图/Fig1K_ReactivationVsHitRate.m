@@ -73,7 +73,7 @@ ax.Box = 'off';
 % 轴限留边：略低于 0 起始，散点不贴轴、原点两个 0 也不会挤在同一个角上
 xPad = 0.06 * (max(x(mask)) - min(x(mask)));
 xlabel(ax, 'Reactivation');
-ylabel(ax, 'Hit rate');
+ylabel(ax, 'First block hit rate');
 
 % ---- 顶部彩色标题（对应 Fig3d 的 'CS period'）----
 title(ax, 'Transfer', 'Color', colData);
