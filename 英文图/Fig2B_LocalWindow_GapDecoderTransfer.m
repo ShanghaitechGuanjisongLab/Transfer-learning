@@ -16,13 +16,13 @@ Fig2B_LocalWindowPlotData = TransferLearning.ComputeLocalWindowGapDecoderMatrix(
 assignin('base', 'Fig2B_LocalWindowPlotData', Fig2B_LocalWindowPlotData);
 
 %% 作图
-if ~exist('Fig2B_LocalWindowPlotData', 'var') || ~isfield(Fig2B_LocalWindowPlotData, 'PlotDataVersion') || Fig2B_LocalWindowPlotData.PlotDataVersion ~= 4
+if ~exist('Fig2B_LocalWindowPlotData', 'var') || ~isfield(Fig2B_LocalWindowPlotData, 'PlotDataVersion') || Fig2B_LocalWindowPlotData.PlotDataVersion ~= 5
 	PlotDataPath = TransferLearning.CachePath('Fig3B_LocalWindow_GapDecoderTransfer_Window1500ms_PlotData_Results.mat');
 	assert(isfile(PlotDataPath), 'Fig2BMatrix:MissingPlotData', '没有预计算绘图数据，请先运行计算节。');
 	SavedPlotData = load(PlotDataPath, 'PlotData');
 	Fig2B_LocalWindowPlotData = SavedPlotData.PlotData;
 end
-assert(Fig2B_LocalWindowPlotData.PlotDataVersion == 4 && Fig2B_LocalWindowPlotData.PreDuration == 1.5 && Fig2B_LocalWindowPlotData.StarTime == 1, 'Fig2BMatrix:WindowMismatch', '需要cue前后1.5 s的读出和前后1 s的置换统计，请重新运行计算节。');
+assert(Fig2B_LocalWindowPlotData.PlotDataVersion == 5 && Fig2B_LocalWindowPlotData.PreDuration == 1.5 && Fig2B_LocalWindowPlotData.StarTime == 1, 'Fig2BMatrix:WindowMismatch', '需要cue前后1.5 s的读出、训练标签shuffle曲线和前后1 s的置换统计，请重新运行计算节。');
 Fig2B_LocalWindowDecoderStats = TransferLearning.PlotLocalWindowGapDecoderMatrix(Fig2B_LocalWindowPlotData, "English_Fig2B_LocalWindow_GapDecoderTransfer.svg");
 assignin('base', 'Fig2B_LocalWindowDecoderStats', Fig2B_LocalWindowDecoderStats);
 
