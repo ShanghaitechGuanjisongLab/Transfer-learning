@@ -11,7 +11,7 @@ end
 [Sess, TrialTable, Slope, Excluded] = TransferLearning.Metrics.Fig1BehaviorTrialData();
 Summ = TransferLearning.Metrics.PerMouseSessionSummary(Sess);
 GroupNames = ["Naive", "Transfer", "7dayTransfer"];
-GroupLabels = ["Naive", "12 h", "7 d"];
+GroupLabels = ["Naive", "Transfer", "Gap7d"];
 Colors = [TransferLearning.ColorNaive; TransferLearning.Color12h; TransferLearning.Color7d] / 255;
 MetricNames = ["First block hit rate", "Blocks to 50%", "Learning speed"];
 MetricTags = ["FirstBlockHitRate", "BlocksTo50", "LearningSpeed"];

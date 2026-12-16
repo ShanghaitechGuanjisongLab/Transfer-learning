@@ -13,7 +13,7 @@ if ~exist('UniExp.DataSet', 'class')
 end
 
 datasets = {TransferLearning.AudioLightBaseline(), TransferLearning.Vacation7()};
-cohorts = ["12 h", "7 d"];
+cohorts = ["Transfer", "Gap7d"];
 xs = TransferLearning.Xs;
 if isduration(xs)
 	xsSec = seconds(xs);
@@ -122,7 +122,7 @@ fprintf('  细胞层面（n=%d vs %d 细胞，伪重复，仅参照）：p = %.4
 %%
 % 绘制（版式与 Fig1G 完全一致：无坐标轴、只留事件虚线 + emoji、左上标题、
 % 基线左上 0.5 z / 0.5 s 比例尺、右侧手工图例并对齐 emoji 行）
-f = figure('Color', 'w', 'Name', 'English Fig1H 12h vs 7d learned active transfer mean lines');
+f = figure('Color', 'w', 'Name', 'English Fig1H Transfer vs Gap7d learned active transfer mean lines');
 f.Units = 'centimeters';
 f.Position(3:4) = [3.0, 2.0];
 f.PaperUnits = 'centimeters';

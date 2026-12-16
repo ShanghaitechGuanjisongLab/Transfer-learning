@@ -46,7 +46,7 @@ sessAWU = sessAWU(ismember(sessAWU.Mouse, miceU), :);
 
 % ---- 组规格：任务(行) × 阶段 × 层(列) ----
 tileEmoji = ["🔊", "💡"];                       % 图例标题：上声下光
-stageLabels = {["Naive", "Learned"], ["Naive", "12h"]};   % {声, 光}（12h = Transfer 光迁移组）
+stageLabels = {["Naive", "Learned"], ["Naive", "Transfer"]};   % {声, 光}（Transfer = 光迁移组）
 stageColors = {[TransferLearning.ColorNaive; TransferLearning.ColorLearned] / 255, ...
 	[TransferLearning.ColorNaive; TransferLearning.Color12h] / 255};
 layerLabels = ["MOp2/3", "MOp5"];               % 二维分组的行维度：层

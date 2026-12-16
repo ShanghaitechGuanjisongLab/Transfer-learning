@@ -10,7 +10,7 @@
 % 尺寸：排版 45×40 mm、6 pt → 导出 90×80 mm、12 pt。
 
 groupOrder = ["Naive", "Transfer", "7dayTransfer"];
-groupLabel = ["Naive", "12 h", "7 d"];
+groupLabel = ["Naive", "Transfer", "Gap7d"];
 groupColor = [TransferLearning.ColorNaive; TransferLearning.Color12h; TransferLearning.Color7d] / 255;
 %描边/误差棒颜色：与填充同色为纯实心点；想让点更清楚可改成 groupColor*0.8（会有一圈深描边）
 nG = numel(groupOrder);

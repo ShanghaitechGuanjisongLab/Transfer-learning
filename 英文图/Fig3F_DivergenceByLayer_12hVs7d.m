@@ -13,7 +13,7 @@
 % 输出（SVG）：English_Fig3F_DivergenceByLayer_12hVs7d.svg
 
 %% ---------- 数据 ----------
-cohName = ["12h", "7d"];
+cohName = ["Transfer", "Gap7d"];
 DSList = {TransferLearning.AudioLightBaseline(), TransferLearning.Vacation7()};
 idxT = iFindTimeIndex(1.0);
 
@@ -44,7 +44,7 @@ end
 pairCols = [TransferLearning.Color12h; TransferLearning.Color7d] / 255;
 compareGroup = table([1 2], 'VariableNames', {'GroupPair'});
 
-f = figure('Color', 'w', 'Name', 'English Fig3F divergence by layer 12h vs 7d');
+f = figure('Color', 'w', 'Name', 'English Fig3F divergence by layer Transfer vs Gap7d');
 f.Units = 'centimeters';
 f.Position(3:4) = [4, 9];
 layout = tiledlayout(f, 2, 1, 'TileSpacing', 'tight', 'Padding', 'tight');

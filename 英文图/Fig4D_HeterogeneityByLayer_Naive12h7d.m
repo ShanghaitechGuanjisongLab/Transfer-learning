@@ -18,7 +18,7 @@ if ~exist('TransferLearning', 'class') || ~exist('UniExp.DataSet', 'class')
 	end
 end
 
-cohorts = ["Naive", "Transfer", "Gap 7d"];
+cohorts = ["Naive", "Transfer", "Gap7d"];
 layers = ["MOp2/3", "MOp5"];
 NaiveSessions = TransferLearning.DelayComparison.CohortBlocks("UndelayedRecordingNaive");
 TransferSessions = TransferLearning.DelayComparison.CohortBlocks("UndelayedRecordingTransfer");
@@ -60,7 +60,7 @@ dataTable = cell2table(dataCell, 'VariableNames', cellstr(cohorts), 'RowNames', 
 dataTable.Properties.DimensionNames = {'Layer', 'Cohort'};
 
 % 每层内比较 Naive-Transfer 和 Naive-Gap 7d。
-pairs = ["Naive", "Transfer"; "Naive", "Gap 7d"];
+pairs = ["Naive", "Transfer"; "Naive", "Gap7d"];
 colors = [TransferLearning.ColorNaive; TransferLearning.Color12h; TransferLearning.Color7d] / 255;
 
 fprintf('=== Response heterogeneity by layer: Naive / 12 h / 7 d ===\n');
@@ -72,7 +72,7 @@ for iL = 1:numel(layers)
 end
 %% 
 
-f = figure('Color', 'w', 'Name', 'English Fig4D heterogeneity by layer Naive Transfer Gap 7d');
+f = figure('Color', 'w', 'Name', 'English Fig4D heterogeneity by layer Naive Transfer Gap7d');
 f.Units = 'centimeters';
 f.Position(3:4) = [7, 7.5];
 layout = tiledlayout(f, 2, 1, 'TileSpacing', 'tight', 'Padding', 'tight');

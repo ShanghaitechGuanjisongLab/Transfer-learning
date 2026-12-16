@@ -28,7 +28,7 @@ kSigma = 3;
 
 %% --- 计数与几何：两个队列 ---
 DatasetList = {TransferLearning.AudioLightBaseline(), TransferLearning.Vacation7()};
-CohortLabels = ["12 h", "7 d"];
+CohortLabels = ["Transfer", "Gap7d"];
 VennData = cell(2, 1);
 SummaryRows = cell(2, 1);
 for CohortIndex = 1:2
@@ -41,7 +41,7 @@ end
 %% --- draw：1×2 tiledlayout ---
 figWCm = 7.0;
 figHCm = 4.0;
-f = figure('Color', 'w', 'Name', 'Fig1F Cell Venn (12 h vs 7 d)');
+f = figure('Color', 'w', 'Name', 'Fig1F Cell Venn (Transfer vs Gap7d)');
 f.Units = 'centimeters';
 f.Position(3:4) = [figWCm, figHCm];
 
