@@ -15,25 +15,14 @@
 % 输出（SVG）：English_Fig5F_THInhibit_MetricBars_SlopeAndBlocksTo50.svg
 
 %% ---------- 数据 ----------
-[IntervalCurves, IntervalTrials] = TransferLearning.BuildIntervalBehaviorCurves();
-controlTrials = IntervalTrials(IntervalTrials.Group == "12h", :);
-controlCurves = IntervalCurves(IntervalCurves.Group == "12h", :);
-controlTrials = innerjoin(controlTrials, ...
-	controlCurves(:, {'Group', 'Mouse', 'DateTime', 'Block'}), ...
-	'Keys', {'Group', 'Mouse', 'DateTime'});
-thImagingTrials = TransferLearning.BuildTHInhibitTrialTable();
-thBehaviorTrials = TransferLearning.BuildPOBehaviorTrialTable();
-commonVariables = {'Group', 'Mouse', 'DateTime', 'Block', 'Behavior', 'Source', 'TrialIndex', 'BlockUID'};
-trialTable = [controlTrials(:, commonVariables); ...
-	thImagingTrials(:, commonVariables); thBehaviorTrials(:, commonVariables)];
-trialTable.Stimulus = repmat("LightWater",height(trialTable),1);
+trialTable = TransferLearning.BuildTHInhibitComparisonTrials();
 
 % slope（真正逐trial顺序的无惩罚sigmoid，排除混合鼠和完全阶跃鼠）
 [PM,~,excludedMice] = TransferLearning.Metrics.ContinuousTrialSlopePerMouse(trialTable);
 assignin('base','Fig5F_ContinuousTrialSlopes',PM);
 assignin('base','Fig5F_ExcludedMice',excludedMice);
 gName = ["12h", "THInhibit"];      % 数据里的原始组名，不改筛选键
-gLabel = ["Control", "TH"];       % 图上的组名
+gLabel = ["Control", "hm4Di TH"]; % 图上的组名
 
 % first block / blocks to 50%
 perMouse = table(strings(0, 1), strings(0, 1), nan(0, 1), nan(0, 1), ...
@@ -66,34 +55,44 @@ P = nan(1, 3);
 fprintf('\n=== Fig5F TH 抑制 vs Control 三指标 ===\n');
 for m = 1:3
 	[P(m), ~] = TransferLearning.BehaviorSessions.iRanksumSafe(V{m}{1}, V{m}{2});
-	fprintf('%-14s Control %.3f ± %.3f (n=%d) | TH %.3f ± %.3f (n=%d) | ranksum p = %.4g\n', ...
-		metricTag(m), mean(V{m}{1}(isfinite(V{m}{1}))), iSEM(V{m}{1}), nnz(isfinite(V{m}{1})), ...
-		mean(V{m}{2}(isfinite(V{m}{2}))), iSEM(V{m}{2}), nnz(isfinite(V{m}{2})), P(m));
+	fprintf('%-14s %s %.3f ± %.3f (n=%d) | %s %.3f ± %.3f (n=%d) | ranksum p = %.4g\n', ...
+		metricTag(m), gLabel(1), mean(V{m}{1}(isfinite(V{m}{1}))), iSEM(V{m}{1}), nnz(isfinite(V{m}{1})), ...
+		gLabel(2), mean(V{m}{2}(isfinite(V{m}{2}))), iSEM(V{m}{2}), nnz(isfinite(V{m}{2})), P(m));
 end
 
-%% ---------- 画图（照 Fig1 柱图口径，两个指标上下排一张）----------
-%上 = Sigmoid slope，下 = Blocks to 50%；First block 不显著，不出图
+%% ---------- 画图（版式与 FigS4F 一致）----------
+%上 = Sigmoid slope，下 = Blocks to 50%；First block 见补图 S4F
 pairCols = [TransferLearning.Color12h; TransferLearning.ColorTH] / 255;   %#FAB387 / #CBA6F7
 figScale = 2;
-figW = 2;   %cm，排版宽度（最终 22 mm）
+figW = 2.25;   %cm，排版宽度（最终约 45 mm）
 figH = 4.0;   %cm，排版高度（最终 40 mm）
-iAxesRectTop = [0.44 0.605 0.52 0.335];
-iAxesRectBot = [0.44 0.145 0.52 0.335];
 
 f = figure('Color', 'w', 'Name', 'Fig5F TH metric bars slope over blocks-to-50');
 f.Units = 'centimeters';
 f.Position(3:4) = [figW figH] * figScale;
-axTop = axes(f, 'Position', iAxesRectTop);
-axBot = axes(f, 'Position', iAxesRectBot);
+layout = tiledlayout(f, 2, 1, 'TileSpacing', 'tight', 'Padding', 'compact');
+axTop = nexttile(layout, 1);
+axBot = nexttile(layout, 2);
 
 iBarPair(axTop, V{3}{1}, V{3}{2}, pairCols, gLabel, P(3), 'Learning speed');
 iBarPair(axBot, V{2}{1}, V{2}{2}, pairCols, gLabel, P(2), 'Blocks to 50%');
 %两组名只在下面那张图出现，上面那张去掉 x 轴刻度标签
 axTop.XTickLabel = [];
-%按柱宽统一误差帽：CapSize换算为数据宽度，并受轴区宽度归一。
-iUnifyErrorBarCapSizes([axTop, axBot], 0.75);
-%先应用标准样式（字号/线宽），再校正柱宽，最后 print
-svgPath = TransferLearning.ExportStandardFigure(f,figScale,'English_Fig5F_THInhibit_MetricBars_SlopeAndBlocksTo50.svg');
+TransferLearning.ApplyStandardExportStyle(f, figScale);
+axBot.XTickLabelRotation = 30;
+bottomErrorBars = findall(axBot, 'Type', 'errorbar');
+if ~isempty(bottomErrorBars)
+	set(findall(axTop, 'Type', 'errorbar'), 'CapSize', bottomErrorBars(1).CapSize);
+end
+for axesHandle = [axTop, axBot]
+	MATLAB.Graphics.PLineRetune(findall(axesHandle, 'Tag', 'PLine'), findall(axesHandle, 'Tag', 'PText'));
+end
+f.PaperUnits = 'centimeters';
+f.PaperSize = [figW * figScale, figH * figScale];
+f.PaperPosition = [0, 0, figW * figScale, figH * figScale];
+f.PaperPositionMode = 'manual';
+svgPath = TransferLearning.StandardFigureSvgPath('English_Fig5F_THInhibit_MetricBars_SlopeAndBlocksTo50.svg');
+print(f, svgPath, '-dsvg');
 
 %% ================= 局部函数 =================
 function iBarPair(ax, va, vb, cols, grpLabels, pVal, ylab)
@@ -131,7 +130,7 @@ end
 for Bar = Bars(:)'
 	Bar.EdgeColor = 'none';
 	Bar.FaceAlpha = 1;
-	Bar.BarWidth = 0.5;
+	Bar.BarWidth = 0.35;
 	if isprop(Bar, 'BaseLine') && isgraphics(Bar.BaseLine)
 		Bar.BaseLine.Visible = 'off';
 	end
@@ -141,36 +140,6 @@ if istable(ErrorBars) && ismember('Object', ErrorBars.Properties.VariableNames)
 		ErrorBar = ErrorBars.Object(ErrorIndex);
 		if isgraphics(ErrorBar) && ErrorIndex <= size(Colors, 1)
 			ErrorBar.Color = Colors(ErrorIndex, :);
-		end
-	end
-end
-end
-
-function iUnifyErrorBarCapSizes(Axes, Ratio)
-arguments
-	Axes (1, 2)
-	Ratio (1, 1) double = 0.75
-end
-for Ax = Axes(:)'
-	Bars = findall(Ax, 'Type', 'bar');
-	ErrorBars = findall(Ax, 'Type', 'errorbar');
-	if isempty(Bars) || isempty(ErrorBars)
-		continue;
-	end
-	BarWidth = Bars(1).BarWidth;
-	% CapSize以磅计；按轴区宽度与数据范围换算目标帽宽。
-	OldUnits = Ax.Units;
-	Ax.Units = 'points';
-	AxisWidth = Ax.Position(3);
-	Ax.Units = OldUnits;
-	XRange = diff(xlim(Ax));
-	if ~isfinite(XRange) || XRange <= 0 || ~isfinite(AxisWidth) || AxisWidth <= 0
-		continue;
-	end
-	CapSize = BarWidth * Ratio * AxisWidth / XRange;
-	for E = ErrorBars(:)'
-		if isprop(E, 'CapSize')
-			E.CapSize = CapSize;
 		end
 	end
 end

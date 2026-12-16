@@ -8,6 +8,7 @@
 | AAV2/9-hSyn-GCaMP6f-WPRE | OBiO Technology, Shanghai | N/A |
 | AAV2/9-hSyn-DIO-hM4D(Gi)-mCherry-WPRE | OBiO Technology, Shanghai | N/A |
 | AAV2/9-hSyn-hM4D(Gi)-mCherry-WPRE | OBiO Technology, Shanghai | N/A |
+| AAV2/9-hSyn-mCherry-WPRE | OBiO Technology, Shanghai | N/A |
 | **Experimental models: Organisms/strains** | | |
 | Mouse: C57BL/6J | Shanghai Jihui | N/A |
 | Mouse: Fos-CreER | Gift from a collaborating laboratory | N/A |
@@ -74,7 +75,7 @@ To identify and inhibit neurons recruited during the learned auditory task, we u
 
 For regional inhibition, hM4D(Gi)–mCherry was expressed bilaterally in the posterior thalamus, centered on the posterior complex (PO). CNO was given 1h before each visual transfer block. We compared 12 mice in the thalamic-inhibition cohort with 22 mice in the standard 12h transfer cohort for behavior. MOp calcium activity was recorded in the imaging subset.
 
-For histological verification, mice were deeply anesthetized and perfused transcardially with phosphate-buffered saline followed by 4% paraformaldehyde. Brains were postfixed overnight at 4℃, cryoprotected in 30% sucrose, embedded in optimal cutting temperature compound and sectioned at 50㎛. Sections were mounted with DAPI-containing antifade medium. Reporter expression and its anatomical extent were assessed on an Olympus VS120-S6 slide scanner using OlyVIA.
+For histological verification, mice were deeply anesthetized and perfused transcardially with phosphate-buffered saline followed by 4% paraformaldehyde. Brains were postfixed overnight at 4℃, cryoprotected in 30% sucrose, embedded in optimal cutting temperature compound and sectioned at 30㎛. Sections were mounted with DAPI-containing antifade medium. Reporter expression and its anatomical extent were assessed on an Olympus VS120-S6 slide scanner using OlyVIA.
 
 # Behavioral measures
 

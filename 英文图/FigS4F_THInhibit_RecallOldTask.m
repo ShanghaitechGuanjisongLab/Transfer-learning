@@ -1,8 +1,7 @@
-% FigS4F: TH inhibition versus Control for recall of the learned audio-water task
+% FigS4F: First light-water block and audio-water recall hit rates.
 %
-% Recall hit rate is computed per mouse from AudioWater trials in the Recall phase.
-% Control = AudioLightBaseline; TH = THInhibit.
-% The plot follows Fig5F: bars, individual mice, SEM and a P-value line.
+% First block uses the same light-water learning cohorts as Fig5F.
+% Recall uses AudioWater trials in the Recall phase of AudioLightBaseline and THInhibit.
 %
 % Output: English_FigS4F_THInhibit_RecallOldTask.svg
 
@@ -15,13 +14,23 @@ if ~exist('UniExp.DataSet', 'class')
 end
 addpath(fullfile(thisDir, '..'));
 
-dataSets = {TransferLearning.AudioLightBaseline(), TransferLearning.THInhibit()};
-groupNames = ["Ctrl", "TH"];
-groupLabels = ["Control", "TH"];
-groupColors = [TransferLearning.Color12h; TransferLearning.ColorTH] / 255;
+learningTrials = TransferLearning.BuildTHInhibitComparisonTrials();
+firstBlockTrials = learningTrials(learningTrials.Block == 1, :);
+[firstBlockGroups, firstBlockMice] = findgroups(firstBlockTrials(:, {'Group', 'Mouse'}));
+firstBlockMice.HitRate = splitapply(@(behavior) mean(double(behavior), 'omitnan'), ...
+	firstBlockTrials.Behavior, firstBlockGroups);
 
-values = cell(1, 2);
+dataSets = {TransferLearning.AudioLightBaseline(), TransferLearning.THInhibit()};
+learningGroups = ["12h", "THInhibit"];
+groupLabels = ["Control", "hm4Di TH"];
+groupColors = [TransferLearning.Color12h; TransferLearning.ColorTH] / 255;
+metricLabels = ["First block hit rate", "Recall hit rate"];
+
+values = cell(2, 2);
 for groupIndex = 1:2
+	firstBlockRates = firstBlockMice.HitRate(firstBlockMice.Group == learningGroups(groupIndex));
+	values{1, groupIndex} = firstBlockRates(isfinite(firstBlockRates));
+
 	dataTable = dataSets{groupIndex}.TableQuery(["Mouse", "Phase", "Stimulus", "Behavior"]);
 	dataTable.Mouse = string(dataTable.Mouse);
 	dataTable.Phase = fillmissing(string(dataTable.Phase), 'constant', "<none>");
@@ -34,30 +43,52 @@ for groupIndex = 1:2
 		mouseMask = dataTable.Mouse == mice(mouseIndex);
 		perMouseRecall(mouseIndex) = mean(double(dataTable.Behavior(mouseMask)) == 1, 'omitnan');
 	end
-	values{groupIndex} = perMouseRecall(isfinite(perMouseRecall));
+	values{2, groupIndex} = perMouseRecall(isfinite(perMouseRecall));
 end
 
-[pValue, ~] = TransferLearning.BehaviorSessions.iRanksumSafe(values{1}, values{2});
-fprintf('\n=== FigS4F Recall hit rate ===\n');
-fprintf('Ctrl n=%d mean=%.3f +/- %.3f | TH n=%d mean=%.3f +/- %.3f | ranksum p = %.4g\n', ...
-	numel(values{1}), mean(values{1}), iSEM(values{1}), ...
-	numel(values{2}), mean(values{2}), iSEM(values{2}), pValue);
-
 figScale = 2;
-figW = 4;
+figW = 2.25;
 figH = 4;
-figureHandle = figure('Color', 'w', 'Name', 'FigS4F TH recall hit rate');
+figureHandle = figure('Color', 'w', 'Name', 'FigS4F first block and recall hit rates');
 figureHandle.Units = 'centimeters';
 figureHandle.Position(3:4) = [figW figH] * figScale;
-axesHandle = axes(figureHandle, 'Position', [0.24 0.18 0.62 0.70]);
+layout = tiledlayout(figureHandle, 2, 1, 'TileSpacing', 'tight', 'Padding', 'compact');
+axesHandles = gobjects(2, 1);
+for metricIndex = 1:2
+	[controlRates, inhibitedRates] = values{metricIndex, :};
+	pValue = TransferLearning.BehaviorSessions.iRanksumSafe(controlRates, inhibitedRates);
+	fprintf('\n=== FigS4F %s ===\n', metricLabels(metricIndex));
+	fprintf('%s n=%d mean=%.3f +/- %.3f | %s n=%d mean=%.3f +/- %.3f | ranksum p = %.4g\n', ...
+		groupLabels(1), numel(controlRates), mean(controlRates), iSEM(controlRates), ...
+		groupLabels(2), numel(inhibitedRates), mean(inhibitedRates), iSEM(inhibitedRates), pValue);
 
+	axesHandles(metricIndex) = nexttile(layout, metricIndex);
+	iBarPair(axesHandles(metricIndex), {controlRates, inhibitedRates}, groupColors, ...
+		groupLabels, pValue, metricLabels(metricIndex));
+	if metricIndex == 1
+		axesHandles(metricIndex).XTickLabel = [];
+	else
+		axesHandles(metricIndex).XTickLabelRotation = 30;
+	end
+end
+
+TransferLearning.ApplyStandardExportStyle(figureHandle, figScale);
+figureHandle.PaperUnits = 'centimeters';
+figureHandle.PaperSize = [figW * figScale, figH * figScale];
+figureHandle.PaperPosition = [0, 0, figW * figScale, figH * figScale];
+figureHandle.PaperPositionMode = 'manual';
+svgPath = TransferLearning.StandardFigureSvgPath('English_FigS4F_THInhibit_RecallOldTask.svg');
+print(figureHandle, svgPath, '-dsvg');
+fprintf('Wrote: %s\n', svgPath);
+
+function iBarPair(axesHandle, rates, colors, labels, pValue, metricLabel)
 compareGroup = table([1 2], 'VariableNames', {'GroupPair'});
 [~, comparisonOptions, bars, errorBars] = UniExp.BarScatterCompare( ...
-	{values{1}, values{2}}, compareGroup, axesHandle, UniExp.Flags.IndividualErrorbars);
-styleBars(bars, errorBars, groupColors);
+	rates, compareGroup, axesHandle, UniExp.Flags.IndividualErrorbars);
+styleBars(bars, errorBars, colors);
 axesHandle.XTick = 1:2;
-axesHandle.XTickLabel = cellstr(groupLabels);
-ylabel(axesHandle, 'Recall hit rate');
+axesHandle.XTickLabel = cellstr(labels);
+ylabel(axesHandle, metricLabel);
 box(axesHandle, 'off');
 legend(axesHandle, 'off');
 
@@ -72,9 +103,7 @@ if istable(comparisons) && ismember('PText', comparisons.Properties.VariableName
 		comparisons.PLine(1).Tag = 'PLine';
 	end
 end
-
-TransferLearning.ExportStandardFigure(figureHandle, figScale, ...
-	'English_FigS4F_THInhibit_RecallOldTask.svg');
+end
 
 function styleBars(bars, errorBars, colors)
 if isscalar(bars)
@@ -89,7 +118,7 @@ end
 for bar = bars(:)'
 	bar.EdgeColor = 'none';
 	bar.FaceAlpha = 1;
-	bar.BarWidth = 0.5;
+	bar.BarWidth = 0.35;
 	if isprop(bar, 'BaseLine') && isgraphics(bar.BaseLine)
 		bar.BaseLine.Visible = 'off';
 	end

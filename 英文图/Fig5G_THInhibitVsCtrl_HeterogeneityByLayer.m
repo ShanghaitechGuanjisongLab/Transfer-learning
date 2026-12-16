@@ -41,7 +41,8 @@ end
 [sdTH23, sdTH5] = iCohortData(THDS, idx1s, "Transfer", "Final");
 dataCell = {sdCtrl23, sdTH23; sdCtrl5, sdTH5};
 layerLabels = ["MOp2/3", "MOp5"];
-groupLabels = ["Control", "TH"];
+groupKeys = ["Control", "TH"];
+groupLabels = ["Control", "hm4Di TH"];
 groupColors = [TransferLearning.Color12h; TransferLearning.ColorTH] / 255;
 
 pLayers = nan(1, 2);
@@ -58,9 +59,9 @@ for iLayer = 1:2
 	pLayers(iLayer) = ranksum(vCtrl, vTH);
 	dataCell{iLayer, 1} = vCtrl;
 	dataCell{iLayer, 2} = vTH;
-	fprintf('%s：Control %.3f ± %.3f（n=%d）| TH %.3f ± %.3f（n=%d）| 秩和检验 p=%.4g\n', ...
-		layerLabels(iLayer), mean(vCtrl), iSem(vCtrl), numel(vCtrl), ...
-		mean(vTH), iSem(vTH), numel(vTH), pLayers(iLayer));
+	fprintf('%s：%s %.3f ± %.3f（n=%d）| %s %.3f ± %.3f（n=%d）| 秩和检验 p=%.4g\n', ...
+		layerLabels(iLayer), groupLabels(1), mean(vCtrl), iSem(vCtrl), numel(vCtrl), ...
+		groupLabels(2), mean(vTH), iSem(vTH), numel(vTH), pLayers(iLayer));
 end
 
 %% ---------- 绘图：单面板，横轴为层，图例为组 ----------
@@ -68,12 +69,12 @@ f = figure('Color', 'w', 'Name', 'English Fig5G TH inhibition response heterogen
 f.Units = 'centimeters';
 f.Position(3:4) = [6, 8];
 
-dataTable = cell2table(dataCell, 'VariableNames', cellstr(groupLabels), ...
+dataTable = cell2table(dataCell, 'VariableNames', cellstr(groupKeys), ...
 	'RowNames', cellstr(layerLabels));
 dataTable.Properties.DimensionNames = cellstr(["Layer", "Group"]);
-compareGroup = iWithinLayerCompareGroup(layerLabels, groupLabels, dataTable.Properties.DimensionNames);
+compareGroup = iWithinLayerCompareGroup(layerLabels, groupKeys, dataTable.Properties.DimensionNames);
 colorTable = array2table(groupColors, 'VariableNames', {'R', 'G', 'B'}, ...
-	'RowNames', cellstr(groupLabels));
+	'RowNames', cellstr(groupKeys));
 
 ax = axes(f);
 [~, optional, barHandles, errorBars] = UniExp.BarScatterCompare(dataTable, compareGroup, ...

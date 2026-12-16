@@ -1,9 +1,9 @@
-% English Fig4D: response heterogeneity across Naive / 12 h / 7 d cohorts, split by cortical layer.
+% English Fig4D: response heterogeneity across Naive / Transfer / Gap 7d cohorts, split by cortical layer.
 % Mimics the 2-D grouped BarScatterCompare style used by Fig3E_DelayedVsUndelayed_DivergenceBarsByLayer.
 % 使用达标前的光水成像会话计算逐鼠逐层 RH，仅剩一个会话的鼠也纳入。
 %
-% 上下两个 tile 分别比较 Naive-12 h、12 h-7 d；每个二维表的行是层，列是该 tile 的两个队列。
-% 每个 tile 独立使用 BarScatterCompare 默认的完整 ANOVA 与多重比较，不比较 Naive-7 d。
+% 上下两个 tile 分别比较 Naive-Transfer、Naive-Gap 7d；每个二维表的行是层，列是该 tile 的两个队列。
+% 每个 tile 独立使用 BarScatterCompare 默认的完整 ANOVA 与多重比较。
 % Colors are semantic constants ColorNaive/Color12h/Color7d (RGB 0-255, scaled to [0,1]).
 %
 % Output: English_Fig4D_HeterogeneityByLayer_Naive12h7d.svg
@@ -18,7 +18,7 @@ if ~exist('TransferLearning', 'class') || ~exist('UniExp.DataSet', 'class')
 	end
 end
 
-cohorts = ["Naive", "12 h", "7 d"];
+cohorts = ["Naive", "Transfer", "Gap 7d"];
 layers = ["MOp2/3", "MOp5"];
 NaiveSessions = TransferLearning.DelayComparison.CohortBlocks("UndelayedRecordingNaive");
 TransferSessions = TransferLearning.DelayComparison.CohortBlocks("UndelayedRecordingTransfer");
@@ -59,8 +59,8 @@ end
 dataTable = cell2table(dataCell, 'VariableNames', cellstr(cohorts), 'RowNames', cellstr(layers));
 dataTable.Properties.DimensionNames = {'Layer', 'Cohort'};
 
-% 每层内保留两项以 12 h 为参照的队列比较。
-pairs = ["Naive", "12 h"; "12 h", "7 d"];
+% 每层内比较 Naive-Transfer 和 Naive-Gap 7d。
+pairs = ["Naive", "Transfer"; "Naive", "Gap 7d"];
 colors = [TransferLearning.ColorNaive; TransferLearning.Color12h; TransferLearning.Color7d] / 255;
 
 fprintf('=== Response heterogeneity by layer: Naive / 12 h / 7 d ===\n');
@@ -72,7 +72,7 @@ for iL = 1:numel(layers)
 end
 %% 
 
-f = figure('Color', 'w', 'Name', 'English Fig4D heterogeneity by layer Naive 12h 7d');
+f = figure('Color', 'w', 'Name', 'English Fig4D heterogeneity by layer Naive Transfer Gap 7d');
 f.Units = 'centimeters';
 f.Position(3:4) = [7, 7.5];
 layout = tiledlayout(f, 2, 1, 'TileSpacing', 'tight', 'Padding', 'tight');
