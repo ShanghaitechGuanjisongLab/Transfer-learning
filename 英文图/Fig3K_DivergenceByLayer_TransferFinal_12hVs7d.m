@@ -18,12 +18,12 @@ if ~exist('UniExp.DataSet', 'class')
 	end
 end
 
-cohortLabels = ["12 h", "7-day gap"];
+cohortLabels = ["12 h", "gap 7day"];
 datasets = {TransferLearning.AudioLightBaseline(), TransferLearning.Vacation7()};
 stageLabels = ["Transfer", "Final"];
 stageColorsByCohort = { ...
-	[TransferLearning.Color12h; TransferLearning.ColorLearned] / 255, ...
-	[TransferLearning.Color7d; TransferLearning.ColorLearned] / 255};
+	[TransferLearning.Color12h; TransferLearning.ColorFinal] / 255, ...
+	[TransferLearning.Color7d; TransferLearning.ColorFinal] / 255};
 layerLabels = ["MOp2/3", "MOp5"];
 layerFields = ["DivL23", "DivL5"];
 idxT = iFindTimeIndex(1.0);

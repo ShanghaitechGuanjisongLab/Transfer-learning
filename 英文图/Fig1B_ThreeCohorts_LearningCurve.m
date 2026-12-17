@@ -6,12 +6,12 @@
 %
 % 样式：每 block 跨鼠 mean ± SEM，用**阴影带**（vector patch）表示；
 %       实心圆点 + 连线；每组再叠一条**虚线 sigmoid 拟合线**（对逐鼠逐会话命中率做最小二乘拟合）。
-% 配色：与 bar 图一致 TransferLearning.ColorNaive / Color12h / Color7d。
+% 配色：与 bar 图一致 TransferLearning.ColorNaiveLight / Color12h / Color7d。
 % 尺寸：排版 45×40 mm、6 pt → 导出 90×80 mm、12 pt。
 
 groupOrder = ["Naive", "Transfer", "7dayTransfer"];
 groupLabel = ["Naive", "12 h", "7 d"];
-groupColor = [TransferLearning.ColorNaive; TransferLearning.Color12h; TransferLearning.Color7d] / 255;
+groupColor = [TransferLearning.ColorNaiveLight; TransferLearning.Color12h; TransferLearning.Color7d] / 255;
 %描边/误差棒颜色：与填充同色为纯实心点；想让点更清楚可改成 groupColor*0.8（会有一圈深描边）
 nG = numel(groupOrder);
 edgeColor = zeros(nG, 3);

@@ -43,7 +43,7 @@ for cohortIndex = 1:2
 end
 %%
 
-groupColors = [TransferLearning.ColorNaive; TransferLearning.Color12h] / 255;
+groupColors = [TransferLearning.ColorNaiveAudio; TransferLearning.Color12h] / 255;
 fig = figure('Color', 'w');
 fig.Units = 'centimeters'; fig.Position(3:4) = [4,8];
 layout = tiledlayout(fig, 2, 1, 'TileSpacing', 'tight', 'Padding', 'tight');

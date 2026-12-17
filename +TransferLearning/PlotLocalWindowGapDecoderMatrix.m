@@ -29,7 +29,7 @@ Axes = gobjects(1, NColumns);
 Stars = gobjects(1, NColumns);
 LineHandles = gobjects(2, NColumns);
 ShuffleHandles = gobjects(1, NColumns);
-Colors = [TransferLearning.ColorNaive; TransferLearning.ColorLearned] / 255;
+Colors = [TransferLearning.ColorNaiveAudio; TransferLearning.ColorLearned] / 255;
 LegendLabels = [RowSpecs(:, 3)', "Training-label shuffle"];
 for PlotColumn = 1:NColumns
 	Column = DisplayedColumns(PlotColumn);
@@ -46,7 +46,7 @@ for PlotColumn = 1:NColumns
 	yline(Ax, 0.5, ':', 'Color', [0.65, 0.65, 0.65], 'HandleVisibility', 'off');
 	xline(Ax, 0, ':');
 	ShuffleCurve = mean([RowStats{1}.ShuffleMeanCurves{Column}; RowStats{2}.ShuffleMeanCurves{Column}], 1);
-	ShuffleHandles(PlotColumn) = plot(Ax, Time, ShuffleCurve, '--', 'Color', [0.25, 0.25, 0.25], 'LineWidth', 1, 'DisplayName', LegendLabels(3));
+	ShuffleHandles(PlotColumn) = plot(Ax, Time, ShuffleCurve, '--', 'Color', TransferLearning.ColorShuffle / 255, 'LineWidth', 1, 'DisplayName', LegendLabels(3));
 	SummaryRows = Summary.TestColumn == Column;
 	Comparison = sortrows(Summary(SummaryRows, :), 'TrainRow');
 	Significant = Comparison.PValueHolm < 0.05;

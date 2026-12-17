@@ -83,7 +83,7 @@ for layerIndex = 1:numel(layerNames)
 	iRetunePValueLines(optionalCells{layerIndex});
 end
 
-svgPath = TransferLearning.ExportStandardFigure(fig, 2, svgName);
+svgPath = TransferLearning.ExportStandardFigure(fig, 2, svgName, HatchModelBars=true);
 
 %% ========== local functions ==========
 function [dataTable, meanMat, semMat, nMat] = iBuildMetricDataTable(Heterogeneity, metricNames, itemLabels, groupFields, groupLabels, dimensionNames)

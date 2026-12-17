@@ -11,7 +11,7 @@
 
 gName  = ["Naive", "Transfer", "7dayTransfer"];
 gLabel = ["Naive", "12h", "7d"];
-groupColors = [TransferLearning.ColorNaive; TransferLearning.Color12h; TransferLearning.Color7d] / 255;
+groupColors = [TransferLearning.ColorNaiveLight; TransferLearning.Color12h; TransferLearning.Color7d] / 255;
 
 D = TransferLearning.Metrics.LightWaterMetricData(ForceRebuild = false);
 Summ = D.Summ;

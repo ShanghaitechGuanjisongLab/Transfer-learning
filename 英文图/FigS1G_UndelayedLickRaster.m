@@ -51,7 +51,7 @@ end
 % 终点仍为调色板原色（不做 ×系数 压暗）。
 nColors = 256;
 tint = 0;
-rampNaive = iRGB(TransferLearning.ColorNaive);
+rampNaive = iRGB(TransferLearning.ColorNaiveLight);
 rampTransfer = iRGB(TransferLearning.Color12h);
 startNaive = 1 - tint * (1 - rampNaive);
 startTransfer = 1 - tint * (1 - rampTransfer);

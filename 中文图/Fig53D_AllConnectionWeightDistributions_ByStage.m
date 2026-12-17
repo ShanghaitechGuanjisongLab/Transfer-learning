@@ -16,5 +16,5 @@ run(fullfile(fileparts(mfilename('fullpath')), 'Fig5556_LoadSharedModelData.m'))
 fig = TransferLearning.PlotAllConnectionWeightDistributionsByStage(StageWeightValues);
 %% 
 svgName = '中文图Fig53D_AllConnectionWeightDistributions_ByStage.svg';
-svgPath = TransferLearning.ExportStandardFigure(fig, 1, svgName);
+svgPath = TransferLearning.ExportStandardFigure(fig, 1, svgName, HatchModelBars=true);
 fprintf('Wrote: %s\n', svgPath);

@@ -28,7 +28,7 @@ assert(abs(kTL-Slopes.Slope(Slopes.Mouse==mouse))<1e-8,'FigS1B:SlopeMismatch','�
 fprintf('%s：%d block / %d trial；逐 trial sigmoid k=%.2f，midpoint=%.2f。\n', ...
 	mouse, nBlock, numel(x), kTL, midTL);
 
-cMain = TransferLearning.ColorNaive / 255;
+cMain = TransferLearning.ColorNaiveLight / 255;
 cDot = iBlend(cMain, [1 1 1], 0.55);
 cFit = iBlend(cMain, [0 0 0], 0.20);
 cGray = [0.45 0.45 0.45];

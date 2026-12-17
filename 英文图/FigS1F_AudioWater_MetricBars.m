@@ -23,7 +23,7 @@ sessionParts = {
 allSessions = vertcat(sessionParts{:});
 if isempty(allSessions), error('FigS1F:EmptyData', '没有有效的声水学习会话。'); end
 allSessions = TransferLearning.DelayComparison.AddBlockIndex(allSessions);
-groupColor = [TransferLearning.ColorNaive; TransferLearning.Color12h] / 255;
+groupColor = [TransferLearning.ColorNaiveAudio; TransferLearning.Color12h] / 255;
 cohorts = ["Naive", "Transfer"];
 
 for k = 1:2

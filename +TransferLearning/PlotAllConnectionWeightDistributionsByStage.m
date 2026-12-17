@@ -7,7 +7,7 @@ if ~all(isfield(StageWeightValues, {'Naive', 'PretrainFirstBlock', 'AfterPretrai
 	error('TransferLearning:MissingStageField', 'StageWeightValues must contain Naive, PretrainFirstBlock, and AfterPretrain fields.');
 end
 
-naiveColor = TransferLearning.ColorNaive / 255;
+naiveColor = TransferLearning.ColorNaiveAudio / 255;
 afterPretrainColor = TransferLearning.ColorLearned / 255;
 pretrainFirstBlockColor = (naiveColor + afterPretrainColor) / 2;
 stageNames = ["Naive", "After 1 block", "After 8 blocks"];

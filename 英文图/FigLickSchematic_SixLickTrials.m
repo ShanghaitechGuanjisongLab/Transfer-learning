@@ -27,7 +27,7 @@ MOUSE     = "yqn2200";
 
 GrpName  = ["Audio-water", "Audio-water", "Light-water"];
 GrpSub   = ["early", "late", ""];
-GrpColor = [TransferLearning.ColorNaive; TransferLearning.ColorLearned; TransferLearning.Color12h] / 255;
+GrpColor = [TransferLearning.ColorNaiveAudio; TransferLearning.ColorLearned; TransferLearning.Color12h] / 255;
 GrpBlock = [2; 10; 11];
 GrpPick  = ["late"; "early"; "early"];
 N_PER    = 2;

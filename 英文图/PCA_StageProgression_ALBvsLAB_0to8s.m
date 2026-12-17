@@ -33,7 +33,7 @@
 %   可以直接看"轨迹形态/幅度随阶段如何演变"；轴标签给出该行 PC1/PC2 的解释方差。
 %   行内 4 个 tile 统一轴跨度（UnifyAxesLims 的 Range 模式）。
 % 着色：线内时间渐变（cue 端近白 → 8 s 端为阶段色）；
-%   阶段色：Naive=ColorNaive，Learned/Final=ColorLearned，Transfer=Color12h，RGB常量除以255后使用。
+%   阶段色：Naive 按模态用 ColorNaiveAudio 或 ColorNaiveLight，其他阶段沿用原配色。
 %
 % Outputs (SVG):
 %   - English_PCA_StageProgression_4cohorts_0to8s_rowscale.svg
@@ -76,7 +76,7 @@ end
 addpath(fullfile(thisDir, '..'));
 
 stageNames  = ["Naive", "Learned", "Transfer", "Final"];
-stageColors = [TransferLearning.ColorNaive; TransferLearning.ColorLearned; TransferLearning.Color12h; TransferLearning.ColorLearned] / 255;
+stageColors = [TransferLearning.ColorNaiveAudio; TransferLearning.ColorLearned; TransferLearning.Color12h; TransferLearning.ColorLearned] / 255;
 
 DSnames   = ["ALB", "TH", "V7", "LAB"];
 DSlist    = {TransferLearning.AudioLightBaseline(), TransferLearning.THInhibit(), ...
@@ -181,9 +181,13 @@ for iMode = 1:numel(AxisModes)
 	tlo = tiledlayout(f, nDS, 4, 'TileSpacing', 'compact', 'Padding', 'tight');
 	axAll = gobjects(nDS, 4);
 	for iDS = 1:nDS
+		rowColors = stageColors;
+		if StimByStage(iDS, 1) == "LightWater"
+			rowColors(1, :) = TransferLearning.ColorNaiveLight / 255;
+		end
 		for iS = 1:4
 			ax = nexttile(tlo);
-			iPlotGradient(ax, P{iDS, iS}, stageColors(iS, :), nGradSeg, SmoothFrames);
+			iPlotGradient(ax, P{iDS, iS}, rowColors(iS, :), nGradSeg, SmoothFrames);
 			title(ax, sprintf('%s · %s', stageNames(iS), stimShort(StimByStage(iDS, iS))));
 			ax.FontSize = 12;
 			ax.LineWidth = 1;

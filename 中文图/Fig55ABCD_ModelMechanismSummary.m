@@ -11,7 +11,7 @@ MechanismData = iBuildMechanismData(Params, Cond, Fig5556Data.ConditionNames, Fi
 %% 
 [fig, Stats] = iPlotFig56ABCD(MechanismData);
 svgName = '中文图Fig55ABCD_ModelMechanismSummary.svg';
-svgPath = TransferLearning.ExportStandardFigure(fig, 2, svgName);
+svgPath = TransferLearning.ExportStandardFigure(fig, 2, svgName, HatchModelBars=true);
 fprintf('Wrote: %s\n', svgPath);
 
 function Data = iBuildMechanismData(Params, Cond, conditionNames, conditionSeedValues)
@@ -155,7 +155,7 @@ row.PositiveProjectionDeltaI = NaN;
 end
 
 function [fig, Stats] = iPlotFig56ABCD(Data)
-palette = [TransferLearning.NaiveColor;TransferLearning.TransferColor];
+palette = [TransferLearning.ColorNaiveLight; TransferLearning.Color12h] / 255;
 compareGroup = table([1 2], 'VariableNames', {'GroupPair'});
 preFormalTable = Data.PreFormalTable;
 unitTable = Data.UnitTable;

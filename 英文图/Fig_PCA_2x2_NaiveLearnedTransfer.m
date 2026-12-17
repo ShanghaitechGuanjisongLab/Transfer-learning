@@ -32,9 +32,9 @@ iLAB = find(names == "LAB", 1);
 
 % 每格：[数据集序号(1=ALB,2=LAB), 阶段序号, 阶段色, 标题, 来源标签]
 tiles = {
-	1, 1, TransferLearning.ColorNaive / 255,   "Naive audio water",    "ALB"
+	1, 1, TransferLearning.ColorNaiveAudio / 255, "Naive audio water", "ALB"
 	1, 2, TransferLearning.ColorLearned / 255, "Learned audio water",  "ALB"
-	2, 1, TransferLearning.ColorNaive / 255,   "Naive Light water",    "LAB"
+	2, 1, TransferLearning.ColorNaiveLight / 255, "Naive Light water", "LAB"
 	1, 3, TransferLearning.Color12h / 255,     "Transfer Light water", "ALB"
 };
 

@@ -2,7 +2,7 @@
 % 英文图1J：Naive纯行为队列与12 h全队列的光水学习 sigmoid 斜率比较。
 % Naive仅取LAPureBehavior；12 h取AudioLightBaseline + ALPureBehavior，保留完整学习曲线。
 % 显示概率空间最大瞬时斜率k/4，图中p采用BarScatterCompare默认统计；另存双侧ranksum p核对报告。
-% 独立脚本，配色使用ColorNaive/Color12h；输出English_Fig_NaiveBehaviorVs12h_SigmoidSlope.svg。
+% 独立脚本，配色使用ColorNaiveLight/Color12h；输出English_Fig_NaiveBehaviorVs12h_SigmoidSlope.svg。
 
 thisDir = fileparts(mfilename('fullpath'));
 if ~exist('UniExp.DataSet', 'class')
@@ -28,7 +28,7 @@ for cohortIndex = 1:numel(cohorts)
 	fprintf('%s：n=%d，原始k均值=%.6f，概率斜率均值=%.6f\n', cohorts(cohortIndex), height(fitTable), mean(fitTable.Slope), mean(fitTable.ProbabilitySlope));
 end
 firstFit = fitTables{1}; secondFit = fitTables{2};
-groupColors = [TransferLearning.ColorNaive; TransferLearning.Color12h] / 255;
+groupColors = [TransferLearning.ColorNaiveLight; TransferLearning.Color12h] / 255;
 plotValues = {firstFit.ProbabilitySlope, secondFit.ProbabilitySlope};
 %%
 

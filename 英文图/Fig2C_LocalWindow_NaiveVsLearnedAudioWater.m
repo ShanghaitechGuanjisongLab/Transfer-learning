@@ -46,7 +46,7 @@ DataTable = cell2table(DataCell, 'VariableNames', cellstr(TrainLabels), 'RowName
 DataTable.Properties.DimensionNames = {'Test', 'Training'};
 GroupPair = table([TestLabels(:), TestLabels(:)], repmat(TrainLabels, 2, 1), 'VariableNames', {'Test', 'Training'});
 CompareGroup = table(GroupPair);
-Colors = [TransferLearning.ColorNaive; TransferLearning.ColorLearned] / 255;
+Colors = [TransferLearning.ColorNaiveAudio; TransferLearning.ColorLearned] / 255;
 ColorTable = array2table(Colors, 'VariableNames', {'R', 'G', 'B'}, 'RowNames', cellstr(TrainLabels));
 %% 
 Fig = figure('Color', 'w', 'Name', '英文图2C：两种训练在Learned及12 h测试中的解码差值');

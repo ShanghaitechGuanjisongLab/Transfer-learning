@@ -67,7 +67,7 @@ addpath(fullfile(thisDir, '..'));
 
 stageNames  = ["Naive", "Learned", "Transfer", "Final"];
 %类里已无 NaiveColor/ColorA/TransferColor/ColorB，改用与 ALB 版一致的本地 RGB
-stageColors = [TransferLearning.ColorNaive; TransferLearning.ColorLearned; ...
+stageColors = [TransferLearning.ColorNaiveAudio; TransferLearning.ColorLearned; ...
 	TransferLearning.Color12h; TransferLearning.ColorLearned] / 255;
 
 DSnames   = ["ALD"];

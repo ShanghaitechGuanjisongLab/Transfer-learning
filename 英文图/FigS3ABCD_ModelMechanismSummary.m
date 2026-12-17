@@ -11,7 +11,7 @@ MechanismData = iBuildMechanismData(Params, Cond, Fig5556Data.ConditionNames, Fi
 %% 
 [fig, Stats] = iPlotFigS3ABCD(MechanismData);
 svgName = 'English_FigS3ABCD_ModelMechanismSummary.svg';
-svgPath = TransferLearning.ExportStandardFigure(fig, 2, svgName);
+svgPath = TransferLearning.ExportStandardFigure(fig, 2, svgName, HatchModelBars=true);
 fprintf('Wrote: %s\n', svgPath);
 
 function Data = iBuildMechanismData(Params, Cond, conditionNames, conditionSeedValues)
@@ -155,7 +155,7 @@ row.PositiveProjectionDeltaI = NaN;
 end
 
 function [fig, Stats] = iPlotFigS3ABCD(Data)
-palette = [TransferLearning.NaiveColor;TransferLearning.TransferColor];
+palette = [TransferLearning.ColorNaiveLight; TransferLearning.Color12h] / 255;
 compareGroup = table([1 2], 'VariableNames', {'GroupPair'});
 preFormalTable = Data.PreFormalTable;
 unitTable = Data.UnitTable;
@@ -225,8 +225,13 @@ function stats = iPlotLineComparison(ax, unitTable, metricName, palette, yLabelT
 [meanMat, semMat, countMat] = iUnitMeanSem(unitTable, metricName);
 [yCells, semCells, xCells] = iBuildCellsForMultiShadowedLines(meanMat, semMat);
 axes(ax);
-lineHandles = MATLAB.Graphics.MultiShadowedLines(yCells, semCells, X=xCells, EdgeColors=palette);
-iStyleLineTile(ax, lineHandles, titleText, yLabelText, showXLabel, xLimitMax, yLimitMax);
+MATLAB.Graphics.MultiShadowedLines(yCells, semCells, X=xCells, EdgeColors=palette);
+for conditionIndex = 1:numel(yCells)
+	line(ax, xCells{conditionIndex}, yCells{conditionIndex}, ...
+		'LineStyle', 'none', 'Marker', 'o', 'MarkerFaceColor', 'none', ...
+		'MarkerEdgeColor', palette(conditionIndex, :), 'MarkerSize', 3, 'HandleVisibility', 'off');
+end
+iStyleLineTile(ax, titleText, yLabelText, showXLabel, xLimitMax, yLimitMax);
 iAddLineEndLabels(ax, meanMat, palette, labelPosition, labelAlignment);
 
 pValues = nan(3, 1);
@@ -287,7 +292,7 @@ iStyleScatter(ax);
 iApplyPText(optional);
 end
 
-function iStyleLineTile(ax, ~, titleText, yLabelText, showXLabel, xLimitMax, yLimitMax)
+function iStyleLineTile(ax, titleText, yLabelText, showXLabel, xLimitMax, yLimitMax)
 ax.FontSize = 12;
 ax.LineWidth = 0.5;
 ax.TickDir = 'out';
@@ -302,11 +307,6 @@ iSetTitle(ax, titleText);
 box(ax, 'off');
 grid(ax, 'off');
 iHideToolbar(ax);
-for lineObject = findobj(ax, 'Type', 'Line')'
-	lineObject.Marker = 'o';
-	lineObject.MarkerSize = 2;
-	lineObject.LineWidth = 1;
-end
 currentYLim = ylim(ax);
 ylim(ax, [0, max([currentYLim(2), yLimitMax, eps])]);
 end

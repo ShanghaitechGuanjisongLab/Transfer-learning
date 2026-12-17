@@ -9,7 +9,7 @@ Heterogeneity.Normal = Fig5556Data.Heterogeneity.Transfer;
 Heterogeneity.THInhibited = Fig5556Data.Heterogeneity.THOff;
 
 [fig, SummaryTable] = iPlotLayerNeuronTypeHeterogeneityBars(Heterogeneity);
-svgPath = TransferLearning.ExportStandardFigure(fig, 2, svgName);
+svgPath = TransferLearning.ExportStandardFigure(fig, 2, svgName, HatchModelBars=true);
 fprintf('Wrote: %s\n', svgPath);
 
 assignin('base', 'Fig63E_ModelLayerNeuronTypeHeterogeneity', Heterogeneity);
@@ -34,7 +34,7 @@ layerLabels = ["L2/3", "L5"];
 cellTypeLabels = ["E", "I"];
 groupFields = ["Normal", "THInhibited"];
 groupLabels = ["Normal", "TH inhibited"];
-groupColors = [TransferLearning.TransferColor; TransferLearning.ColorB];
+groupColors = [TransferLearning.Color12h; TransferLearning.ColorTH] / 255;
 
 fig = figure('Color', 'w', 'Name', 'Fig63E layer and neuron type heterogeneity bars');
 fig.Units = 'centimeters';

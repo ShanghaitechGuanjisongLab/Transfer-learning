@@ -42,7 +42,7 @@ end
 dataCell = {sdCtrl23, sdTH23; sdCtrl5, sdTH5};
 layerLabels = ["MOp2/3", "MOp5"];
 groupKeys = ["Control", "TH"];
-groupLabels = ["Control", "hm4Di TH"];
+groupLabels = ["Control", "hM4D TH"];
 groupColors = [TransferLearning.Color12h; TransferLearning.ColorTH] / 255;
 
 pLayers = nan(1, 2);
@@ -91,9 +91,19 @@ ylabel(ax, 'Response heterogeneity');
 title(ax, '💡💧 Transfer');
 box(ax, 'off');
 grid(ax, 'off');
+TransferLearning.ApplyStandardExportStyle(f, 2);
+drawnow;
+plotPosition = ax.Position;
+legendHandle.Units = 'normalized';
+legendPosition = legendHandle.Position;
+legendPosition(1) = (1 - legendPosition(3)) / 2;
+legendHandle.Position = legendPosition;
+drawnow;
+ax.Position = plotPosition;
 iRetunePValueLines(optional);
 
-TransferLearning.ExportStandardFigure(f,2,'English_Fig5G_THInhibitVsCtrl_HeterogeneityByLayer.svg');
+svgPath = TransferLearning.StandardFigureSvgPath('English_Fig5G_THInhibitVsCtrl_HeterogeneityByLayer.svg');
+print(f, svgPath, '-dsvg');
 
 %% ========== 局部函数 ==========
 function [sdL23Vec, sdL5Vec] = iCohortData(DS, idx1s, phaseStart, phaseEnd)

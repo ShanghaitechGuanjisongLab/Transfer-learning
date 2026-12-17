@@ -21,26 +21,26 @@ classdef(Abstract)TransferLearning
 		LADelayed=memoize(@iLADelayed);
 		ALDelayedBehavior=memoize(@iALDelayedBehavior);
 		LADelayedBehavior=memoize(@iLADelayedBehavior);
-		%12 个常量直接取自 Mocha（Catppuccin）accent 原色，按配对关系分配：
-		%原未用的 Maroon 与 Sapphire 于 2026-11-30 采用为 reactivated / learned-active（见文件末尾两条）
-		%Naive↔Learned = Red 343° / Teal 170°（相隔 173°）
-		ColorNaive=[243, 139, 168];%#F38BA8 Red    H343 L0.75 未学
-		ColorLearned=[245, 194, 231];%#94E2D5 Teal H170 L0.73 学会
-		%12h↔7d = Peach 23° / Pink 316°（相隔 67°，同为暖调浅色）
-		Color12h=[250, 179, 135];%#FAB387 Peach  H23 L0.75 12h
-		Color7d=[148, 226, 213];%#F5C2E7 Pink   H316 L0.86 7d
-		%12h↔TH = Peach 23° / Mauve 267°（相隔 116°）
-		ColorTH=[203, 166, 247];%#CBA6F7 Mauve  H267 L0.81 丘脑抑制
-		%Hit↔Miss = Green 115° / Blue 217°（相隔 102°）
-		ColorHit=[166, 227, 161];%#A6E3A1 Green  H115 L0.76 命中
-		ColorMiss=[137, 180, 250];%#89B4FA Blue   H217 L0.76 未命中
-		%模态 / 指标：Sky 189° / Yellow 41° / Lavender 232°
-		ColorAudio=[137, 220, 235];%#89DCEB Sky    H189 L0.73 声音
-		ColorLight=[249, 226, 175];%#F9E2AF Yellow H41 L0.83 光
-		ColorcFos=[180, 190, 254];%#B4BEFE Lavender H232 L0.85 cFos
-		%补充采用原未用的两个：Maroon 350°（与 Red 仅差 7°）/ Sapphire 199°（与 Sky 仅差 10°）
-		ColorReactivated=[235, 160, 172];%#EBA0AC Maroon   H350 L0.77 重激活
-		ColorLearnedActive=[116, 199, 236];%#74C7EC Sapphire H199 L0.69 学会期活跃
+		% 正式图语义色：Catppuccin Mocha 原色，RGB 范围 0-255，绘图时除以 255。
+		% Audio Naive 和 Light Naive 分别用天蓝和玫瑰红；仅表示模态时也沿用各自的色。
+		ColorNaiveAudio=[137, 220, 235];
+		ColorNaiveLight=[243, 139, 168];
+		% 原任务学会、12 h / 7 d 迁移队列、迁移任务的 Final 阶段。
+		% 若只比较不同队列在 Final 的表现，仍按队列分色。
+		ColorLearned=[166, 227, 161];
+		Color12h=[250, 179, 135];
+		Color7d=[148, 226, 213];
+		ColorFinal=[180, 190, 254];
+		% 训练标签打乱用灰蓝虚线，与 Naive 和 Learned 实线区分。
+		ColorShuffle=[127, 132, 156];
+		% 下列色依次用于丘脑抑制、命中、未命中和 cFos 靶向抑制。
+		ColorTH=[203, 166, 247];
+		ColorHit=[245, 194, 231];
+		ColorMiss=[137, 180, 250];
+		ColorcFos=[116, 199, 236];
+		% 备用色不绑定语义：第一行为原 Reactivated 的 Maroon，第二行为原 Light 的 Yellow。
+		% Reactivated 和 Learned-active 不再设全局专色。
+		ColorSpare=[235, 160, 172; 249, 226, 175];
 	end
 	methods(Static)
 		function MS=MeanSem(Data,ReduceDimension,ConcatDimension)
@@ -51,13 +51,24 @@ classdef(Abstract)TransferLearning
 			Root=fileparts(mfilename('fullpath'));
 			P=fullfile(Root,varargin{:});
 		end
-		function SvgPath=ExportStandardFigure(Fig, Scale, FileName)
+		function SvgPath=ExportStandardFigure(Fig, Scale, FileName, Options)
+			% ExportStandardFigure 按统一样式导出 SVG。
+			% 模拟和生理数据共享语义色。纯模拟柱图或柱式直方图传入 HatchModelBars=true，
+			% 所有组（含模拟对照）的柱和对应图例色块都加稀疏斜纹。
+			% 斜纹线宽 0.75 pt，RGB 为各自可见填色的 85%。生理数据的柱和图例保持纯色。
+			% 此选项作用于整图的柱，混合模拟与生理柱时不要整图开启。
+			% 模型线图在绘图时给数据点设置 Marker='o'、MarkerFaceColor='none'；
+			% 拟合线不加标记，SEM 阴影和热图色阶不变。
 			arguments
 				Fig (1,1) matlab.ui.Figure
 				Scale (1,1) double {mustBePositive}
 				FileName {mustBeTextScalar}
+				Options.HatchModelBars (1,1) logical = false
 			end
 			TransferLearning.ApplyStandardExportStyle(Fig, Scale);
+			if Options.HatchModelBars
+				TransferLearning.Style.AddModelBarHatching(Fig);
+			end
 			SvgPath=TransferLearning.StandardFigureSvgPath(FileName);
 			print(Fig, SvgPath, '-dsvg');
 		end

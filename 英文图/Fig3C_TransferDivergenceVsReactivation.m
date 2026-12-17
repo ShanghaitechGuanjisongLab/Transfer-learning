@@ -22,7 +22,7 @@ end
 Div = iBuildTransferDivergenceTable(ALB, string(R.Mouse), R.DateTimeTransfer, idx1s);
 M = outerjoin(R(:, {'Mouse','DateTimeTransfer','Reactivation'}), Div, 'Keys', 'Mouse', 'MergeKeys', true, 'Type', 'left');
 
-ReactivationColor = TransferLearning.ColorReactivated / 255;
+CohortColor = TransferLearning.Color12h / 255;
 %% 
 
 f = figure('Color', 'w', 'Name', 'English Fig3 transfer divergence vs reactivation');
@@ -34,13 +34,13 @@ x = double(M.Divergence);
 y = double(M.Reactivation);
 use = isfinite(x) & isfinite(y);
 
-scatter(x(use), y(use), 5, ReactivationColor, 'o', 'filled', 'LineWidth', 0.2);
+scatter(x(use), y(use), 5, CohortColor, 'o', 'filled', 'LineWidth', 0.2);
 hold on;
 if nnz(use) >= 2 && std(x(use)) > 0
 	pFit = polyfit(x(use), y(use), 1);
 	xFit = [min(x(use)), max(x(use))];
 	yFit = polyval(pFit, xFit);
-	plot(xFit, yFit, '-', 'Color', ReactivationColor);
+	plot(xFit, yFit, '-', 'Color', [0.4 0.4 0.4]);
 end
 if std(x(use)) > 0 && std(y(use)) > 0
 	[rho, p] = corr(x(use), y(use), 'Type', 'Spearman');

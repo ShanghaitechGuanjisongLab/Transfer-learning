@@ -6,7 +6,7 @@ end
 classNames = ["EE", "EI", "IE", "II"];
 classTitles = ["E→E", "E→I", "I→E", "I→I"];
 legendLabels = {'Naive', 'CueA learned'};
-naiveColor = TransferLearning.ColorNaive / 255;
+naiveColor = TransferLearning.ColorNaiveAudio / 255;
 afterPretrainColor = TransferLearning.ColorLearned / 255;
 binEdges = iSharedBinEdges(WeightValues, classNames);
 
