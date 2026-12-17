@@ -71,7 +71,7 @@ end
 % ---------- figure：2×1，行 = 任务 ----------
 f = figure('Color', 'w', 'Name', 'English Fig3E undelayed divergence bars by layer');
 f.Units = 'centimeters';
-f.Position(3:4) = [8, 9];
+f.Position(3:4) = [8, 7.5];
 
 tlo = tiledlayout(f, 2, 1, 'TileSpacing', 'tight', 'Padding', 'tight');
 axAll = gobjects(2, 1);
