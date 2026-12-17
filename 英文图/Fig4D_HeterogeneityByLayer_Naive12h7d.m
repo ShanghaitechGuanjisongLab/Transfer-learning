@@ -1,9 +1,9 @@
 % English Fig4D: response heterogeneity across Naive / Transfer / Gap 7d cohorts, split by cortical layer.
-% Mimics the 2-D grouped BarScatterCompare style used by Fig3E_DelayedVsUndelayed_DivergenceBarsByLayer.
+% 样式参考 Fig5G，使用单个二维分组表绘制分层柱图。
 % 使用达标前的光水成像会话计算逐鼠逐层 RH，仅剩一个会话的鼠也纳入。
 %
-% 上下两个 tile 分别比较 Naive-Transfer、Naive-Gap 7d；每个二维表的行是层，列是该 tile 的两个队列。
-% 每个 tile 独立使用 BarScatterCompare 默认的完整 ANOVA 与多重比较。
+% 二维表的行是层，列是 Naive、Transfer、Gap7d；每层进行三项完全两两比较。
+% 使用 BarScatterCompare 默认的完整 ANOVA 与多重比较。
 % Colors are semantic constants ColorNaive/Color12h/Color7d (RGB 0-255, scaled to [0,1]).
 %
 % Output: English_Fig4D_HeterogeneityByLayer_Naive12h7d.svg
@@ -49,7 +49,7 @@ for iL = 1:numel(layers)
 	end
 end
 
-% Rows encode Layer; the single table row contains one vector per cohort.
+% 二维表每行对应一个层，每列对应一个队列，每格存储逐鼠 RH 向量。
 dataCell = cell(numel(layers), numel(cohorts));
 for iL = 1:numel(layers)
 	for iG = 1:numel(cohorts)
@@ -59,9 +59,13 @@ end
 dataTable = cell2table(dataCell, 'VariableNames', cellstr(cohorts), 'RowNames', cellstr(layers));
 dataTable.Properties.DimensionNames = {'Layer', 'Cohort'};
 
-% 每层内比较 Naive-Transfer 和 Naive-Gap 7d。
-pairs = ["Naive", "Transfer"; "Naive", "Gap7d"];
+PairIndices = nchoosek(1:numel(cohorts), 2);
+LayerPair = repelem([layers(:), layers(:)], size(PairIndices, 1), 1);
+CohortPair = repmat(cohorts(PairIndices), numel(layers), 1);
+GroupPair = table(LayerPair, CohortPair, VariableNames={'Layer', 'Cohort'});
+compareGroup = table(GroupPair);
 colors = [TransferLearning.ColorNaive; TransferLearning.Color12h; TransferLearning.Color7d] / 255;
+colorTable = array2table(colors, VariableNames={'R', 'G', 'B'}, RowNames=cellstr(cohorts));
 
 fprintf('=== Response heterogeneity by layer: Naive / 12 h / 7 d ===\n');
 for iL = 1:numel(layers)
@@ -74,49 +78,26 @@ end
 
 f = figure('Color', 'w', 'Name', 'English Fig4D heterogeneity by layer Naive Transfer Gap7d');
 f.Units = 'centimeters';
-f.Position(3:4) = [7, 7.5];
-layout = tiledlayout(f, 2, 1, 'TileSpacing', 'tight', 'Padding', 'tight');
-axesHandles = gobjects(size(pairs, 1), 1);
-barsByTile = cell(size(pairs, 1), 1);
-errorsByTile = cell(size(pairs, 1), 1);
-comparisonsByTile = cell(size(pairs, 1), 1);
-for tileIndex = 1:size(pairs, 1)
-	tileCohorts = pairs(tileIndex, :);
-	[~, colorIndices] = ismember(tileCohorts, cohorts);
-	tileColors = colors(colorIndices, :);
-	tileData = dataTable(:, cellstr(tileCohorts));
-	layerPair = [layers(:), layers(:)];
-	cohortPair = repmat(tileCohorts, numel(layers), 1);
-	GroupPair = table(layerPair, cohortPair, 'VariableNames', {'Layer', 'Cohort'});
-	compareGroup = table(GroupPair);
-	colorTable = array2table(tileColors, 'VariableNames', {'R', 'G', 'B'}, 'RowNames', cellstr(tileCohorts));
-	ax = nexttile(layout, tileIndex);
-	[~, optional, barHandles, errorBars] = UniExp.BarScatterCompare(tileData, compareGroup, colorTable, ax, UniExp.Flags.IndividualErrorbars, 'AsteriskThreshold', 0.05);
-	TransferLearning.Style.SetBarPValues(optional);
-	iStyleBars(ax, barHandles, errorBars, tileColors);
-	box(ax, 'off');
-	legendHandle = optional.Legend;
-	legendHandle.String = cellstr(tileCohorts);
-	legendHandle.Title.FontWeight = 'normal';
-	legendHandle.Location = 'eastoutside';
-	legendHandle.Box = 'off';
-	if tileIndex == 1
-		xticklabels(ax, {});
-	end
-	iRetunePValueLines(optional);
-	axesHandles(tileIndex) = ax;
-	barsByTile{tileIndex} = barHandles;
-	errorsByTile{tileIndex} = errorBars;
-	comparisonsByTile{tileIndex} = optional.MultiCompare;
-	fprintf('\n%s - %s\n', tileCohorts(1), tileCohorts(2));
-	disp(optional.MultiCompare(:, {'Layer', 'Cohort', 'PValue'}));
-end
-ylabel(layout, 'Response heterogeneity');
-title(layout, 'Transfer💡💧');
+f.Position(3:4) = [9, 8];
+ax = gca;
+[~, optional, barHandles, errorBars] = UniExp.BarScatterCompare(dataTable, compareGroup, colorTable, ax, UniExp.Flags.IndividualErrorbars, AsteriskThreshold=0.05);
+TransferLearning.Style.SetBarPValues(optional);
+iStyleBars(barHandles, errorBars, colors);
+legendHandle = optional.Legend;
+legendHandle.String = cellstr(cohorts);
+legendHandle.Location = 'eastoutside';
+% legendHandle.Orientation = 'horizontal';
+legendHandle.Box = 'off';
+ylabel(ax, 'Response heterogeneity');
+title(ax, '💡💧');
+box(ax, 'off');
+grid(ax, 'off');
+disp(optional.MultiCompare(:, {'Layer', 'Cohort', 'PValue'}));
 TransferLearning.ApplyStandardExportStyle(f, 2);
 
-% Keep error-bar caps visually consistent after standard styling / P-line layout.
-iUnifyErrorBarCapSizes(axesHandles, barsByTile, errorsByTile, 0.5);
+% 标准化布局后重新调整比较线及误差棒端帽。
+iRetunePValueLines(optional);
+iUnifyErrorBarCapSizes(ax, {barHandles}, {errorBars}, 0.5);
 svgPath = TransferLearning.StandardFigureSvgPath('English_Fig4D_HeterogeneityByLayer_Naive12h7d.svg');
 print(f, svgPath, '-dsvg');
 
@@ -126,7 +107,7 @@ T = TransferLearning.Metrics.ResponseHeterogeneity(DataSet, Sessions, "LightWate
 T.Group = repmat(Cohort, height(T), 1);
 end
 
-function iStyleBars(ax, barHandles, errorBars, groupColors)
+function iStyleBars(barHandles, errorBars, groupColors)
 for iBar = 1:numel(barHandles)
 	barHandles(iBar).LineStyle = 'none';
 	barHandles(iBar).FaceColor = groupColors(iBar, :);
