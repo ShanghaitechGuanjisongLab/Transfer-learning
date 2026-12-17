@@ -22,7 +22,7 @@ firstBlockMice.HitRate = splitapply(@(behavior) mean(double(behavior), 'omitnan'
 
 dataSets = {TransferLearning.AudioLightBaseline(), TransferLearning.THInhibit()};
 learningGroups = ["12h", "THInhibit"];
-groupLabels = ["Control", "hm4Di TH"];
+groupLabels = ["Control", "hM4D TH"];
 groupColors = [TransferLearning.Color12h; TransferLearning.ColorTH] / 255;
 metricLabels = ["First block hit rate", "Recall hit rate"];
 

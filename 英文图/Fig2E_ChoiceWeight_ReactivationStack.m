@@ -1,7 +1,7 @@
 % 英文图2E：learned-active细胞的base/cued cue解码权重及reactivated子群堆叠直方图。
 % 左为AudioLightBaseline，右为Vacation7；两者均使用名义cue前后各1 s、训练窗两端各扩展250 ms的Learned声水LASSO缓存。
 % 负系数支持base判别，正系数支持cued判别；零系数画在以0为中心的分箱，不归入任一权重组。
-% 配色按语义：learned-active=ColorLearnedActive（学会期活跃），reactivated=ColorReactivated（重激活类别，不按队列分色）。
+% 两个堆叠分组用深浅灰区分，不占用全局语义色。
 % 活跃与重激活判定保持原定义：末次非Recall声水和首次Transfer光水，+1 s处高于基线均值加3σ。
 % 每柱内reactivated堆底，learned-active且未reactivated堆顶，不显示其他细胞；纵轴按队列内learned-active总数归一为占比。
 
@@ -61,9 +61,8 @@ Fig = figure('Color', 'w', 'Name', '英文图2E：base/cued cue权重与重激�
 Fig.Units = 'centimeters';
 Fig.Position(3:4) = [9, 8];
 Layout = tiledlayout(Fig, 1, 2, 'TileSpacing', 'tight', 'Padding', 'tight');
-Titles = ["🔊→Transfer→💡", "🔊→Gap7d→💡"];
-ColorReact = TransferLearning.ColorReactivated / 255;            % Maroon #EBA0AC 重激活
-ColorLearnedActive = TransferLearning.ColorLearnedActive / 255;  % Sapphire #74C7EC 学会期活跃
+Titles = ["🔊→12h→💡", "🔊→7d→💡"];
+StackColors = [0.35 0.35 0.35; 0.75 0.75 0.75];
 CountsByCohort = cell(2, 1);
 Axes = gobjects(1, 2);
 Bars = cell(2, 1);
@@ -78,8 +77,8 @@ for DatasetIndex = 1:2
 	assert(TotalCells > 0, 'Fig2E:EmptyCohort', '%s没有learned-active细胞。', Titles(DatasetIndex));
 	Counts = Counts / TotalCells;
 	Handles = bar(Ax, BinCenters, Counts, 1, 'stacked', 'EdgeColor', 'none');
-	Handles(1).FaceColor = ColorReact;
-	Handles(2).FaceColor = ColorLearnedActive;
+	Handles(1).FaceColor = StackColors(1, :);
+	Handles(2).FaceColor = StackColors(2, :);
 	xline(Ax, 0, ':', 'HandleVisibility', 'off');
 	box(Ax, 'off');
 	title(Ax, Titles(DatasetIndex));

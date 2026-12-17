@@ -16,7 +16,7 @@ if ~exist('TransferLearning', 'class')
 end
 addpath(fullfile(thisDir, '..'));
 
-cNaive = TransferLearning.ColorNaive / 255;
+cNaive = TransferLearning.ColorNaiveLight / 255;
 c12    = TransferLearning.Color12h / 255;
 c7     = TransferLearning.Color7d / 255;
 gEdge  = [0.45 0.45 0.45];

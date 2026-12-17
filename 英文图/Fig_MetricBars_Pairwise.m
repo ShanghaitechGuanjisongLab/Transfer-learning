@@ -18,7 +18,7 @@
 %   bar 无边框、与误差棒同色；误差棒只向上，且手绘（errorbar 会在柱顶多画一条横帽）
 %   P 值线用 MATLAB.Graphics.PLine（导出时自动 PLineRetune），显著性用星号
 %
-% 配色：TransferLearning.ColorNaive / Color12h / Color7d（0–255 → /255）
+% 配色：TransferLearning.ColorNaiveLight / Color12h / Color7d（0–255 → /255）
 clear variables; close all;
 cd('d:\git\Transfer-Learning');
 %包 +TransferLearning 只在工程根目录（current folder）解析，run() 会临时切 cwd，所以显式加 path
@@ -33,7 +33,7 @@ warning('off', 'UniExp:Exception:Block_must_warn');
 gName = ["Naive", "Transfer", "7dayTransfer"];
 %12 pt 导出（画布 30 mm 宽）：标签去空格、柱间距拉大，否则两组标签会相撞
 gLabel = ["Naive", "12h", "7d"];
-cNaive = TransferLearning.ColorNaive / 255;
+cNaive = TransferLearning.ColorNaiveLight / 255;
 c12h = TransferLearning.Color12h / 255;
 c7d = TransferLearning.Color7d / 255;
 

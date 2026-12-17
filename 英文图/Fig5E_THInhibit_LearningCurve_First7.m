@@ -28,7 +28,7 @@ trialTable = [controlTrials(:, commonVariables); ...
 	thImagingTrials(:, commonVariables); thBehaviorTrials(:, commonVariables)];
 
 gName = ["12h", "THInhibit"];      % 数据里的原始组名，不改筛选键
-gLabel = ["Control", "hm4Di TH"]; % 图上的组名
+gLabel = ["Control", "hM4D TH"]; % 图上的组名
 maxBlock = 7;
 
 % 逐鼠逐 block 命中率（每个 block 内所有 trial 的命中比例）

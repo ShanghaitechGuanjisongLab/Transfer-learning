@@ -41,7 +41,7 @@ for GroupIndex = 1:2
 	Fit = FitSets{GroupIndex};
 	FitY = Fit.Lower + (Fit.Upper - Fit.Lower) ./ (1 + exp(-Fit.Slope .* (FitX - Fit.Midpoint)));
 	Valid = isfinite(Mean(:, GroupIndex));
-	errorbar(Ax, find(Valid), Mean(Valid, GroupIndex), Sem(Valid, GroupIndex), 'o', Color=Colors(GroupIndex, :), MarkerFaceColor='w', MarkerEdgeColor=Colors(GroupIndex, :), MarkerSize=4.5, LineStyle='none', CapSize=4);
+	errorbar(Ax, find(Valid), Mean(Valid, GroupIndex), Sem(Valid, GroupIndex), 'o', Color=Colors(GroupIndex, :), MarkerFaceColor='none', MarkerEdgeColor=Colors(GroupIndex, :), MarkerSize=4.5, LineStyle='none', CapSize=4);
 	LegendLines(GroupIndex) = plot(Ax, FitX, FitY, Color=Colors(GroupIndex, :), LineWidth=1.2);
 end
 FirstSevenMax = max(Mean(1:min(7, BlockCount), :), [], 'all');

@@ -1,4 +1,4 @@
-% English Fig3F：12 h vs 7 d的分层散度柱状图（MOp2/3上、MOp5下）
+% English Fig3G：12 h vs 7 d的分层散度柱状图。
 %
 % 口径与 英文图/Fig_Undelayed_DivergenceBarsByLayer.m、Fig1E 完全一致：
 %   会话 = 各队列【首个 Transfer 期的 LightWater 会话】
@@ -6,14 +6,13 @@
 %   每层（MOp2/3、MOp5）独立计算，每鼠一个值
 %   统计：同层内 12 h vs 7 d 非配对 ranksum
 %
-% 配色（最新 Catppuccin）：12 h = Color12h(#FAB387)，7 d = Color7d(#F5C2E7)
-% 版式：上下两个 tile，每层内比较 12 h 与 7 d；使用 BarScatterCompare 和 tiledlayout，
-%       每格横轴标队列，纵轴标层名，共用 Divergence 纵轴标题。
+% 配色：12 h = Color12h，7 d = Color7d。
+% 版式同 Fig3F 的单排：横轴为 MOp2/3 和 MOp5，右侧图例区分迁移队列。
 %
-% 输出（SVG）：English_Fig3F_DivergenceByLayer_12hVs7d.svg
+% 输出（SVG）：English_Fig3G_DivergenceByLayer_12hVs7d.svg
 
 %% ---------- 数据 ----------
-cohName = ["Transfer", "Gap7d"];
+cohName = ["Transfer", "gap 7d"];
 DSList = {TransferLearning.AudioLightBaseline(), TransferLearning.Vacation7()};
 idxT = iFindTimeIndex(1.0);
 
@@ -26,7 +25,7 @@ for k = 1:2
 end
 
 V = cell(2, 2);   % {layer, cohort}
-layerName = ["L2/3", "L5"];
+layerName = ["MOp2/3", "MOp5"];
 layerField = ["DivL23", "DivL5"];
 P = nan(2, 1);
 for iL = 1:2
@@ -42,104 +41,64 @@ end
 
 %% ---------- 画图 ----------
 pairCols = [TransferLearning.Color12h; TransferLearning.Color7d] / 255;
-compareGroup = table([1 2], 'VariableNames', {'GroupPair'});
+dataTable = cell2table(V, 'VariableNames', cellstr(cohName), 'RowNames', cellstr(layerName));
+dataTable.Properties.DimensionNames = {'Layer', 'Cohort'};
+GroupPair = table([layerName(:), layerName(:)], repmat(cohName, numel(layerName), 1), ...
+	'VariableNames', dataTable.Properties.DimensionNames);
+compareGroup = table(GroupPair);
+colorTable = array2table(pairCols, 'VariableNames', {'R', 'G', 'B'}, 'RowNames', cellstr(cohName));
 
-f = figure('Color', 'w', 'Name', 'English Fig3F divergence by layer Transfer vs Gap7d');
+f = figure('Color', 'w', 'Name', 'English Fig3G divergence by layer 12h vs 7d');
 f.Units = 'centimeters';
-f.Position(3:4) = [4, 7.5];
-layout = tiledlayout(f, 2, 1, 'TileSpacing', 'tight', 'Padding', 'tight');
-axAll = gobjects(2, 1);
-barAll = cell(2, 1);
-errAll = cell(2, 1);
-comparisonsByTile = cell(2, 1);
-for iTile = 1:2
-	ax = nexttile(layout, iTile);
-	[~, optional, barHandles, errorBars] = UniExp.BarScatterCompare(V(iTile, :), compareGroup, UniExp.Flags.empty, ax, UniExp.Flags.IndividualErrorbars, AsteriskThreshold=0.05);
-	iStyleBars(ax, barHandles, errorBars, pairCols);
-	iOverridePText(optional, P(iTile));
-	legend(ax, 'off');
-	xticks(ax, 1:2);
-	xticklabels(ax, cohName);
-	ylabel(ax, layerName(iTile));
-	box(ax, 'off');
-	grid(ax, 'off');
-	axAll(iTile) = ax;
-	barAll{iTile} = barHandles;
-	errAll{iTile} = errorBars;
-	comparisonsByTile{iTile} = optional;
+f.Position(3:4) = [9, 4];
+[~, optional, barHandles, errorBars] = UniExp.BarScatterCompare(dataTable, compareGroup, ...
+	colorTable, gca, UniExp.Flags.IndividualErrorbars, 'AsteriskThreshold', 0.05);
+ax = ancestor(barHandles(1), 'axes');
+iOverridePText(optional, layerName, P);
+for iBar = 1:numel(barHandles)
+	barHandles(iBar).LineStyle = 'none';
+	barHandles(iBar).FaceColor = pairCols(iBar, :);
+	barHandles(iBar).BaseLine.Visible = 'off';
 end
-xticks(axAll(1),[]);
-ylabel(layout, 'Divergence');
+legendHandle = optional.Legend;
+legendHandle.String = cellstr(cohName);
+legendHandle.Title.String = '';
+legendHandle.Location = 'eastoutside';
+legendHandle.Box = 'off';
+xticklabels(ax, layerName);
+ylabel(ax, 'Divergence');
+box(ax, 'off');
+grid(ax, 'off');
 
 TransferLearning.ApplyStandardExportStyle(f, 2);
-MATLAB.Graphics.UnifyAxesLims(axAll, @xlim, @ylim);
-iUnifyErrorBarCapSizes(axAll, barAll, errAll, 0.5);
 drawnow;
-for iTile = 1:2
-	iRetunePValueLines(comparisonsByTile{iTile});
+axisUnits = ax.Units;
+ax.Units = 'points';
+axisWidth = ax.Position(3);
+ax.Units = axisUnits;
+capSize = axisWidth * barHandles(1).BarWidth * barHandles(1).GroupWidth / (2 * diff(xlim(ax)) * numel(barHandles));
+barCenters = [barHandles(1).XEndPoints(:), barHandles(2).XEndPoints(:)];
+for iError = 1:height(errorBars)
+	errorBar = errorBars.Object(iError);
+	if isgraphics(errorBar)
+		[~, iCohort] = min(min(abs(barCenters - errorBar.XData(1)), [], 1));
+		errorBar.Color = pairCols(iCohort, :);
+		errorBar.CapSize = capSize;
+	end
 end
-svgPath = TransferLearning.StandardFigureSvgPath('English_Fig3F_DivergenceByLayer_12hVs7d.svg');
+iRetunePValueLines(optional);
+svgPath = TransferLearning.StandardFigureSvgPath('English_Fig3G_DivergenceByLayer_12hVs7d.svg');
 print(f, svgPath, '-dsvg');
 
 %% ================= 局部函数 =================
-function iOverridePText(optional, pLayers)
+function iOverridePText(optional, layerNames, pLayers)
 % BarScatterCompare 仅负责布局和比较线；星号仍对应本脚本逐层独立样本秩和检验。
-if ~isfield(optional, 'MultiCompare') || ~istable(optional.MultiCompare) || ...
-		~ismember('PText', optional.MultiCompare.Properties.VariableNames)
-	return;
-end
-for iP = 1:min(height(optional.MultiCompare), numel(pLayers))
-	pText = optional.MultiCompare.PText(iP);
+comparisons = optional.MultiCompare;
+[~, layerIndices] = ismember(comparisons.Layer(:, 1), layerNames);
+for iComparison = 1:height(comparisons)
+	pText = comparisons.PText(iComparison);
 	if isgraphics(pText)
-		pText.String = TransferLearning.Style.FormatPValueText(pLayers(iP));
-	end
-end
-end
-
-function iStyleBars(ax, barHandles, errorBars, groupColors)
-for iBar = 1:numel(barHandles)
-	barHandles(iBar).LineStyle = 'none';
-	if isscalar(barHandles)
-		barHandles(iBar).FaceColor = 'flat';
-		barHandles(iBar).CData = groupColors;
-	else
-		barHandles(iBar).FaceColor = groupColors(iBar, :);
-	end
-	if isprop(barHandles(iBar), 'BaseLine') && isgraphics(barHandles(iBar).BaseLine)
-		barHandles(iBar).BaseLine.Visible = 'off';
-	end
-end
-for iRow = 1:height(errorBars)
-	eBar = errorBars.Object(iRow);
-	if ~isgraphics(eBar)
-		continue;
-	end
-	[~, ColorIndex] = min(abs((1:size(groupColors, 1)) - double(eBar.XData(1))));
-	eBar.Color = groupColors(ColorIndex, :);
-end
-end
-
-function iUnifyErrorBarCapSizes(axList, barHandlesList, errorBarsList, capSizeRatio)
-capSizes = nan(numel(axList), 1);
-for iTile = 1:numel(axList)
-	ax = axList(iTile);
-	axUnits = ax.Units;
-	ax.Units = 'points';
-	axWidth = ax.Position(3);
-	ax.Units = axUnits;
-	barHandles = barHandlesList{iTile};
-	barWidth = barHandles(1).BarWidth;
-	xRange = diff(xlim(ax));
-	capSizes(iTile) = axWidth * barWidth * capSizeRatio / xRange;
-end
-capSize = mean(capSizes, 'omitnan');
-for iTile = 1:numel(errorBarsList)
-	errorBars = errorBarsList{iTile};
-	for iRow = 1:height(errorBars)
-		eBar = errorBars.Object(iRow);
-		if isgraphics(eBar) && isprop(eBar, 'CapSize')
-			eBar.CapSize = capSize;
-		end
+		pText.String = TransferLearning.Style.FormatPValueText(pLayers(layerIndices(iComparison)));
 	end
 end
 end

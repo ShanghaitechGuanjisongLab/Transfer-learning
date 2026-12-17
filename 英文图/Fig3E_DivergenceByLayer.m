@@ -1,23 +1,5 @@
-% Fig3E：Undelayed声/光任务的分层散度柱状图。
-% 上排 = 声任务（Naive vs Learned），下排 = 光任务（Naive vs 12 h transfer）；
-% 横轴 = MOp2/3、MOp5，颜色 = 阶段；不含Delayed/Undelayed比较。
-% 实现沿用 Fig3E_DelayedVsUndelayed_DivergenceBarsByLayer 的Undelayed半套。
-% 相对3E的改动：
-%   - 去掉Delayed数据，只做Undelayed；图上不再标Undelayed/Delayed范式信息；
-%   - tiledlayout 2行1列：上 = 声任务（Naive vs Learned），下 = 光任务（Naive vs 12h transfer）；
-%   - 二维分组表原Paradigm维度换成层维度（MOp2/3 / MOp5），行 = 层、列 = 阶段；
-%   - 配色按阶段语义使用TransferLearning.ColorNaive/ColorLearned/Color12h（原始RGB为0–255，绘图前除以255）：Naive=ColorNaive，Learned=ColorLearned，12h=Color12h；Naive在声、光两个任务中同色。
-%
-% 会话口径、回合集合、散度公式、时刻取法同3E的Undelayed半套（=英文图S2B无延迟侧）：
-%    Naive = LAB+LAI 首个纯光水 Naive 会话（LAI 中 Naive 期出现过声水者整只排除）；
-%    12h  = ALB 首个 Transfer 光水会话；
-%    Naive = ALB 首个 AudioOnly 会话； Learned = ALB 最后一个 AudioWater 会话（Recall 除外）；
-%   声两侧取同鼠交集。
-% 散度：逐鼠逐组取该会话全部目标回合，QueryNTS ZScore（基线 1:24）构建 细胞×回合×时间 CTT，
-% 取 cue+1 s 的 细胞×回合 矩阵 X，div = sqrt( sum(var(X,[],2)) / sum(mean(X,2).^2) )；
-% 每层（MOp2/3、MOp5）独立计算，柱高 = 逐鼠均值 ± s.e.m.。
-% 显著性：同 3E——每层内两阶段的组间 P 值线（BarScatterCompare 二维 compareGroup +
-% AsteriskThreshold 0.05），不画每鼠散点。
+% Fig3E：首个 AudioOnly 与最后一个非 Recall 的 AudioWater 会话分层散度。
+% 两阶段取同鼠交集；每层独立计算 cue+1 s 的逐鼠散度，柱高为均值 ± SEM。
 %
 % 输出：English_Fig3E_DivergenceByLayer.svg。
 % 保持为脚本，在 MATLAB Editor 中直接 Run/F5。
@@ -30,98 +12,54 @@ if ~exist('UniExp.DataSet', 'class')
 	end
 end
 
-% ---- 会话取法（同 3E 的 Undelayed 半套）----
-LAB = TransferLearning.LightAudioBaseline();
-LAI = TransferLearning.LAInterspersed();
 ALB = TransferLearning.AudioLightBaseline();
-badNaiveLai = iMiceWithStimulusInPhase(LAI, "AudioWater", "Naive");
-sessNU = [iFirstPureLWNaiveSessions(LAB, strings(0, 1)); iFirstPureLWNaiveSessions(LAI, badNaiveLai)];
-sessTU = iFirstTransferLWSessions(ALB);
 sessAU = iFirstStimSession(ALB, "AudioOnly");
 sessAWU = iLastStimSession(ALB, "AudioWater", "Recall");
 miceU = intersect(sessAU.Mouse, sessAWU.Mouse);
 sessAU = sessAU(ismember(sessAU.Mouse, miceU), :);
 sessAWU = sessAWU(ismember(sessAWU.Mouse, miceU), :);
-%%
 
-% ---- 组规格：任务(行) × 阶段 × 层(列) ----
-tileEmoji = ["🔊", "💡"];                       % 图例标题：上声下光
-stageLabels = {["Naive", "Learned"], ["Naive", "Transfer"]};   % {声, 光}（Transfer = 光迁移组）
-stageColors = {[TransferLearning.ColorNaive; TransferLearning.ColorLearned] / 255, ...
-	[TransferLearning.ColorNaive; TransferLearning.Color12h] / 255};
-layerLabels = ["MOp2/3", "MOp5"];               % 二维分组的行维度：层
-Spec = cell(2, 2);
-Spec{1, 1} = struct('Sess', sessAU, 'Stim', "AudioOnly");           % 声 Naive
-Spec{1, 2} = struct('Sess', sessAWU, 'Stim', "AudioWater");         % 声 Learned
-Spec{2, 1} = struct('Sess', sessNU, 'Stim', "LightWater");          % 光 Naive
-Spec{2, 2} = struct('Sess', sessTU, 'Stim', "LightWater");          % 光 12h transfer
-idxT = iFindTimeIndex(1.0);                                          % Undelayed 取 cue+1 s
+stageLabels = ["Naïve Audio", "Learned Audio"];
+stageColors = [TransferLearning.ColorNaiveAudio; TransferLearning.ColorLearned] / 255;
+layerLabels = ["MOp2/3", "MOp5"];
+layerFields = ["DivL23", "DivL5"];
+idxT = iFindTimeIndex(1.0);
+DivByLayer = {iCollapseByMouse(iSessionDivergenceByLayer(sessAU, "AudioOnly", idxT)), ...
+	iCollapseByMouse(iSessionDivergenceByLayer(sessAWU, "AudioWater", idxT))};
 
-% ---- 逐鼠分层散度（同 3E / Fig1E 口径）----
-DivByLayer = cell(2, 2);   % {task, stage} = table(Mouse, DivL23, DivL5)
-for iTask = 1:2
-	for iStage = 1:2
-		sp = Spec{iTask, iStage};
-		rows = iSessionDivergenceByLayer(sp.Sess, sp.Stim, idxT);
-		DivByLayer{iTask, iStage} = iCollapseByMouse(rows);
+dataCell = cell(numel(layerLabels), numel(stageLabels));
+for iLayer = 1:numel(layerLabels)
+	for iStage = 1:numel(stageLabels)
+		dataCell{iLayer, iStage} = DivByLayer{iStage}.(layerFields(iLayer));
 	end
 end
-%%
+dataTable = cell2table(dataCell, 'VariableNames', cellstr(stageLabels), 'RowNames', cellstr(layerLabels));
+dataTable.Properties.DimensionNames = {'Layer', 'Stage'};
+compareGroup = iWithinItemCompareGroup(layerLabels, stageLabels, dataTable.Properties.DimensionNames);
+colorTable = array2table(stageColors, 'VariableNames', {'R','G','B'}, 'RowNames', cellstr(stageLabels));
 
-% ---------- figure：2×1，行 = 任务 ----------
-f = figure('Color', 'w', 'Name', 'English Fig3E undelayed divergence bars by layer');
+f = figure('Color', 'w', 'Name', 'English Fig3E audio divergence by layer');
 f.Units = 'centimeters';
-f.Position(3:4) = [8, 7.5];
+f.Position(3:4) = [9, 4];
+[~, optional, barHandles, errorBars] = UniExp.BarScatterCompare(dataTable, compareGroup, ...
+	colorTable, gca, UniExp.Flags.IndividualErrorbars, 'AsteriskThreshold', 0.05);
+ax = ancestor(barHandles(1), 'axes');
+TransferLearning.Style.SetBarPValues(optional);
+iStyleBars(ax, barHandles, errorBars, stageColors);
+legendHandle = optional.Legend;
+legendHandle.String = cellstr(stageLabels);
+legendHandle.Title.String = '';
+legendHandle.Location = 'eastoutside';
+legendHandle.Box = 'off';
+xticklabels(ax, layerLabels);
+ylabel(ax, 'Divergence');
+box(ax, 'off');
+grid(ax, 'off');
 
-tlo = tiledlayout(f, 2, 1, 'TileSpacing', 'tight', 'Padding', 'tight');
-axAll = gobjects(2, 1);
-barAll = cell(2, 1);
-errAll = cell(2, 1);
-for iTask = 1:2
-	ax = nexttile(tlo);
-	dataCell = cell(2, 2);   % 行 = 层，列 = 阶段
-	for iLayer = 1:2
-		layerField = iif(iLayer == 1, "DivL23", "DivL5");
-		for iStage = 1:2
-			dataCell{iLayer, iStage} = DivByLayer{iTask, iStage}.(layerField);
-		end
-	end
-	dataTable = cell2table(dataCell, 'VariableNames', cellstr(stageLabels{iTask}), ...
-		'RowNames', cellstr(layerLabels));
-	dataTable.Properties.DimensionNames = cellstr(["Layer", "Stage"]);
-	compareGroup = iWithinItemCompareGroup(layerLabels, stageLabels{iTask}, dataTable.Properties.DimensionNames);
-	colorTable = array2table(stageColors{iTask}, 'VariableNames', {'R','G','B'}, ...
-		'RowNames', cellstr(stageLabels{iTask}));
-	% 不画散点：BarScatterCompare 默认不显示散点（仅加 ShowScatter 旗帜才画）
-	[~, optional, barHandles, errorBars] = UniExp.BarScatterCompare(dataTable, compareGroup, ...
-		colorTable, ax, UniExp.Flags.IndividualErrorbars, 'AsteriskThreshold', 0.05);
-	TransferLearning.Style.SetBarPValues(optional);
-	iStyleBars(ax, barHandles, errorBars, stageColors{iTask});
-	axAll(iTask) = ax;
-	barAll{iTask} = barHandles;
-	errAll{iTask} = errorBars;
-	legendHandle = optional.Legend;
-	legendHandle.String = cellstr(stageLabels{iTask});
-	legendHandle.Title.String = tileEmoji(iTask);
-	legendHandle.Title.FontWeight = 'normal';
-	legendHandle.Location = 'eastoutside';
-	legendHandle.Box = 'off';
-	% 层名放 X 轴刻度；上行清空刻度标签，下行补层维度名
-	xticklabels(ax, layerLabels);
-	if iTask == 1
-		xticklabels(ax, {});
-	end
-	box(ax, 'off');
-	iRetunePValueLines(optional);
-end
-% Divergence 标在 layout 级 ylabel
-ylabel(tlo, 'Divergence');
-
-% 先应用标准样式，再做自定义调整（统一 CapSize），最后用 print 导出
-% （不要同时用 ApplyStandardExportStyle 与 ExportStandardFigure——后者内部已含前者）
 TransferLearning.ApplyStandardExportStyle(f, 2);
-% 统一各 tile 误差条 CapSize
-iUnifyErrorBarCapSizes(axAll(:).', barAll(:).', errAll(:).', 0.5);
+drawnow;
+iUnifyErrorBarCapSizes(ax, {barHandles}, {errorBars}, 0.5);
+iRetunePValueLines(optional, layerLabels(1));
 svgPath = TransferLearning.StandardFigureSvgPath('English_Fig3E_DivergenceByLayer.svg');
 print(f, svgPath, '-dsvg');
 
@@ -233,65 +171,6 @@ end
 function idx = iFindTimeIndex(targetSec)
 xsSec = seconds(TransferLearning.Xs);
 [~, idx] = min(abs(xsSec(:) - targetSec));
-end
-
-function out = iif(cond, a, b)
-if cond
-	out = a;
-else
-	out = b;
-end
-end
-
-% ---------- 会话取法（同 3E 的 Undelayed 半套） ----------
-function mice = iMiceWithStimulusInPhase(DS, stimulusName, phaseName)
-T = DS.TableQuery(["Mouse", "Stimulus", "Phase"], Phase=phaseName);
-if isempty(T)
-	mice = strings(0, 1);
-	return;
-end
-T.Mouse = string(T.Mouse);
-T.Stimulus = string(T.Stimulus);
-mice = unique(T.Mouse(T.Stimulus == stimulusName));
-end
-
-function sess = iFirstPureLWNaiveSessions(DS, excludeMice)
-sess = iEmptySessTable(DS);
-T = DS.TableQuery(["Mouse","DateTime","TrialUID","TrialIndex","Behavior","Stimulus"], Phase="Naive");
-if isempty(T)
-	return;
-end
-T = iTidyTrialTable(T);
-if ~isempty(excludeMice)
-	T = T(~ismember(T.Mouse, string(excludeMice)), :);
-end
-mice = unique(T.Mouse);
-for i = 1:numel(mice)
-	Tm = T(T.Mouse == mice(i), :);
-	sessDates = sort(unique(Tm.DateTime), 'ascend');
-	for s = 1:numel(sessDates)
-		Tss = Tm(Tm.DateTime == sessDates(s), :);
-		if any(Tss.Stimulus == "LightWater") && ~any(Tss.Stimulus == "AudioWater")
-			sess = [sess; table(DS, mice(i), sessDates(s), 'VariableNames', {'DS','Mouse','DateTime'})]; %#ok<AGROW>
-			break;
-		end
-	end
-end
-end
-
-function sess = iFirstTransferLWSessions(DS)
-sess = iEmptySessTable(DS);
-T = DS.TableQuery(["Mouse","DateTime","TrialUID","TrialIndex","Behavior","Stimulus"], Phase="Transfer");
-if isempty(T)
-	return;
-end
-T = iTidyTrialTable(T);
-T = T(T.Stimulus == "LightWater", :);
-mice = unique(T.Mouse);
-for i = 1:numel(mice)
-	Tm = T(T.Mouse == mice(i), :);
-	sess = [sess; table(DS, mice(i), min(Tm.DateTime), 'VariableNames', {'DS','Mouse','DateTime'})]; %#ok<AGROW>
-end
 end
 
 function sess = iFirstStimSession(DS, stim)
@@ -421,15 +300,20 @@ for iTile = 1:numel(errorBarsList)
 end
 end
 
-function iRetunePValueLines(optional)
+function iRetunePValueLines(optional, leftLayer)
 if ~isfield(optional, 'MultiCompare') || ~istable(optional.MultiCompare)
 	return;
 end
 if ~all(ismember({'PLine','PText'}, optional.MultiCompare.Properties.VariableNames))
 	return;
 end
-MATLAB.Graphics.PLineRetune(optional.MultiCompare.PLine, optional.MultiCompare.PText);
-for pLine = optional.MultiCompare.PLine(:)'
+comparisons = optional.MultiCompare;
+leftLabel = comparisons.PText(comparisons.Layer(:, 1) == leftLayer);
+if isscalar(leftLabel) && isgraphics(leftLabel)
+	leftLabel.String = [repmat(char(160), 1, 2), char(leftLabel.String)];
+end
+MATLAB.Graphics.PLineRetune(comparisons.PLine, comparisons.PText);
+for pLine = comparisons.PLine(:)'
 	if isgraphics(pLine)
 		pLine.LineWidth = 1;
 		pLine.Tag = 'PLine';
@@ -437,7 +321,7 @@ for pLine = optional.MultiCompare.PLine(:)'
 		setappdata(pLine, 'TransferLearningPreserveLineWidth', true);
 	end
 end
-for pText = optional.MultiCompare.PText(:)'
+for pText = comparisons.PText(:)'
 	if isgraphics(pText)
 		pText.Tag = 'PText';
 	end

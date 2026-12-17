@@ -26,7 +26,7 @@ LAB = TransferLearning.LightAudioBaseline();
 LAI = TransferLearning.LAInterspersed();
 [naiveRep, transferRep] = iPickRepresentatives(LAB, LAI, ALB, (xsSec >= -3) & (xsSec < 0), idx1s, 3); %[output:839089ef]
 
-colorNaive = TransferLearning.ColorNaive / 255;
+colorNaive = TransferLearning.ColorNaiveLight / 255;
 colorLearned = TransferLearning.ColorLearned / 255;
 colorTransfer = TransferLearning.Color12h / 255;
 

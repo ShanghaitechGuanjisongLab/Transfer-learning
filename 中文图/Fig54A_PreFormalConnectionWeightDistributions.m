@@ -16,5 +16,5 @@ RunInfo = Fig5556Data.RunInfo;
 
 fig = TransferLearning.PlotPreFormalConnectionWeightDistributions(WeightValues);
 svgName = '中文图Fig54A_PreFormalConnectionWeightDistributions.svg';
-svgPath = TransferLearning.ExportStandardFigure(fig, 2, svgName);
+svgPath = TransferLearning.ExportStandardFigure(fig, 2, svgName, HatchModelBars=true);
 fprintf('Wrote: %s\n', svgPath);

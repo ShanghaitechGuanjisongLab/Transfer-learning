@@ -1,4 +1,4 @@
-% 英文图3G：Naive与Transfer光水学习的逐block散度与命中率。
+% 英文图3I：Naive与Transfer光水学习的逐block散度与命中率。
 % 缺少数据、模型或统计量时，运行对应的数据生产脚本。
 % 浅灰线连接同一小鼠的多个block，深灰线与阴影为普通线性回归及95%置信区间。
 
@@ -10,7 +10,7 @@ end
 PlotData = load(CachePath, 'ResultAll', 'Stats', 'ModelStats');
 %% 
 
-Figure = figure(Color='w', Name='English Fig3G LightWater learning divergence', Units='centimeters');
+Figure = figure(Color='w', Name='English Fig3I LightWater learning divergence', Units='centimeters');
 Figure.Position(3:4) = [12, 9];
 Layout = tiledlayout(Figure, 1, 2, TileSpacing='tight', Padding='tight');
 Axes = gobjects(1, 2);
@@ -36,7 +36,7 @@ xlabel(Layout, 'Hit rate');
 ylabel(Layout, 'Divergence');
 MATLAB.Graphics.UnifyAxesLims(Axes(:), @xlim, @ylim);
 Axes(2).YAxis.Visible = 'off';
-SvgPath = TransferLearning.ExportStandardFigure(Figure, 2, 'English_Fig3G_LightWaterPerformanceVsDivergence.svg');
+SvgPath = TransferLearning.ExportStandardFigure(Figure, 2, 'English_Fig3I_LightWaterPerformanceVsDivergence.svg');
 fprintf('Wrote: %s\n', SvgPath);
 
 function iPlotTile(Ax, T, NewX, YFit, YCI)

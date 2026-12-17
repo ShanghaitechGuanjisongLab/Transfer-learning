@@ -29,7 +29,7 @@ Axes = gobjects(1, NColumns);
 Stars = gobjects(2, NColumns);
 LineHandles = gobjects(2, NColumns);
 ShuffleHandles = gobjects(1, NColumns);
-Colors = [TransferLearning.ColorNaive; TransferLearning.ColorLearned] / 255;
+Colors = [TransferLearning.ColorNaiveAudio; TransferLearning.ColorLearned] / 255;
 LegendLabels = RowSpecs(:, 3)';
 for PlotColumn = 1:NColumns
 	Column = DisplayedColumns(PlotColumn);
@@ -47,7 +47,7 @@ for PlotColumn = 1:NColumns
 	xline(Ax, 0, ':');
 	ShuffleLower = min([RowStats{1}.ShuffleLowerCurves{Column}; RowStats{2}.ShuffleLowerCurves{Column}], [], 1);
 	ShuffleUpper = max([RowStats{1}.ShuffleUpperCurves{Column}; RowStats{2}.ShuffleUpperCurves{Column}], [], 1);
-	ShuffleHandles(PlotColumn) = fill(Ax, [Time, fliplr(Time)], [ShuffleUpper, fliplr(ShuffleLower)], [0.35, 0.35, 0.35], 'FaceAlpha', 0.14, 'EdgeColor', 'none', 'DisplayName', 'Training-label shuffle 95% range');
+	ShuffleHandles(PlotColumn) = fill(Ax, [Time, fliplr(Time)], [ShuffleUpper, fliplr(ShuffleLower)], TransferLearning.ColorShuffle / 255, 'FaceAlpha', 0.14, 'EdgeColor', 'none', 'DisplayName', 'Training-label shuffle 95% range');
 	for Row = 1:2
 		MeanAtStar = interp1(Time, RowStats{Row}.MeanCurves{Column}, StarTime, 'linear');
 		ShuffleLowerAtStar = interp1(Time, ShuffleLower, StarTime, 'linear');

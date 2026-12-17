@@ -4,7 +4,7 @@
 %   - 去掉Delayed数据，只做Undelayed；图上不再标Undelayed/Delayed范式信息；
 %   - tiledlayout 2行1列：上 = 声任务（Naive vs Learned），下 = 光任务（Naive vs 12h transfer）；
 %   - 二维分组表原Paradigm维度换成层维度（MOp2/3 / MOp5），行 = 层、列 = 阶段；
-%   - 配色按阶段语义使用TransferLearning.ColorNaive/ColorLearned/Color12h（原始RGB为0–255，绘图前除以255）：Naive=ColorNaive，Learned=ColorLearned，12h=Color12h；Naive在声、光两个任务中同色。
+%   - 配色使用 ColorNaiveAudio、ColorNaiveLight 区分声水和光水的 Naive；Learned 和 12 h 仍用各自的阶段色。
 %
 % 会话口径、回合集合、散度公式、时刻取法同3E的Undelayed半套（=英文图S2B无延迟侧）：
 %    Naive = LAB+LAI 首个纯光水 Naive 会话（LAI 中 Naive 期出现过声水者整只排除）；
@@ -49,8 +49,8 @@ sessAWU = sessAWU(ismember(sessAWU.Mouse, miceU), :);
 % ---- 组规格：任务(行) × 阶段 × 层(列) ----
 tileEmoji = ["", ""];                       % 行标题：上声下光
 stageLabels = {["Naive", "Learned"], ["Naive", "12h"]};   % {声, 光}（12h = Transfer 光迁移组）
-stageColors = {[TransferLearning.ColorNaive; TransferLearning.ColorLearned] / 255, ...
-	[TransferLearning.ColorNaive; TransferLearning.Color12h] / 255};
+stageColors = {[TransferLearning.ColorNaiveAudio; TransferLearning.ColorLearned] / 255, ...
+	[TransferLearning.ColorNaiveLight; TransferLearning.Color12h] / 255};
 layerLabels = ["MOp2/3", "MOp5"];               % 二维分组的行维度：层
 Spec = cell(2, 2);
 Spec{1, 1} = struct('Sess', sessAU, 'Stim', "AudioOnly");           % 声 Naive

@@ -3,7 +3,7 @@
 % 颜色列表自动从 TransferLearning 的 Constant 属性读取（只取名字以 Color
 % 开头、数值为 N×3 的属性），无需手工维护，改配色后重跑即可同步。
 %
-% 输出：英文图\TransferLearning_Palette.svg / .png
+% 输出：标准导出目录和本目录的 TransferLearning_Palette.svg。
 
 close all force;
 
@@ -24,20 +24,20 @@ nRow = numel(Pal.Name);
 %% 版式（坐标归一化，单位为轴宽/轴高）
 xSw = 0.030;
 swW = 0.070;
-swH = 0.042;
 colName = 0.118;
-colRgb = 0.300;
-colHex = 0.505;
+colRgb = 0.345;
+colHex = 0.555;
 colNoteR = 0.970;
 yTitle = 0.966;
 yHead = 0.894;
 yTop = 0.826;
-dy = 0.063;
+dy = min(0.063, (yTop - 0.235) / max(1, nRow - 1));
+swH = min(0.042, 0.75 * dy);
 
 %% 标题
 text(Ax, xSw, yTitle, 'TransferLearning 配色常量', ...
 	'FontSize', 7, 'FontWeight', 'bold', 'VerticalAlignment', 'middle');
-text(Ax, colNoteR, yTitle, sprintf('%d 个常量 / %d 组唯一颜色', nRow, numel(unique(Pal.Hex))), ...
+text(Ax, colNoteR, yTitle, sprintf('%d 个色项 / %d 种颜色', nRow, numel(unique(Pal.Hex))), ...
 	'FontSize', 6, 'HorizontalAlignment', 'right', 'VerticalAlignment', 'middle', ...
 	'Color', [0.40 0.40 0.40]);
 iHLine(Ax, xSw, colNoteR, 0.932);
@@ -73,20 +73,14 @@ end
 yRampLabel = 0.186;
 yRamp = 0.106;
 rampH = 0.052;
-[uniqRgb, iFirst] = unique(Pal.Rgb01, 'rows', 'stable');
-rampRgb = Pal.Rgb01(sort(iFirst), :);
-rampName = strrep(Pal.Name(sort(iFirst)), 'Color', '');
+rampRgb = unique(Pal.Rgb01, 'rows', 'stable');
 nSeg = size(rampRgb, 1);
 segW = (colNoteR - xSw) / nSeg;
-text(Ax, xSw, yRampLabel, '声明顺序预览（ColorNaive → ColorcFos）', 'FontSize', 5.5, ...
+text(Ax, xSw, yRampLabel, '声明顺序预览（同色仅显示一次）', 'FontSize', 5.5, ...
 	'Color', [0.40 0.40 0.40], 'VerticalAlignment', 'middle');
 for k = 1:nSeg
 	rectangle(Ax, 'Position', [xSw + (k - 1) * segW, yRamp, segW, rampH], ...
 		'FaceColor', rampRgb(k, :), 'EdgeColor', [0.55 0.55 0.55], 'LineWidth', 0.25);
-	txtColor = iTextColor(rampRgb(k, :));
-	text(Ax, xSw + (k - 0.5) * segW, yRamp + rampH / 2, rampName{k}, ...
-		'FontSize', 5.5, 'HorizontalAlignment', 'center', 'VerticalAlignment', 'middle', ...
-		'Color', txtColor);
 end
 
 %% 页脚
@@ -97,10 +91,12 @@ text(Ax, xSw, 0.045, sprintf( ...
 	n255, n01), 'FontSize', 5.5, 'Color', [0.40 0.40 0.40], 'VerticalAlignment', 'middle');
 
 %% 导出
-SvgPath = fullfile(OutDir, 'TransferLearning_Palette.svg');
+FileName = 'TransferLearning_Palette.svg';
+SvgPath = TransferLearning.StandardFigureSvgPath(FileName);
 %用 print 而不是 exportgraphics：后者会按内容紧裁，把四周留白裁掉
 print(Fig, SvgPath, '-dsvg');
-fprintf('Wrote: %s\n', SvgPath);
+copyfile(SvgPath, fullfile(OutDir, FileName));
+fprintf('Wrote: %s\n', fullfile(OutDir, FileName));
 
 %% ===== 局部函数 =====
 function Pal = iReadPalette()
@@ -160,14 +156,4 @@ end
 
 function iHLine(Ax, x1, x2, y)
 plot(Ax, [x1 x2], [y y], 'Color', [0.78 0.78 0.78], 'LineWidth', 0.5);
-end
-
-function c = iTextColor(rgb01)
-%根据亮度选黑/白字，保证色块内文字可读
-lum = 0.2126 * rgb01(1) + 0.7152 * rgb01(2) + 0.0722 * rgb01(3);
-if lum > 0.55
-	c = [0.15 0.15 0.15];
-else
-	c = [1 1 1];
-end
 end

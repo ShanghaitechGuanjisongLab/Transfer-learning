@@ -16,7 +16,7 @@ RunInfo = Fig5556Data.RunInfo;
 %%
 svgName = '中文图Fig54B_PreFormalConnectionWeightStdBars.svg';
 [fig, SummaryTable] = TransferLearning.PlotPreFormalConnectionWeightStdBars(WeightValues);
-svgPath = TransferLearning.ExportStandardFigure(fig, 2, svgName);
+svgPath = TransferLearning.ExportStandardFigure(fig, 2, svgName, HatchModelBars=true);
 fprintf('Wrote: %s\n', svgPath);
 
 assignin('base', 'Fig54B_PreFormalWeightValues', WeightValues);

@@ -41,7 +41,7 @@ ax.LineWidth = 2;
 ax.Color = 'none';
 box(ax, 'off');
 
-colorNaive = TransferLearning.ColorNaive / 255;
+colorNaive = TransferLearning.ColorNaiveLight / 255;
 errorbar(ax, X, MeanU, SemU, 'o', 'Color', colorNaive, ...
 	'MarkerFaceColor', colorNaive, 'MarkerEdgeColor', colorNaive, 'MarkerSize', 5, ...
 	'LineWidth', 1.5, 'CapSize', 4, 'LineStyle', 'none');

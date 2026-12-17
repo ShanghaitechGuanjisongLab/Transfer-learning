@@ -10,7 +10,7 @@
 %   3  First block：首位光水 block 的命中率。
 %
 % 分组：Naive / 12 h（Transfer）/ 7 d（7dayTransfer），与 Fig1 学习曲线同一口径。
-% 配色：TransferLearning.ColorNaive / Color12h / Color7d（0–255 → /255）。
+% 配色：TransferLearning.ColorNaiveLight / Color12h / Color7d（0–255 → /255）。
 %
 % 规范：3 bar 图各一张 4.5×4 cm，Scale 1（6 pt），bar 无边框、errorbar 单向、无散点；
 %       轴宽 0.5 pt；组间双侧秩和检验；P 值用星号（**** p<1e-4 / *** p<0.001 / ** p<0.01 / * p<0.05 / n.s.）。导出到 \\Data-Server-2\个人数据\<USERNAME>\<YYYYMM>。
@@ -23,7 +23,7 @@ warning('off', 'UniExp:Exception:Block_must_warn');
 
 groupOrder = ["Naive", "Transfer", "7dayTransfer"];
 groupLabels = ["Naive", "12 h", "7 d"];
-colors = [TransferLearning.ColorNaive; TransferLearning.Color12h; TransferLearning.Color7d] / 255;
+colors = [TransferLearning.ColorNaiveLight; TransferLearning.Color12h; TransferLearning.Color7d] / 255;
 
 %% 数据（优先读缓存；数据结构改动后置 ForceRebuild=true 重建）
 ForceRebuild = false;

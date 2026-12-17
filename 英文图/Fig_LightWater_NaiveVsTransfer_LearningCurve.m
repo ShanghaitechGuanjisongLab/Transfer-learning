@@ -118,7 +118,7 @@ hold(ax,'on'); %[output:5c266b7f]
 axes(ax); %[output:5c266b7f]
 
 % Group colors: Naive vs Transfer (current named palette)
-colorNaive = TransferLearning.ColorNaive / 255;
+colorNaive = TransferLearning.ColorNaiveLight / 255;
 colorTransfer = TransferLearning.Color12h / 255;
 
 xSummary = x;
@@ -234,7 +234,7 @@ if ~isempty(naiveFirst) && ~isempty(tranFirst) %[output:group:9039a271]
 	legend(ax2, 'off');
 
 	% Bar styling：bar 与 errorbar 同色，bar 无边框（Transfer 在前）
-	palette2 = [TransferLearning.Color12h; TransferLearning.ColorNaive] / 255;
+	palette2 = [TransferLearning.Color12h; TransferLearning.ColorNaiveLight] / 255;
 	colorTrans = palette2(1,:);
 	colorNaive = palette2(2,:);
 	if isscalar(Bars2)

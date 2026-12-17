@@ -4,7 +4,7 @@
 %
 % 二维表的行是层，列是 Naive、Transfer、Gap7d；每层进行三项完全两两比较。
 % 使用 BarScatterCompare 默认的完整 ANOVA 与多重比较。
-% Colors are semantic constants ColorNaive/Color12h/Color7d (RGB 0-255, scaled to [0,1]).
+% Colors are semantic constants ColorNaiveLight/Color12h/Color7d (RGB 0-255, scaled to [0,1]).
 %
 % Output: English_Fig4D_HeterogeneityByLayer_Naive12h7d.svg
 %
@@ -64,7 +64,7 @@ LayerPair = repelem([layers(:), layers(:)], size(PairIndices, 1), 1);
 CohortPair = repmat(cohorts(PairIndices), numel(layers), 1);
 GroupPair = table(LayerPair, CohortPair, VariableNames={'Layer', 'Cohort'});
 compareGroup = table(GroupPair);
-colors = [TransferLearning.ColorNaive; TransferLearning.Color12h; TransferLearning.Color7d] / 255;
+colors = [TransferLearning.ColorNaiveLight; TransferLearning.Color12h; TransferLearning.Color7d] / 255;
 colorTable = array2table(colors, VariableNames={'R', 'G', 'B'}, RowNames=cellstr(cohorts));
 
 fprintf('=== Response heterogeneity by layer: Naive / 12 h / 7 d ===\n');
