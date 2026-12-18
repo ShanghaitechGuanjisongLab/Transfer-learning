@@ -11,14 +11,14 @@ OutDir = fileparts(mfilename('fullpath'));
 SpareRgb = TransferLearning.ColorSpare;
 SpareNames = arrayfun(@(index) sprintf('ColorSpare(%d)', index), 1:size(SpareRgb, 1), 'UniformOutput', false);
 Rows = {
-	{'ColorNaiveAudio', 'ColorNaiveLight', 'Color12h', 'Color7d', 'ColorFinal'}
+	{'ColorNaiveAudioOnly', 'ColorNaiveAudio', 'ColorNaiveLight', 'Color12h', 'Color7d', 'ColorFinal'}
 	{'ColorLearned', 'ColorHit', 'ColorMiss'}
 	{'Color12h', 'ColorTH'}
-	{'ColorNaiveAudio', 'ColorLearned', 'ColorShuffle'}
+	{'ColorNaiveAudioOnly', 'ColorLearned', 'ColorShuffle'}
 	[{'ColorcFos'}, SpareNames]
 };
 RowTitles = {
-	'Naive 模态 / 迁移队列 / Final'
+	'Naive AudioOnly / AudioWater / Light / 迁移队列 / Final'
 	'学会 / 命中 / 未命中'
 	'12 h 对照 / 丘脑抑制'
 	'解码训练：Audio Naive / Learned / Shuffle'
@@ -113,9 +113,10 @@ for k = 1:numel(AllNames)
 end
 
 Pairs = {
-	'Naive Audio vs Naive Light', 'ColorNaiveAudio', 'ColorNaiveLight'
-	'Naive Audio vs Learned', 'ColorNaiveAudio', 'ColorLearned'
-	'Naive Audio vs 12h', 'ColorNaiveAudio', 'Color12h'
+	'Naive AudioOnly vs Naive AudioWater', 'ColorNaiveAudioOnly', 'ColorNaiveAudio'
+	'Naive AudioOnly vs Naive Light', 'ColorNaiveAudioOnly', 'ColorNaiveLight'
+	'Naive AudioWater vs Learned', 'ColorNaiveAudio', 'ColorLearned'
+	'Naive AudioWater vs 12h', 'ColorNaiveAudio', 'Color12h'
 	'Naive Light vs 12h', 'ColorNaiveLight', 'Color12h'
 	'Naive Light vs 7d', 'ColorNaiveLight', 'Color7d'
 	'Learned vs 12h', 'ColorLearned', 'Color12h'
@@ -126,7 +127,7 @@ Pairs = {
 	'Learned vs Hit', 'ColorLearned', 'ColorHit'
 	'Learned vs Miss', 'ColorLearned', 'ColorMiss'
 	'Hit vs Miss', 'ColorHit', 'ColorMiss'
-	'Naive Audio vs Shuffle', 'ColorNaiveAudio', 'ColorShuffle'
+	'Naive AudioOnly vs Shuffle', 'ColorNaiveAudioOnly', 'ColorShuffle'
 	'Learned vs Shuffle', 'ColorLearned', 'ColorShuffle'
 };
 fprintf('\n%-30s %7s %7s %7s\n', 'Pair', 'dHue', 'dGray', 'dE76');

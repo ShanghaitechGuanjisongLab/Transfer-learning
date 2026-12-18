@@ -12,7 +12,7 @@
 % 输出（SVG）：English_Fig3G_DivergenceByLayer_12hVs7d.svg
 
 %% ---------- 数据 ----------
-cohName = ["Transfer", "gap 7d"];
+cohName = ["Transfer", "Gap 7d"];
 DSList = {TransferLearning.AudioLightBaseline(), TransferLearning.Vacation7()};
 idxT = iFindTimeIndex(1.0);
 

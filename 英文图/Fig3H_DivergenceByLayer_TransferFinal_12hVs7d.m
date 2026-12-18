@@ -1,6 +1,6 @@
 % Fig3H：12 h 与 7 d 队列中 Transfer -> Final 的分层光水散度。
 %
-% 上排 = Transfer 队列，下排 = gap 7d 队列。
+% 上排 = Transfer 队列，下排 = Gap 7d 队列。
 % 横轴 = MOp2/3、MOp5，颜色 = Transfer、Final。
 % 每个阶段取每鼠对应 Phase 的首个 LightWater session，比较同一只鼠的两阶段。
 % 散度定义、cue+1 s 取值和 Fig3E 一致：
@@ -18,7 +18,7 @@ if ~exist('UniExp.DataSet', 'class')
 	end
 end
 
-cohortLabels = ["Transfer", "gap 7d"];
+cohortLabels = ["Transfer", "Gap 7d"];
 datasets = {TransferLearning.AudioLightBaseline(), TransferLearning.Vacation7()};
 stageLabels = ["Transfer", "Final"];
 stageColorsByCohort = { ...

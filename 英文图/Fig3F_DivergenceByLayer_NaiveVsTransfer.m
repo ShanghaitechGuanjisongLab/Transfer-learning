@@ -1,5 +1,5 @@
 % English Fig3F: first-session LightWater divergence in naive and transfer mice.
-% Top: Naive Light vs Transfer. Bottom: Naive Light vs gap 7d.
+% Top: Naive Light vs Transfer. Bottom: Naive Light vs Gap 7d.
 % Following Fig3E, use the z-scored response at cue +1 s and plot mean +/- SEM
 % across mice, with within-layer comparisons in the grouped bar chart.
 % Output: English_Fig3F_DivergenceByLayer_NaiveVsTransfer.svg
@@ -18,7 +18,7 @@ naiveSessions = iFirstLightSessions(LAB, "Naive", false);
 interspersedSessions = iFirstLightSessions(LAI, "Naive", true);
 transferSessions = iFirstLightSessions(TransferDS, "Transfer", false);
 gapSessions = iFirstLightSessions(GapDS, "Transfer", false);
-stageLabels = ["Naïve Light", "Transfer", "gap 7d"];
+stageLabels = ["Naïve Light", "Transfer", "Gap 7d"];
 stageColors = [TransferLearning.ColorNaiveLight; TransferLearning.Color12h; TransferLearning.Color7d] / 255;
 layerLabels = ["MOp2/3", "MOp5"];
 layerFields = ["DivL23", "DivL5"];

@@ -97,7 +97,7 @@ Lines = [Lines;
 	"</svg>"
 ];
 
-SvgPath = TransferLearning.StandardFigureSvgPath('English_FigMechanismModel.svg');
+SvgPath = TransferLearning.StandardFigureSvgPath('English_Fig5L_MechanismModel.svg');
 FileID = fopen(SvgPath, 'w', 'n', 'UTF-8');
 assert(FileID >= 0, 'Unable to write the mechanism SVG: %s', SvgPath);
 FileCleanup = onCleanup(@()fclose(FileID));

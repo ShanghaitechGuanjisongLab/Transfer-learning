@@ -20,7 +20,7 @@ sessAU = sessAU(ismember(sessAU.Mouse, miceU), :);
 sessAWU = sessAWU(ismember(sessAWU.Mouse, miceU), :);
 
 stageLabels = ["Naïve Audio", "Learned Audio"];
-stageColors = [TransferLearning.ColorNaiveAudio; TransferLearning.ColorLearned] / 255;
+stageColors = [TransferLearning.ColorNaiveAudioOnly; TransferLearning.ColorLearned] / 255;
 layerLabels = ["MOp2/3", "MOp5"];
 layerFields = ["DivL23", "DivL5"];
 idxT = iFindTimeIndex(1.0);

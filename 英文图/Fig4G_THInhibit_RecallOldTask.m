@@ -1,9 +1,9 @@
-% FigS4F: First light-water block and audio-water recall hit rates.
+% Fig4G: First light-water block and audio-water recall hit rates.
 %
 % First block uses the same light-water learning cohorts as Fig5F.
 % Recall uses AudioWater trials in the Recall phase of AudioLightBaseline and THInhibit.
 %
-% Output: English_FigS4F_THInhibit_RecallOldTask.svg
+% Output: English_Fig4G_THInhibit_RecallOldTask.svg
 
 thisDir = fileparts(mfilename('fullpath'));
 if ~exist('UniExp.DataSet', 'class')
@@ -49,7 +49,7 @@ end
 figScale = 2;
 figW = 2.25;
 figH = 4;
-figureHandle = figure('Color', 'w', 'Name', 'FigS4F first block and recall hit rates');
+figureHandle = figure('Color', 'w', 'Name', 'Fig4G first block and recall hit rates');
 figureHandle.Units = 'centimeters';
 figureHandle.Position(3:4) = [figW figH] * figScale;
 layout = tiledlayout(figureHandle, 2, 1, 'TileSpacing', 'tight', 'Padding', 'compact');
@@ -57,7 +57,7 @@ axesHandles = gobjects(2, 1);
 for metricIndex = 1:2
 	[controlRates, inhibitedRates] = values{metricIndex, :};
 	pValue = TransferLearning.BehaviorSessions.iRanksumSafe(controlRates, inhibitedRates);
-	fprintf('\n=== FigS4F %s ===\n', metricLabels(metricIndex));
+	fprintf('\n=== Fig4G %s ===\n', metricLabels(metricIndex));
 	fprintf('%s n=%d mean=%.3f +/- %.3f | %s n=%d mean=%.3f +/- %.3f | ranksum p = %.4g\n', ...
 		groupLabels(1), numel(controlRates), mean(controlRates), iSEM(controlRates), ...
 		groupLabels(2), numel(inhibitedRates), mean(inhibitedRates), iSEM(inhibitedRates), pValue);
@@ -77,7 +77,7 @@ figureHandle.PaperUnits = 'centimeters';
 figureHandle.PaperSize = [figW * figScale, figH * figScale];
 figureHandle.PaperPosition = [0, 0, figW * figScale, figH * figScale];
 figureHandle.PaperPositionMode = 'manual';
-svgPath = TransferLearning.StandardFigureSvgPath('English_FigS4F_THInhibit_RecallOldTask.svg');
+svgPath = TransferLearning.StandardFigureSvgPath('English_Fig4G_THInhibit_RecallOldTask.svg');
 print(figureHandle, svgPath, '-dsvg');
 fprintf('Wrote: %s\n', svgPath);
 
@@ -94,7 +94,7 @@ legend(axesHandle, 'off');
 
 comparisons = comparisonOptions.MultiCompare;
 if istable(comparisons) && ismember('PText', comparisons.Properties.VariableNames)
-	assert(height(comparisons) == 1, 'FigS4F:UnexpectedComparisons', ...
+	assert(height(comparisons) == 1, 'Fig4G:UnexpectedComparisons', ...
 		'Expected one Control-versus-TH comparison.');
 	pText = comparisons.PText(1);
 	pText.String = TransferLearning.Style.FormatPValueText(pValue);

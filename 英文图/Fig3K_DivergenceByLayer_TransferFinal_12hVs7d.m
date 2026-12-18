@@ -18,7 +18,7 @@ if ~exist('UniExp.DataSet', 'class')
 	end
 end
 
-cohortLabels = ["12 h", "gap 7day"];
+cohortLabels = ["12 h", "Gap 7d"];
 datasets = {TransferLearning.AudioLightBaseline(), TransferLearning.Vacation7()};
 stageLabels = ["Transfer", "Final"];
 stageColorsByCohort = { ...

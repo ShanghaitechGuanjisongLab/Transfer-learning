@@ -22,8 +22,9 @@ classdef(Abstract)TransferLearning
 		ALDelayedBehavior=memoize(@iALDelayedBehavior);
 		LADelayedBehavior=memoize(@iLADelayedBehavior);
 		% 正式图语义色：Catppuccin Mocha 原色，RGB 范围 0-255，绘图时除以 255。
-		% Audio Naive 和 Light Naive 分别用天蓝和玫瑰红；仅表示模态时也沿用各自的色。
+		% Naive AudioOnly 用浅黄；Naive AudioWater 和通用 Audio 模态用天蓝，Naive Light 用玫瑰红。
 		ColorNaiveAudio=[137, 220, 235];
+		ColorNaiveAudioOnly=[249, 226, 175];
 		ColorNaiveLight=[243, 139, 168];
 		% 原任务学会、12 h / 7 d 迁移队列、迁移任务的 Final 阶段。
 		% 若只比较不同队列在 Final 的表现，仍按队列分色。
@@ -38,9 +39,9 @@ classdef(Abstract)TransferLearning
 		ColorHit=[245, 194, 231];
 		ColorMiss=[137, 180, 250];
 		ColorcFos=[116, 199, 236];
-		% 备用色不绑定语义：第一行为原 Reactivated 的 Maroon，第二行为原 Light 的 Yellow。
+		% 备用色不绑定语义：原 Reactivated 的 Maroon。
 		% Reactivated 和 Learned-active 不再设全局专色。
-		ColorSpare=[235, 160, 172; 249, 226, 175];
+		ColorSpare=[235, 160, 172];
 	end
 	methods(Static)
 		function MS=MeanSem(Data,ReduceDimension,ConcatDimension)

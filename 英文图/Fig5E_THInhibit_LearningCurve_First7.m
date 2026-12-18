@@ -4,7 +4,7 @@
 %   逐鼠逐 block 命中率 → 组均值 ± SEM，实心点 + 手绘对称误差棒 + 连线（不画拟合、不加阴影带），
 %   只展示 1–7 个 block；显著性用一条横线跨越 1–7，星号居中放在横线上方。
 %
-% 数据口径与英文图/Fig4G_THInhibit_MetricBars.m / Fig4E 完全一致：
+% 数据口径与图 4G 上排和图 5F 一致：
 %   12 h = BuildIntervalBehaviorCurves() 里 Group=="12h"（全部 12-h 行为队列，含纯行为鼠）
 %   TH   = BuildTHInhibitTrialTable()（成像鼠）+ BuildPOBehaviorTrialTable()（纯行为鼠）
 %   统计 = TransferLearning.Style.TwoWayAnovaGroupPValue（LMM: Response ~ Block + Group + (1|Mouse)），
