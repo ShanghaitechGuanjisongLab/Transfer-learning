@@ -77,7 +77,7 @@ Divergence measures how repeatable the population response is from trial to tria
 
 RH was positively correlated with learning speed in both MOp2/3 and MOp5 (Figure 4C), indicating that RH can capture differences in how quickly mice learned the light–water task.
 
-We next compared RH during light–water learning across the naive, 12h transfer and 7d transfer cohorts within each cortical layer (Figure 4D). RH was higher in the 12h transfer cohort than in the naive cohort, but the difference reached significance only in layer 5. RH was lower in the 7d transfer cohort than in the 12h transfer cohort, although this difference was not significant.
+We next compared RH during light–water learning across the naive, 12h transfer and 7d transfer cohorts within each cortical layer (Figure 4D). Mean RH was higher in the 12h transfer cohort than in the naive cohort in both layers, but the difference was significant only in layer 5. Mean RH was lower in the 7d transfer cohort than in the 12h transfer cohort in both layers, although neither difference was significant. RH did not differ significantly between the naive and 7d transfer cohorts in either layer.
 
 These observations raised a mechanistic question: how does learning generate differences in the responses of individual neurons? Following an experimental–computational strategy that compared recurrent-network activity with neural population recordings during motor adaptation (Feulner et al., 2025), we used a recurrent network to examine how learning could reshape synaptic connectivity and generate response heterogeneity.
 
