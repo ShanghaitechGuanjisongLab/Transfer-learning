@@ -5,7 +5,7 @@
 %   这里只展示 1–7 个 block，便于和 Fig1 的 block 窗口对齐。
 %
 % 配色（最新 Catppuccin）：
-%   Control = #8C8C8C 中性灰；cFos = ColorcFos #B4BEFE（×0.65 压暗版，白底可读）
+%   Control = #8C8C8C 中性灰；cFos = ColorcFos ×0.65（压暗以提高白底可读性）
 %
 % 输出（SVG）：
 %   English_Fig5B_cFos_LearningCurve.svg
