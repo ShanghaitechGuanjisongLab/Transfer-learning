@@ -10,7 +10,7 @@ Temporal continuity of ensemble reactivation gates cross-modal transfer
 | 3 | Learning installs a cued population code that the transfer cue reads out through reactivated neurons | Fig 2A–F | The cue-state decoder gains strength with learning and its weights sit on reactivated cells |
 | 4 | Trial-to-trial divergence links reactivation and early performance | Fig 3A–I (+ S4C) | Stronger ensemble reactivation accompanies lower divergence in the first transfer block, and lower divergence correlates with higher hit rates |
 | 5 | Layer 5 response heterogeneity correlates with learning speed | Fig 4A–D (+ S4A, S4B) | Heterogeneity correlates with learning speed; MOp2/3 reactivation also shows a positive association, whereas divergence is not significantly related |
-| 6 | Connection Weight variability generates heterogeneity and speeds transfer (model) | Fig 4E–I | A sparse recurrent network reproduces the heterogeneity–learning link |
+| 6 | Connection Weight variability generates heterogeneity and speeds transfer (model) | Fig 4E–J | A sparse recurrent network reproduces the heterogeneity–learning link |
 | 7 | Inhibition of the learned audio–water ensemble impairs early light–water performance | Fig 5A–C | cFos-targeted inhibition impairs early light–water performance |
 | 8 | Thalamic inhibition lowers heterogeneity and slows learning | Fig 5D–J | Thalamic inhibition leaves reactivation and early performance statistically unchanged (underpowered) but flattens L5 heterogeneity; a teaching-signal model reproduces the effect |
 | 9 | A layer-specific framework for cross-modal transfer | Fig 5K | Reactivation in L2/3 and heterogeneity in L5 are the two factors that jointly determine transfer |
@@ -65,7 +65,7 @@ Although all three cohorts were performing the light–water task for the first 
 
 In both transfer cohorts, divergence was lower in the first Final block than in the first Transfer block in both layers (Figure 3H).
 
-To assess the contribution of learned-active neurons to this population measure, we recalculated divergence on the same light–water trials in the 12h cohort after excluding these neurons from the analysis. Divergence increased (Figure 3D). The observed increases exceeded those obtained by randomly excluding the same number of neurons per mouse, suggesting that learned-active neurons contributed to more consistent population responses across transfer trials.
+To assess how learned-active neurons contributed to response consistency, we recalculated divergence after excluding these neurons from the first light–water block in the 12h cohort. On the same trials, divergence increased in both layers 2/3 and 5 when we excluded these neurons (Figure 3D).
 
 Mice with higher reactivation rates also had higher hit rates in the first transfer block (Figure 1K). Lower divergence accompanied higher hit rates across blocks of both initial light–water learning and light–water transfer in the 12h cohort, analysed separately (Figure 3I). The same inverse relationship was observed across blocks of audio–water learning (Figure S4C). Thus, the association between lower trial-to-trial divergence and better performance was present in both initial cue learning and cross-modal transfer, supporting divergence as a reproducible population-level correlate of cue-guided learning.
 
@@ -77,7 +77,7 @@ Divergence measures how repeatable the population response is from trial to tria
 
 RH was positively correlated with learning speed in both MOp2/3 and MOp5 (Figure 4C), indicating that RH can capture differences in how quickly mice learned the light–water task.
 
-We next compared RH during light–water learning in mice learning the task for the first time and mice transferred after 12h. RH was higher in the transfer group than in the naive group, although the difference reached significance only in layer 5 (Figure 4D, top). This pattern suggests that differences among layer 5 responses may play a greater role in the increase in learning speed after transfer. RH was also lower in the 7d transfer group than in the 12h group, although this difference was not significant (Figure 4D, bottom), consistent with the absence of a significant difference in learning speed between these cohorts.
+We next compared RH during light–water learning across the naive, 12h transfer and 7d transfer cohorts within each cortical layer (Figure 4D). RH was higher in the 12h transfer cohort than in the naive cohort, but the difference reached significance only in layer 5. RH was lower in the 7d transfer cohort than in the 12h transfer cohort, although this difference was not significant.
 
 These observations raised a mechanistic question: how does learning generate differences in the responses of individual neurons? Following an experimental–computational strategy that compared recurrent-network activity with neural population recordings during motor adaptation (Feulner et al., 2025), we used a recurrent network to examine how learning could reshape synaptic connectivity and generate response heterogeneity.
 
@@ -104,7 +104,7 @@ We injected AAV2/9-hSyn-hM4D(Gi)-mCherry-WPRE bilaterally into a region of the p
 
 The injection sites showed hM4D(Gi)-mCherry expression in the posterior thalamus and GCaMP6f expression in MOp, confirming the anatomical basis of the manipulation (Figure S4E). In the previously learned audio–water task, recall performance did not differ between thalamus-inhibited and control mice (Figure S4F). Thus, the effect of thalamic inhibition was detected during acquisition of the new light–water association rather than during performance of the established auditory task.
 
-The reduction in learning speed after thalamic inhibition was accompanied by lower RH in layer 5, with no significant RH difference in layer 2/3 (Figure 5G).In the earlier comparison with the 12h transfer cohort, naive cohort likewise showed significantly lower RH only in layer 5 (Figure 4D, upper). Together, these findings point to MOp layer 5 as a candidate site through which prior experience may increase learning speed during transfer.
+The reduction in learning speed after thalamic inhibition was accompanied by lower RH in layer 5, with no significant RH difference in layer 2/3 (Figure 5G). Layer 5 was also the only layer in which RH differed significantly between the naive and 12h transfer cohorts (Figure 4D). Together, these findings point to MOp layer 5 as a candidate site through which prior experience may increase learning speed during transfer.
 
 To model the slower learning observed after thalamic inhibition, we halved the teaching signal during Cue B training (Figure 5H). Networks receiving the reduced teaching signal had similar first-block hit rates to control networks but learned Cue B more slowly (Figure 5I). The reduction in RH was evident in both excitatory and inhibitory units in layer 5. Neither population in layer 2/3 showed a significant difference (Figure 5J). This layer-specific pattern was consistent with the reduction in layer 5 RH observed after thalamic inhibition in mice (Figure 5G).
 
