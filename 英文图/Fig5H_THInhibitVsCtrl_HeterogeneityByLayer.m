@@ -67,7 +67,7 @@ end
 %% ---------- 绘图：单面板，横轴为层，图例为组 ----------
 f = figure('Color', 'w', 'Name', 'English Fig5H TH inhibition response heterogeneity by layer');
 f.Units = 'centimeters';
-f.Position(3:4) = [6, 8];
+f.Position(3:4) = [5, 7.5];
 
 dataTable = cell2table(dataCell, 'VariableNames', cellstr(groupKeys), ...
 	'RowNames', cellstr(layerLabels));
@@ -83,10 +83,9 @@ iStyleBars(ax, barHandles, errorBars, groupColors);
 iOverridePText(optional, pLayers);
 legendHandle = optional.Legend;
 legendHandle.String = cellstr(groupLabels);
-legendHandle.Location = 'southoutside';
-legendHandle.Orientation="horizontal";
+legendHandle.Location = 'northoutside';
+legendHandle.Orientation="vertical";
 legendHandle.Box = 'off';
-xlabel(ax, 'Layer');
 ylabel(ax, 'Response heterogeneity');
 title(ax, '💡💧 Transfer');
 box(ax, 'off');

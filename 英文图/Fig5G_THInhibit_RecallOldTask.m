@@ -64,7 +64,7 @@ ColorTable = array2table(groupColors, VariableNames={'R', 'G', 'B'}, RowNames=ce
 %% 
 
 figureHandle = figure(Color='w', Name='Fig5G first block and recall hit rates', Units='centimeters');
-figureHandle.Position(3:4) = [6, 8];
+figureHandle.Position(3:4) = [5, 8];
 [~, comparisonOptions, bars, errorBars] = UniExp.BarScatterCompare(HitRates, table(GroupPair), ColorTable, gca, UniExp.Flags.IndividualErrorbars, AsteriskThreshold=0.05);
 comparisons = comparisonOptions.MultiCompare;
 assert(isequal(comparisons.Metric, GroupPair.Metric) && isequal(comparisons.Group, GroupPair.Group), 'Fig5G:UnexpectedComparisons', '比较顺序与各指标的组间秩和检验不一致。');
@@ -79,7 +79,7 @@ for groupIndex = 1:numel(bars)
 end
 LegendHandle = comparisonOptions.Legend;
 LegendHandle.String = cellstr(groupLabels);
-LegendHandle.Location = 'southoutside';
+LegendHandle.Location = 'northoutside';
 LegendHandle.Orientation = 'vertical';
 LegendHandle.Box = 'off';
 ylabel('Hit rate');
