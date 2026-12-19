@@ -60,7 +60,7 @@ for m = 1:3
 		gLabel(2), mean(V{m}{2}(isfinite(V{m}{2}))), iSEM(V{m}{2}), nnz(isfinite(V{m}{2})), P(m));
 end
 
-%% ---------- 画图（版式与 Fig4G 一致）----------
+%% ---------- 画图：学习速度与达标块数 ----------
 %上 = Sigmoid slope，下 = Blocks to 50%；First block 见图 4G 上排
 pairCols = [TransferLearning.Color12h; TransferLearning.ColorTH] / 255;   %#FAB387 / #CBA6F7
 figScale = 2;

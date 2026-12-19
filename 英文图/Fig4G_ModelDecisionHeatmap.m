@@ -1,6 +1,6 @@
-% 英文图4H：RNN模拟Naive CueA、Naive CueB、Transfer CueB的L5响应热图。
+% 英文图4G：RNN模拟Naive CueA、Naive CueB、Transfer CueB的L5响应热图。
 
-svgName = 'English_Fig4H_ModelFirstFormalUnitDecisionHeatmap.svg';
+svgName = 'English_Fig4G_ModelFirstFormalUnitDecisionHeatmap.svg';
 if ~exist('TransferLearning', 'class')
 	thisFile = mfilename('fullpath');
 	thisDir = fileparts(thisFile);
@@ -45,10 +45,10 @@ end
 svgPath = TransferLearning.ExportStandardFigure(fig, 2, svgName);
 fprintf('Wrote: %s\n', svgPath);
 
-assignin('base', 'Fig4H_ModelDecisionHeatmapData', HeatmapData);
-assignin('base', 'Fig4H_ModelDecisionHeatmapRunInfo', RunInfo);
-assignin('base', 'Fig4H_ModelDecisionHeatmapPlotData', PlotData);
-assignin('base', 'Fig4H_ModelDecisionHeatmapSvgPath', svgPath);
+assignin('base', 'Fig4G_ModelDecisionHeatmapData', HeatmapData);
+assignin('base', 'Fig4G_ModelDecisionHeatmapRunInfo', RunInfo);
+assignin('base', 'Fig4G_ModelDecisionHeatmapPlotData', PlotData);
+assignin('base', 'Fig4G_ModelDecisionHeatmapSvgPath', svgPath);
 
 function HeatmapData = iBuildThreeColumnFullCellHeatmapData(PretrainFullCellHeatmapData, FormalFullCellHeatmapData)
 HeatmapData = FormalFullCellHeatmapData;
