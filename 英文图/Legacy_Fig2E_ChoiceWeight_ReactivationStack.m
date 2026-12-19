@@ -1,4 +1,4 @@
-% 英文图2E：learned-active细胞的base/cued cue解码权重及reactivated子群堆叠直方图。
+% 旧版图2E：learned-active细胞的解码权重堆叠直方图，不属于当前正式图2。
 % 左为AudioLightBaseline，右为Vacation7；两者均使用名义cue前后各1 s、训练窗两端各扩展250 ms的Learned声水LASSO缓存。
 % 负系数支持base判别，正系数支持cued判别；零系数画在以0为中心的分箱，不归入任一权重组。
 % 两个堆叠分组用深浅灰区分，不占用全局语义色。
