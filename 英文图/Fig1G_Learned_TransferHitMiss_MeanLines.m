@@ -1,8 +1,5 @@
 % Fig1G：声水学会、光水迁移命中/错失三条均值线（原 Fig1J，面板重编号后为 1G）
-%   样式：无坐标轴（无底线/刻度/y 轴），仅保留 0 s / 1 s 事件虚线（只跨数据区）+ emoji；
-%         基线左上方 0.5 z / 0.5 s 反 L 比例尺；
-%         标题左上角左对齐；图例单独绘制在右侧，最下一行与事件 emoji 行对齐。
-%   导出：30 × 20 mm（宽 × 高，参考 1gsample.svg）。
+% 曲线、事件线、标题和图例使用同一个自动布局的坐标区。
 
 if ~exist('UniExp.DataSet', 'class')
 	thisFile = mfilename('fullpath');
@@ -72,7 +69,7 @@ for iL = 1:3
 	E(:, iL) = std(D, 0, 1, 'omitnan')' / sqrt(nCells);
 end
 
-%% cue+1 s 统计检验
+% cue+1 s 统计检验
 % 细胞层面的配对检验（伪重复，仅供参照）与逐鼠检验（每鼠取该鼠细胞均值，
 % 跨鼠配对 Wilcoxon，与 Fig1I 同口径，作为图中标注）
 cellUIDAll = uint64(S.CellUID);
@@ -116,96 +113,37 @@ fprintf('  LMM（鼠随机截距，作图标注）：p = %.4g\n', pHitMiss);
 fprintf('  逐鼠（n=%d 鼠，配对 signrank）：p = %.4g\n', nnz(okM), pMouse);
 fprintf('  细胞层面（n=%d 细胞，伪重复，仅参照）：p = %.4g\n', nnz(okPair), pCell);
 %% 绘图
-f = figure('Color', 'w', 'Name', 'English Fig1G Learned Transfer Hit Miss mean lines');
-f.Units = 'centimeters';
-f.Position(3:4) = [3.0, 2.0];
-f.PaperUnits = 'centimeters';
-f.PaperSize = [3.0, 2.0];
-f.PaperPosition = [0, 0, 3.0, 2.0];
-f.PaperPositionMode = 'manual';
-
-axPos = [0.095 0.055 0.560 0.870];
-Ax = axes(f, 'Position', axPos);
-hold(Ax, 'on');
-
+Figure = figure(Color='w', Name='English Fig1G Learned Transfer Hit Miss mean lines', Units='centimeters');
+Figure.Position(3:4) = [8.7, 5.8];
 lineColors = [TransferLearning.ColorLearned; TransferLearning.ColorHit; TransferLearning.ColorMiss] / 255;
-
 Patches = MATLAB.Graphics.MultiShadowedLines(Y, E, 0.2, X=repmat(xsPlot(:), 1, 3), EdgeColors=lineColors);
 
-% 事件虚线（0 s cue / 1 s 给水）：只跨数据区，不延伸到标题 / emoji 区
-% 固定纵轴：曲线占中上部，上方留标题、下方留事件 emoji 行
-yl = [-1.20 4.40];
-ylim(Ax, yl);
-xlim(Ax, [-1 3]);
-yDash = [min(Y(:) - E(:)) - 0.12, max(Y(:) + E(:)) + 0.12];
-TransferLearning.Style.PlotCueAndWaterDashes(Ax, yDash);
+hold on;
+xline(0, '--',  Color=[0.35 0.35 0.35], HandleVisibility='off');
+xline(1, '--',  Color=[0.80 0.20 0.15], HandleVisibility='off');
+Ax=gca;
+Ax.YAxis.Visible=false;
+Ax.XColor='none';
+Ax.XAxis.TickLabelColor=[0,0,0];
+xticks(Ax,[0,1]);
+xticklabels(Ax,["🔊/💡","💧"]);
 
-%% 显著性标记：黑色短竖线跨于 Hit / Miss 两线之间，位置在 cue+1 s 之后一个采样点
+%显著性标记：黑色短竖线跨于 Hit / Miss 两线之间，位置在 cue+1 s 之后一个采样点
 posAnn = min(pos1s + 1, numel(xsPlot));
-iBracket(Ax, xsPlot(posAnn), Y(posAnn, 2), Y(posAnn, 3), iStars(pHitMiss), 0.07);
-
-% 只保留事件 emoji：底部横线 / 刻度 / y 轴全部去掉
-Ax.XAxis.Visible = 'off';
-Ax.YAxis.Visible = 'off';
-Ax.Box = 'off';
-Ax.TickLength = [0 0];
-
-% cue / 给水 emoji（画在轴线下方）
-yEm = -1.02;
-hEmoji = gobjects(1, 2);
-hEmoji(1) = text(Ax, 0, yEm, "🔊/💡", 'FontName', 'Segoe UI Emoji', 'FontSize', 6, ...
-	'HorizontalAlignment', 'center', 'VerticalAlignment', 'middle', 'Clipping', 'off');
-hEmoji(2) = text(Ax, 1, yEm, "💧", 'FontName', 'Segoe UI Emoji', 'FontSize', 6, ...
-	'HorizontalAlignment', 'center', 'VerticalAlignment', 'middle', 'Clipping', 'off');
-
-% 比例尺：基线上方、cue 虚线左侧（0.5 s 从轴左边界外起画，Clipping 关闭）
-iScaleBar(Ax, -1.58, 1.05, 0.5, 0.5);
-
-% 图例单独画在一个不显示的坐标区里（不用 eastoutside，否则会压缩绘图区）
-lgPos = [0.660 0.150 0.350 0.420];
-axLg = axes(f, 'Position', lgPos, 'Visible', 'off', 'XLim', [0 1], 'YLim', [0 1]);
-hold(axLg, 'on');
-lgY = [0.85 0.52 0.19];
-lgNames = ["🔊 Learned", "💡 Hit", "💡 Miss"];
-for iLg = 1:3
-	plot(axLg, [0.01 0.20], [lgY(iLg) lgY(iLg)], '-', 'Color', lineColors(iLg, :), ...
-		'LineWidth', 1, 'Clipping', 'off');
-	text(axLg, 0.24, lgY(iLg), lgNames(iLg), 'FontSize', 6, 'FontName', 'Segoe UI Emoji', ...
-		'Color', [0.15 0.15 0.15], 'HorizontalAlignment', 'left', 'VerticalAlignment', 'middle');
+iBracket(xsPlot(posAnn), Y(posAnn, 2), Y(posAnn, 3), iStars(pHitMiss), 0.07);
+title('🔊💧 learned active cells', FontWeight='normal');
+LegendLines = gobjects(1, size(lineColors, 1));
+for LineIndex = 1:size(lineColors, 1)
+	LegendLines(LineIndex) = plot(NaN, NaN, '-', Color=lineColors(LineIndex, :), LineWidth=1);
 end
-% 标题：左上角左对齐（放在全图坐标里，不用 axes title）
-axT = axes(f, 'Position', [0 0 1 1], 'Visible', 'off', 'XLim', [0 1], 'YLim', [0 1]);
-hold(axT, 'on');
-text(axT, 0.062, 0.925, '🔊💧 learned active cells', 'FontName', 'Segoe UI Emoji', ...
-	'FontSize', 6, 'Color', [0.10 0.10 0.10], ...
-	'HorizontalAlignment', 'left', 'VerticalAlignment', 'middle');
+L=legend(LegendLines, ["🔊 Learned", "💡 Hit", "💡 Miss"], Box='off');
+L.Position(1:2)=[0.8,0.05];
 
-% 先套统一样式，再把图例最下面一行对齐到 emoji 行
-TransferLearning.Style.ApplyStandardFigureStyle(f, 1);
-drawnow;
-pAx = Ax.Position;
-eEm = hEmoji(1).Extent;                                                 % data 单位
-yEmData = eEm(2) + eEm(4) / 2;                                          % emoji 行中心
-yEmFig = pAx(2) + (yEmData - yl(1)) / (yl(2) - yl(1)) * pAx(4);
-axLg.Position = [lgPos(1), yEmFig - lgY(3) * lgPos(4), lgPos(3), lgPos(4)];
+box off;
+SB=MATLAB.Graphics.ScaleBar([-1,1,0.5,0.5],Ax,XUnit='s',YUnit='z');
 
-svgPath = TransferLearning.StandardFigureSvgPath('English_Fig1G_Learned_TransferHitMiss_MeanLines.svg');
-print(f, svgPath, '-dsvg');
+svgPath = TransferLearning.ExportStandardFigure(Figure, 3, 'English_Fig1G_Learned_TransferHitMiss_MeanLines.svg');
 fprintf('Wrote: %s\n', svgPath);
-
-function iScaleBar(ax, x0, y0, tLen, zLen)
-% 左下角的「反 L」比例尺：横 = 时间，纵 = z
-col = [0.25 0.25 0.25];
-plot(ax, [x0, x0 + tLen], [y0, y0], '-', 'Color', col, 'LineWidth', 0.75, ...
-	'Clipping', 'off', 'HandleVisibility', 'off');
-plot(ax, [x0 + tLen, x0 + tLen], [y0, y0 + zLen], '-', 'Color', col, 'LineWidth', 0.75, ...
-	'Clipping', 'off', 'HandleVisibility', 'off');
-text(ax, x0 + tLen, y0 + zLen, sprintf('%gz', zLen), 'FontSize', 6, 'Color', col, ...
-	'HorizontalAlignment', 'center', 'VerticalAlignment', 'bottom', 'Clipping', 'off');
-% 0.5 s：横线下方、与横线左端对齐
-text(ax, x0, y0 - 0.55, sprintf('%g s', tLen), 'FontSize', 6, 'Color', col, ...
-	'HorizontalAlignment', 'left', 'VerticalAlignment', 'middle', 'Clipping', 'off');
-end
 
 function X = iGetNtats3D(S)
 if istable(S)
@@ -240,17 +178,15 @@ end
 ok = isfinite(d) && (d <= tolSec);
 end
 
-function iBracket(ax, x, y1, y2, txt, capW)
+function iBracket(x, y1, y2, txt, capW)
 % 两线之间的黑色短竖线（无横帽，长度取两线间距的 60%）+ 右侧星号
 col = [0 0 0];
 lo = min(y1, y2);
 hi = max(y1, y2);
 mid = (lo + hi) / 2;
 halfH = 0.30 * (hi - lo);
-plot(ax, [x x], [mid - halfH, mid + halfH], '-', 'Color', col, 'LineWidth', 0.6, ...
-	'Clipping', 'off', 'HandleVisibility', 'off');
-text(ax, x + capW * 0.8, mid, txt, 'FontSize', 6, 'Color', col, ...
-	'HorizontalAlignment', 'left', 'VerticalAlignment', 'middle', 'Clipping', 'off');
+plot([x x], [mid - halfH, mid + halfH], '-', Color=col, LineWidth=0.6, Clipping='off', HandleVisibility='off');
+text(x + capW * 0.8, mid, txt, FontSize=6, Color=col, HorizontalAlignment='left', VerticalAlignment='middle', Clipping='off');
 end
 
 function s = iStars(p)
