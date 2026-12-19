@@ -2,7 +2,7 @@
 %   逐鼠一个值 + 单向 SEM 误差棒 + 秩和检验（两柱对比，口径同 Fig1 柱图）。
 %
 % 配色（最新 Catppuccin）：
-%   Control = #8C8C8C 中性灰；cFos = ColorcFos #B4BEFE（柱用浅色）
+%   Control = #8C8C8C 中性灰；cFos 柱使用 ColorcFos 原色
 %
 % 输出（SVG）：
 %   English_Fig5C_cFos_BlocksTo50.svg

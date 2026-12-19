@@ -14,8 +14,8 @@ end
 BoxFill = '#FFE0C2';
 Ink = '#231815';
 Gray = '#6E6A86';
-% 与 Fig5B/5C 一致：实验组 = ColorcFos ×0.65，对照组 = #8C8C8C
-ExpColor = '#757BA5';
+% 实验组与 Fig5B 曲线同色，对照组沿用中性灰。
+ExpColor = sprintf('#%02X%02X%02X', round(TransferLearning.ColorcFos * 0.65));
 CtrlColor = '#8C8C8C';
 
 % 三列 / 两行的几何位置（单位 0.1 mm）

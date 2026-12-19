@@ -38,7 +38,7 @@ fprintf('learned-active cells: 12 h=%d  7 d=%d\n', ...
 	sum(RV7.NLearnedActive23 + RV7.NLearnedActive5, 'omitnan'));
 
 %% 绘图：BarScatterCompare + Graphics.PLine
-f = figure('Color', 'w', 'Name', 'English Fig1J Reactivation 12h vs 7d');
+f = figure('Color', 'w', 'Name', 'English Fig1J Reactivation Transfer vs Gap7d');
 f.Units = 'centimeters';
 f.Position(3:4) = [5,6];
 hold on;
@@ -46,7 +46,7 @@ ax = gca;
 
 vals = {p12, p7d};
 cols = [TransferLearning.Color12h; TransferLearning.Color7d] / 255;
-labels = ["12h", "7d"];
+labels = ["Transfer", "Gap7d"];
 
 [~, ~, Bars, ErrorBars] = UniExp.BarScatterCompare(vals, UniExp.Flags.empty, UniExp.Flags.empty, ax, UniExp.Flags.IndividualErrorbars);
 iApplySemanticColors(Bars, ErrorBars, cols);
@@ -58,7 +58,7 @@ end
 ax.XTick = 1:2;
 ax.XTickLabel = cellstr(labels);
 ylabel(ax, 'Reactivation');
-title('💡💧12 h vs 7 d');
+title('💡💧Transfer vs Gap7d');
 box(ax, 'off');
 iDrawScatterPLines(ScatterHandles, pv);
 

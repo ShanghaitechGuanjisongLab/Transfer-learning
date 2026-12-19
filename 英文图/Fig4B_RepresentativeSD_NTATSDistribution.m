@@ -262,7 +262,7 @@ ax = axes(fh);
 hold(ax, 'on');
 
 histogram(ax, v, binEdges, 'Normalization', 'probability', ...
-	'FaceColor', TransferLearning.TransferColor, 'EdgeColor', 'none');
+	'FaceColor', TransferLearning.Color12h / 255, 'EdgeColor', 'none');
 
 xlim(ax, [-1, 1]);
 ax.XTick = [-1, 0, 1];

@@ -1,22 +1,22 @@
-% English Fig5J: model response heterogeneity during formal Cue B learning,
+% English Fig5K: model response heterogeneity during formal Cue B learning,
 % Normal (Transfer condition) vs simulated TH inhibition (THOff condition,
 % reduced TeachingSignalScale), by layer and neuron type. Caliber copied from
 % Chinese Fig63E; P-values overridden as rank-sum per pair (English-figure
-% caliber, same as Fig5D). Data: shared model cache top-level Heterogeneity
+% caliber, same as Fig5H). Data: shared model cache top-level Heterogeneity
 % (per-mouse mean across-cell SD of cue response; L23E/L23I/L5E/L5I;
 % n = 50 simulated mice per group).
 %
 % Claim: simulated thalamic inhibition lowers response heterogeneity,
-% reproducing the in-vivo TH-inhibition result (Figure 4D).
+% reproducing the in-vivo TH-inhibition result (Figure 5H).
 %
 % Outputs (SVG):
-%   - English_Fig5J_ModelLayerNeuronTypeHeterogeneityTH.svg
+%   - English_Fig5K_ModelLayerNeuronTypeHeterogeneityTH.svg
 %
 % Execution (hard requirement):
 % - Keep this file as a script (do NOT convert to function).
 % - Open in MATLAB Editor and Run/F5.
 
-svgName = "English_Fig5J_ModelLayerNeuronTypeHeterogeneityTH.svg";
+svgName = "English_Fig5K_ModelLayerNeuronTypeHeterogeneityTH.svg";
 
 thisDir = fileparts(mfilename('fullpath'));
 if ~exist('TransferLearning', 'class')
@@ -38,14 +38,14 @@ groupColors = [TransferLearning.Color12h; TransferLearning.ColorTH] / 255;
 %% 
 
 % 规范：两行 bar tile 可选放大 ×2（同中文 63E）；高 8 cm，宽 9 cm；legend 挂 Layout 北侧
-fig = figure('Color', 'w', 'Name', 'English Fig5J model Normal TH heterogeneity');
+fig = figure('Color', 'w', 'Name', 'English Fig5K model Normal TH heterogeneity');
 fig.Units = 'centimeters';
 fig.Position(3:4) = [10, 8];
 
 tileLayout = tiledlayout(fig, 2, 1, 'TileSpacing', 'tight', 'Padding', 'tight');
 summaryCells = cell(numel(layerNames), 1);
 optionalCells = cell(numel(layerNames), 1);
-fprintf('=== English Fig5J model Normal vs TH-inhibited heterogeneity ===\n');
+fprintf('=== English Fig5K model Normal vs TH-inhibited heterogeneity ===\n');
 for layerIndex = 1:numel(layerNames)
 	layerName = layerNames(layerIndex);
 	ax = nexttile(tileLayout, layerIndex);

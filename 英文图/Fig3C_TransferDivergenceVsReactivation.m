@@ -27,7 +27,7 @@ CohortColor = TransferLearning.Color12h / 255;
 
 f = figure('Color', 'w', 'Name', 'English Fig3 transfer divergence vs reactivation');
 f.Units = 'centimeters';
-f.Position(3:4) = [2.5, 4.5];
+f.Position(3:4) = [2.5, 4];
 Stats = table("All", nan, nan, nan, 'VariableNames', {'Panel','Rho','PValue','N'});
 
 x = double(M.Divergence);

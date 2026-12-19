@@ -1,4 +1,4 @@
-% English Fig5I: model-simulated Normal (Transfer) vs TH-inhibited learning
+% English Fig5J: model-simulated Normal (Transfer) vs TH-inhibited learning
 % curve with group-level sigmoid fits. Caliber copied from Chinese Fig63D: same
 % shared model data, Transfer condition = Normal, THOff condition = simulated
 % thalamic inhibition (TeachingSignalScale reduced). Group-level sigmoid fits +
@@ -6,16 +6,16 @@
 % ANOVA group effect over blocks 1-7.
 %
 % Claim: simulated thalamic inhibition lowers the learning slope, reproducing
-% the in-vivo TH-inhibition result (Figure 4C).
+% the in-vivo TH-inhibition result (Figure 5F).
 %
 % Outputs (SVG):
-%   - English_Fig5I_ModelNormalTHInhibitedLearningCurve.svg   (legend -> Scale = 2)
+%   - English_Fig5J_ModelNormalTHInhibitedLearningCurve.svg   (legend -> Scale = 2)
 %
 % Execution (hard requirement):
 % - Keep this file as a script (do NOT convert to function).
 % - Open in MATLAB Editor and Run/F5.
 
-svgName = "English_Fig5I_ModelNormalTHInhibitedLearningCurve.svg";
+svgName = "English_Fig5J_ModelNormalTHInhibitedLearningCurve.svg";
 
 thisDir = fileparts(mfilename('fullpath'));
 if ~exist('TransferLearning', 'class')
@@ -44,7 +44,7 @@ groupP7 = TransferLearning.Style.TwoWayAnovaGroupPValue(anovaTable7, 'Performanc
 
 % ---------- figure ----------
 % 规范：基础高 4 cm；有 legend 放大 ×2 → 8 cm；宽 12 cm（同 Fig5B/4C 英文样式）
-f = figure('Color', 'w', 'Name', 'English Fig5I model Normal TH sigmoid');
+f = figure('Color', 'w', 'Name', 'English Fig5J model Normal TH sigmoid');
 f.Units = 'centimeters';
 f.Position(3:4) = [8, 8];
 hold on;

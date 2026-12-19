@@ -28,7 +28,7 @@ kSigma = 3;
 
 %% --- 计数与几何：两个队列 ---
 DatasetList = {TransferLearning.AudioLightBaseline(), TransferLearning.Vacation7()};
-CohortLabels = ["12 h", "7 d"];
+CohortLabels = ["Transfer", "Gap7d"];
 VennData = cell(2, 1);
 SummaryRows = cell(2, 1);
 for CohortIndex = 1:2
@@ -41,7 +41,7 @@ end
 %% --- draw：1×2 tiledlayout ---
 figWCm = 7.0;
 figHCm = 4.0;
-f = figure('Color', 'w', 'Name', 'Fig1F Cell Venn (12 h vs 7 d)');
+f = figure('Color', 'w', 'Name', 'Fig1F Cell Venn (Transfer vs Gap7d)');
 f.Units = 'centimeters';
 f.Position(3:4) = [figWCm, figHCm];
 
@@ -133,11 +133,13 @@ V = struct('nAll', nAll, 'nA', nA, 'nB', nB, 'nAB', nAB, ...
 end
 
 function iVennDraw(ax, V)
-colA = [0.16 0.52 0.85];
-colB = [0.96 0.64 0.09];
+AudioColor = TransferLearning.ColorNaiveAudio / 255;
+LightColor = TransferLearning.ColorNaiveLight / 255;
+colA = TransferLearning.DarkenColor(AudioColor, 0.5);
+colB = TransferLearning.DarkenColor(LightColor, 0.5);
 colAB = [0.42 0.24 0.55];
-fillA = [0.84 0.91 0.97];
-fillB = [0.99 0.91 0.80];
+fillA = 0.8 + 0.2 * AudioColor;
+fillB = 0.8 + 0.2 * LightColor;
 edgeAll = [0.25 0.25 0.25];
 
 th = linspace(0, 2 * pi, 400);

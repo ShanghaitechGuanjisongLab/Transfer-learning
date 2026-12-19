@@ -8,7 +8,7 @@ PostMask = Time >= 0 & Time <= TestDuration;
 TrainKeys = ["NaiveAudioOnly", "LearnedAudioWater"];
 TestKeys = ["NaiveAudioOnly", "LearnedAudioWater", "Transfer12hLightWater", "Transfer7dLightWater"];
 RowSpecs = ["Naive", "AudioOnly", "Naive 🔊"; "Learned", "AudioWater", "Learned 🔊💧"];
-ColumnLabels = ["Naive 🔊", "Learned 🔊💧", "12 h 💡💧", "7 d 💡💧"];
+ColumnLabels = ["Naive 🔊", "Learned 🔊💧", "Transfer 💡💧", "Gap7d 💡💧"];
 DisplayedColumns = 2:4;
 RowStats = cell(2, 1);
 Summary = table();
@@ -16,6 +16,8 @@ PerMouse = table();
 for Row = 1:2
 	Curves = cell(1, 4);
 	ShuffleCurves = cell(1, 4);
+	ShuffleLowerCurves = cell(1, 4);
+	ShuffleUpperCurves = cell(1, 4);
 	MouseNames = cell(1, 4);
 	Accuracies = cell(1, 4);
 	for Column = 1:4
@@ -27,6 +29,8 @@ for Row = 1:2
 		NMice = numel(Selected);
 		Values = nan(NMice, numel(Time));
 		MouseShuffleCurves = nan(NMice, numel(Time));
+		MouseShuffleLower = nan(NMice, numel(Time));
+		MouseShuffleUpper = nan(NMice, numel(Time));
 		NullDelta = nan(S.NPermutation, NMice);
 		Delta = nan(NMice, 1);
 		Accuracy = nan(NMice, 1);
@@ -49,6 +53,8 @@ for Row = 1:2
 			end
 			Values(MouseIndex, :) = Curve;
 			MouseShuffleCurves(MouseIndex, :) = mean(NullCurve, 1);
+			MouseShuffleLower(MouseIndex, :) = prctile(NullCurve, 2.5, 1);
+			MouseShuffleUpper(MouseIndex, :) = prctile(NullCurve, 97.5, 1);
 			Mice(MouseIndex) = string(Result.Mouse);
 			Delta(MouseIndex) = mean(Curve(PostMask)) - mean(Curve(PreMask));
 			NullDelta(:, MouseIndex) = mean(NullCurve(:, PostMask), 2) - mean(NullCurve(:, PreMask), 2);
@@ -67,12 +73,14 @@ for Row = 1:2
 		Summary = [Summary; table(Row, Column, TrainKeys(Row), TestKeys(Column), IsOOF, NMice, mean(Delta), std(Delta) / sqrt(NMice), mean(NullDelta, 'all'), P, 'VariableNames', {'TrainRow', 'TestColumn', 'Training', 'Test', 'IsOOF', 'N', 'MeanDelta', 'SEMDelta', 'ShuffleMeanDelta', 'PValue'})];
 		Curves{Column} = Values;
 		ShuffleCurves{Column} = mean(MouseShuffleCurves, 1);
+		ShuffleLowerCurves{Column} = mean(MouseShuffleLower, 1);
+		ShuffleUpperCurves{Column} = mean(MouseShuffleUpper, 1);
 		MouseNames{Column} = Mice;
 		Accuracies{Column} = Accuracy;
 	end
 	MeanCurves = cellfun(@(Values) mean(Values, 1), Curves, 'UniformOutput', false);
 	SEMCurves = cellfun(@(Values) std(Values, 0, 1) / sqrt(size(Values, 1)), Curves, 'UniformOutput', false);
-	RowStats{Row} = struct('trainPhase', RowSpecs(Row, 1), 'trainStimulus', RowSpecs(Row, 2), 'curves', {Curves}, 'mouseNames', {MouseNames}, 'accuracy', {Accuracies}, 'MeanCurves', {MeanCurves}, 'SEMCurves', {SEMCurves}, 'ShuffleMeanCurves', {ShuffleCurves});
+	RowStats{Row} = struct('trainPhase', RowSpecs(Row, 1), 'trainStimulus', RowSpecs(Row, 2), 'curves', {Curves}, 'mouseNames', {MouseNames}, 'accuracy', {Accuracies}, 'MeanCurves', {MeanCurves}, 'SEMCurves', {SEMCurves}, 'ShuffleMeanCurves', {ShuffleCurves}, 'ShuffleLowerCurves', {ShuffleLowerCurves}, 'ShuffleUpperCurves', {ShuffleUpperCurves});
 end
 Summary.PValueHolm = HolmAdjust(Summary.PValue);
 Summary.Stars = strings(8, 1);
@@ -86,7 +94,7 @@ for SummaryIndex = 1:8
 		Summary.Stars(SummaryIndex) = "*";
 	end
 end
-PlotData = struct('rows', {RowStats}, 'rowSpecs', RowSpecs, 'columnLabels', ColumnLabels, 'tVec', Time, 'PreDuration', S.PreDuration, 'PostDuration', S.PostDuration, 'Summary', Summary, 'PerMouse', PerMouse, 'CachePath', S.CachePath, 'NPermutation', S.NPermutation, 'NGroupMonteCarlo', S.NMonteCarlo, 'SignificanceMetric', "PostMinusPrePPost", 'Multiplicity', "Holm8TrainingTestConditions", 'StarTime', TestDuration, 'FoldStandardization', true, 'DisplayedColumns', DisplayedColumns, 'DisplayedColumnLabels', ColumnLabels(DisplayedColumns), 'PlotDataVersion', 5);
+PlotData = struct('rows', {RowStats}, 'rowSpecs', RowSpecs, 'columnLabels', ColumnLabels, 'tVec', Time, 'PreDuration', S.PreDuration, 'PostDuration', S.PostDuration, 'Summary', Summary, 'PerMouse', PerMouse, 'CachePath', S.CachePath, 'NPermutation', S.NPermutation, 'NGroupMonteCarlo', S.NMonteCarlo, 'SignificanceMetric', "PostMinusPrePPost", 'Multiplicity', "Holm8TrainingTestConditions", 'StarTime', TestDuration, 'FoldStandardization', true, 'DisplayedColumns', DisplayedColumns, 'DisplayedColumnLabels', ColumnLabels(DisplayedColumns), 'PlotDataVersion', 6);
 PlotData.PlotDataCachePath = TransferLearning.CachePath('Fig3B_LocalWindow_GapDecoderTransfer_Window1500ms_PlotData_Results.mat');
 save(PlotData.PlotDataCachePath, 'PlotData');
 fprintf('\n图2B计算完成：已保存曲线均值、SEM及八项Holm校正结果。\n');
