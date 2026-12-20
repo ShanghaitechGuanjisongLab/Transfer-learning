@@ -104,7 +104,7 @@ fprintf('组效应 two-way ANOVA（block 1-%d）p = %.4g\n', maxBlock, pGroup);
 
 %% ================= 出图：误差棒折线学习曲线（前 7 个 block）=================
 figScale = 2;          %导出倍率：90×80 mm、12 pt → 排版缩 1/2 得 45×40 mm、6 pt
-figWmm = 60;
+figWmm = 50;
 figHmm = 40;
 f = figure('Color', 'w', 'Name', 'Fig5B cFos learning curve (blocks 1-7)');
 f.Units = 'centimeters';
@@ -142,8 +142,9 @@ if pGroup < 0.05
 	ax.YLim = [0, max(1.05, yPLine + 0.12)];
 end
 
-lg = legend(ax, hPt, cellstr(grpLabel), 'Location', 'southeast');
+lg = legend(ax, hPt, cellstr(grpLabel));
 lg.Box = 'off';
+lg.Position(1:2)=[0.2,0.65];
 
 iExactPaper(f, figWmm / 10 * figScale, figHmm / 10 * figScale);
 %先上标准样式（所有线宽统一成 1 pt），再单独把误差棒调细到 0.5 pt

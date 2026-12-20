@@ -19,8 +19,6 @@ trialTable = TransferLearning.BuildTHInhibitComparisonTrials();
 
 % slope（真正逐trial顺序的无惩罚sigmoid，排除混合鼠和完全阶跃鼠）
 [PM,~,excludedMice] = TransferLearning.Metrics.ContinuousTrialSlopePerMouse(trialTable);
-assignin('base','Fig5F_ContinuousTrialSlopes',PM);
-assignin('base','Fig5F_ExcludedMice',excludedMice);
 gName = ["12h", "THInhibit"];      % 数据里的原始组名，不改筛选键
 gLabel = ["Control", "hM4D TH"]; % 图上的组名
 
@@ -64,13 +62,13 @@ end
 %上 = Sigmoid slope，下 = Blocks to 50%；First block 见图 4G 上排
 pairCols = [TransferLearning.Color12h; TransferLearning.ColorTH] / 255;   %#FAB387 / #CBA6F7
 figScale = 2;
-figW = 2.25;   %cm，排版宽度（最终约 45 mm）
+figW = 2;   %cm，排版宽度（最终约 45 mm）
 figH = 4.0;   %cm，排版高度（最终 40 mm）
 
 f = figure('Color', 'w', 'Name', 'Fig5F TH metric bars slope over blocks-to-50');
 f.Units = 'centimeters';
 f.Position(3:4) = [figW figH] * figScale;
-layout = tiledlayout(f, 2, 1, 'TileSpacing', 'tight', 'Padding', 'compact');
+layout = tiledlayout(f, 2, 1, 'TileSpacing', 'tight', 'Padding', 'tight');
 axTop = nexttile(layout, 1);
 axBot = nexttile(layout, 2);
 
@@ -79,7 +77,6 @@ iBarPair(axBot, V{2}{1}, V{2}{2}, pairCols, gLabel, P(2), 'Blocks to 50%');
 %两组名只在下面那张图出现，上面那张去掉 x 轴刻度标签
 axTop.XTickLabel = [];
 TransferLearning.ApplyStandardExportStyle(f, figScale);
-axBot.XTickLabelRotation = 30;
 bottomErrorBars = findall(axBot, 'Type', 'errorbar');
 if ~isempty(bottomErrorBars)
 	set(findall(axTop, 'Type', 'errorbar'), 'CapSize', bottomErrorBars(1).CapSize);
@@ -87,10 +84,6 @@ end
 for axesHandle = [axTop, axBot]
 	MATLAB.Graphics.PLineRetune(findall(axesHandle, 'Tag', 'PLine'), findall(axesHandle, 'Tag', 'PText'));
 end
-f.PaperUnits = 'centimeters';
-f.PaperSize = [figW * figScale, figH * figScale];
-f.PaperPosition = [0, 0, figW * figScale, figH * figScale];
-f.PaperPositionMode = 'manual';
 svgPath = TransferLearning.StandardFigureSvgPath('English_Fig5F_THInhibit_MetricBars_SlopeAndBlocksTo50.svg');
 print(f, svgPath, '-dsvg');
 

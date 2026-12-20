@@ -113,7 +113,7 @@ if pGroup < 0.05
 	plot(ax, [1, maxBlock], [yPLine, yPLine], 'k-', 'LineWidth', 1);
 	text(ax, (1 + maxBlock) / 2, yPLine + 0.005, ...
 		TransferLearning.Style.FormatPValueText(pGroup), ...
-		'HorizontalAlignment', 'center', 'VerticalAlignment', 'bottom', 'FontSize', 6);
+		'HorizontalAlignment', 'center', 'VerticalAlignment', 'bottom');
 end
 
 lg = legend(ax, hPt, cellstr(gLabel), 'Location', 'south');

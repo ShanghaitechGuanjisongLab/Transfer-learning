@@ -85,10 +85,6 @@ fprintf('Blocks to 50%%：Control %.2f±%.2f (n=%d) | cFos %.2f±%.2f (n=%d) | p
 %% ================= 出图：Blocks to 50% =================
 iMetricBar(vHalf, barColor, 'Blocks to 50%', pHalf, 'English_Fig5C_cFos_BlocksTo50.svg');
 
-assignin('base', 'Fig5C_cFos_Sessions', Sess);
-assignin('base', 'Fig5C_cFos_PerMouse', PerMouse);
-assignin('base', 'Fig5C_cFos_P', struct('BlocksTo50', pHalf));
-
 %% ================= 局部函数 =================
 function iMetricBar(vals, barColor, ylab, pVal, outName)
 % 两柱对比图：单面板 BarScatterCompare，外部 P 值使用逐鼠秩和检验结果。
@@ -98,11 +94,9 @@ barHcm = 4.0;
 fb = figure('Color', 'w', 'Name', outName);
 fb.Units = 'centimeters';
 fb.Position(3:4) = [barWcm barHcm] * barScale;
-axb = axes(fb, 'Position', [0.44 0.13 0.52 0.82]);
 compareGroup = table([1 2], 'VariableNames', {'GroupPair'});
-[~, optional, bars, errorBars] = UniExp.BarScatterCompare(vals, compareGroup, axb, ...
+[~, optional, bars, errorBars] = UniExp.BarScatterCompare(vals, compareGroup,  ...
 	UniExp.Flags.IndividualErrorbars, 'AsteriskThreshold', 0.05);
-ax = axb;
 if isscalar(bars)
 	bars.FaceColor = 'flat';
 	bars.CData = barColor;
@@ -123,18 +117,15 @@ for iError = 1:height(errorBars)
 		errorBar.YPositiveDelta = iSEM(vals{groupIndex});
 	end
 end
-ax.XTick = 1:2;
-ax.XTickLabel = {'Ctrl', 'cFos'};
-ylabel(ax, ylab);
-box(ax, 'off');
-grid(ax, 'off');
-legend(ax, 'off');
+xticks(1:2);
+xticklabels(["Control","cFos inhibition"]);
+ylabel(ylab);
+box off;
 TransferLearning.Style.SetBarPValues(optional, pVal);
 TransferLearning.ApplyStandardExportStyle(fb, barScale);
 MATLAB.Graphics.PLineRetune(optional.MultiCompare.PLine, optional.MultiCompare.PText);
 svgBar = TransferLearning.StandardFigureSvgPath(outName);
 print(fb, svgBar, '-dsvg');
-fprintf('Wrote: %s\n', svgBar);
 end
 
 function p = iRanksum(a, b)
