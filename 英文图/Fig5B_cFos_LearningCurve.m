@@ -69,7 +69,7 @@ Sess = sortrows(Sess, {'Group', 'Mouse', 'DateTime'});
 Sess = TransferLearning.BehaviorSessions.iAddSessionIndex(Sess);
 
 grpOrder = ["Control", "MOp"];      % 数据里的组名
-grpLabel = ["Control", "cFos"];     % 图上的组名
+grpLabel = ["Control", "cFos inhibition"];     % 图上的组名
 nG = numel(grpOrder);
 maxBlock = 7;                       % 只展示前 7 个 block
 

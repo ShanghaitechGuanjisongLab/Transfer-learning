@@ -1,16 +1,16 @@
-% 英文图5D：TH 抑制组与 12 h 对照组的分层响应异质性比较。
+% 英文图5H：TH 抑制组与 12 h 对照组的分层响应异质性比较。
 %
-% 数据与计算完全沿用英文图4D：分别对 AudioLightBaseline（12 h 对照组）和
+% 分别对 AudioLightBaseline（12 h 对照组）和
 % THInhibit，选取 Transfer 阶段至最后一个未学满块之间的纯光水会话，并排除
 % 带警告标记的块。逐细胞逐会话取 cue 后 +1 s 的中位数，再对所选会话取均值；
 % 仅保留响应绝对值不超过 1 的中等响应细胞，逐鼠逐层计算跨细胞标准差。
 %
-% 样式与英文图5F一致：单个面板，横轴为层，图例为组，不画逐鼠散点，
+% 单个面板，横轴为层，图例为组，不画逐鼠散点，
 % 柱高表示跨鼠均值，误差条表示均值标准误，两组采用独立样本秩和检验。
 % 语义配色：12 h = Color12h，TH = ColorTH，RGB 原始值除以 255。
 %
 % 输出（SVG）：
-%   - English_Fig5G_THInhibitVsCtrl_HeterogeneityByLayer.svg
+%   - English_Fig5H_THInhibitVsCtrl_HeterogeneityByLayer.svg
 %
 % 执行要求：
 % - 保持脚本形式，不得改为函数。
@@ -34,7 +34,7 @@ else
 end
 [idx1s, ok1s] = iFindTimeIndex(xsSec, 1, 0.25);
 if ~ok1s
-	error('Fig5D:No1s', '无法找到接近 cue 后 1 s 的采样点。');
+	error('Fig5H:No1s', '无法找到接近 cue 后 1 s 的采样点。');
 end
 
 [sdCtrl23, sdCtrl5] = iCohortData(CtrlDS, idx1s, "Transfer", "Final");
@@ -46,14 +46,14 @@ groupLabels = ["Control", "hM4D TH"];
 groupColors = [TransferLearning.Color12h; TransferLearning.ColorTH] / 255;
 
 pLayers = nan(1, 2);
-fprintf('=== 英文图5D：Transfer 光水阶段的分层响应异质性 ===\n');
+fprintf('=== 英文图5H：Transfer 光水阶段的分层响应异质性 ===\n');
 for iLayer = 1:2
 	vCtrl = dataCell{iLayer, 1};
 	vTH = dataCell{iLayer, 2};
 	vCtrl = vCtrl(isfinite(vCtrl));
 	vTH = vTH(isfinite(vTH));
 	if numel(vCtrl) < 2 || numel(vTH) < 2
-		error('Fig5D:InsufficientData', '%s 数据不足：12 h n=%d，TH n=%d。', ...
+		error('Fig5H:InsufficientData', '%s 数据不足：12 h n=%d，TH n=%d。', ...
 			layerLabels(iLayer), numel(vCtrl), numel(vTH));
 	end
 	pLayers(iLayer) = ranksum(vCtrl, vTH);
@@ -65,7 +65,7 @@ for iLayer = 1:2
 end
 
 %% ---------- 绘图：单面板，横轴为层，图例为组 ----------
-f = figure('Color', 'w', 'Name', 'English Fig5G TH inhibition response heterogeneity by layer');
+f = figure('Color', 'w', 'Name', 'English Fig5H TH inhibition response heterogeneity by layer');
 f.Units = 'centimeters';
 f.Position(3:4) = [6, 8];
 
@@ -102,12 +102,12 @@ drawnow;
 ax.Position = plotPosition;
 iRetunePValueLines(optional);
 
-svgPath = TransferLearning.StandardFigureSvgPath('English_Fig5G_THInhibitVsCtrl_HeterogeneityByLayer.svg');
+svgPath = TransferLearning.StandardFigureSvgPath('English_Fig5H_THInhibitVsCtrl_HeterogeneityByLayer.svg');
 print(f, svgPath, '-dsvg');
 
 %% ========== 局部函数 ==========
 function [sdL23Vec, sdL5Vec] = iCohortData(DS, idx1s, phaseStart, phaseEnd)
-% 会话筛选、响应聚合和中等响应细胞筛选完全沿用 Fig4D。
+% 每块内取中位数，再按细胞跨块平均。
 Sess = iLightWaterSessions(DS);
 Sess = iKeepPureLW_NoMustWarn(DS, Sess);
 Sess = iKeepPhaseRange(DS, Sess, phaseStart, phaseEnd);
@@ -327,7 +327,7 @@ has = loc > 0;
 T.ZLayer(has) = string(cellMap.ZLayer(loc(has)));
 end
 
-% ---------- 柱状图与显著性样式，同英文图5F ----------
+% ---------- 柱状图与显著性样式 ----------
 function compareGroup = iWithinLayerCompareGroup(layerLabels, groupLabels, dimensionNames)
 layerPair = [layerLabels(:), layerLabels(:)];
 groupPair = repmat(groupLabels(1:2), numel(layerLabels), 1);

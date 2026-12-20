@@ -1,7 +1,5 @@
-% 英文图2C：比较两种训练的P(cued)在cue后1 s与cue前1 s的时点差值。
-% 横向分组为测试集，颜色为Naive声与Learned声水训练；只比较同一测试集内的两种训练，不画跨测试集比较。
-% 直接将BarScatterCompare返回的PText改成双侧精确配对符号秩检验的两项Holm结果，默认ANOVA值另存。
-% 短分组名、二维表、分组柱样式、p线调距及导出顺序沿用同类分层分组柱图。
+% 英文图2C：固定 Learned 声水训练，比较三个测试条件在 cue 前后 1 s 的读出概率差值。
+% 显示 Learned 与 Transfer、Transfer 与 Gap7d 两项比较。
 
 ThisDir = fileparts(mfilename('fullpath'));
 if ~exist('UniExp.DataSet', 'class')
@@ -11,135 +9,56 @@ if ~exist('UniExp.DataSet', 'class')
 	end
 end
 PlotData = TransferLearning.ComputeLocalWindowGapDecoderMatrix();
-assert(PlotData.PlotDataVersion == 4 && PlotData.PreDuration == 1.5 && PlotData.PostDuration == 1.5, 'Fig2C:InvalidPlotData', '需要cue前后各1.5 s的解码和±1 s时点概率。');
+assert(PlotData.PlotDataVersion == 6 && PlotData.PreDuration == 1.5 && PlotData.PostDuration == 1.5, 'Fig2C:InvalidPlotData', '需要cue前后各1.5 s的解码和±1 s时点概率。');
 Source = PlotData.PerMouse;
-Metric = "PPostAtPlus1sMinusPPostAtMinus1s";
-TestKeys = ["LearnedAudioWater", "Transfer12hLightWater"];
-TrainKeys = ["NaiveAudioOnly", "LearnedAudioWater"];
-TestLabels = ["Learned🔊💧", "12h💡💧"];
-TrainLabels = ["Naive🔊", "Learned🔊💧"];
-DataCell = cell(2, 2);
-PairedStats = table(TestKeys', zeros(2, 1), nan(2, 1), nan(2, 1), nan(2, 1), nan(2, 1), 'VariableNames', {'Test', 'N', 'MeanNaiveTrain', 'MeanLearnedTrain', 'MeanLearnedMinusNaive', 'SignedRankP'});
-Selected = Source(ismember(Source.Test, TestKeys), :);
+TestKeys = ["LearnedAudioWater", "Transfer12hLightWater", "Transfer7dLightWater"];
+TestLabels = ["Learned🔊💧", "Transfer💡💧", "Gap7d💡💧"];
+TestColors = [TransferLearning.ColorLearned; TransferLearning.Color12h; TransferLearning.Color7d] / 255;
+Selected = Source(Source.Training == "LearnedAudioWater" & ismember(Source.Test, TestKeys), :);
 Selected.PointDelta = Selected.PAtPlus1s - Selected.PAtMinus1s;
-Selected.Metric = repmat(Metric, height(Selected), 1);
-for TestIndex = 1:2
-	NaiveRows = sortrows(Selected(Selected.Test == TestKeys(TestIndex) & Selected.Training == TrainKeys(1), :), {'Dataset', 'Mouse'});
-	LearnedRows = sortrows(Selected(Selected.Test == TestKeys(TestIndex) & Selected.Training == TrainKeys(2), :), {'Dataset', 'Mouse'});
-	assert(isequal(NaiveRows.Mouse, LearnedRows.Mouse) && isequal(NaiveRows.Dataset, LearnedRows.Dataset), 'Fig2C:UnpairedMice', '两种训练必须使用相同且顺序一致的鼠。');
-	assert(height(NaiveRows) == numel(unique(NaiveRows.Mouse)) && all(isfinite([NaiveRows.PointDelta; LearnedRows.PointDelta])));
-	assert(isequal(NaiveRows.NCells, LearnedRows.NCells), 'Fig2C:DifferentCells', '两种训练必须使用相同的共同细胞。');
-	DataCell{TestIndex, 1} = NaiveRows.PointDelta;
-	DataCell{TestIndex, 2} = LearnedRows.PointDelta;
-	PairedStats.N(TestIndex) = height(NaiveRows);
-	PairedStats.MeanNaiveTrain(TestIndex) = mean(NaiveRows.PointDelta);
-	PairedStats.MeanLearnedTrain(TestIndex) = mean(LearnedRows.PointDelta);
-	PairedStats.MeanLearnedMinusNaive(TestIndex) = mean(LearnedRows.PointDelta - NaiveRows.PointDelta);
-	PairedStats.SignedRankP(TestIndex) = signrank(LearnedRows.PointDelta, NaiveRows.PointDelta, 'method', 'exact');
+PlotValues = cell(1, numel(TestKeys));
+for TestIndex = 1:numel(TestKeys)
+	LearnedRows = Selected(Selected.Test == TestKeys(TestIndex), :);
+	assert(height(LearnedRows) >= 2 && height(LearnedRows) == numel(unique(LearnedRows.Mouse)) && all(isfinite(LearnedRows.PointDelta)), 'Fig2C:InvalidSamples', '%s 需要每鼠一个有效的时点差值。', TestKeys(TestIndex));
+	PlotValues{TestIndex} = LearnedRows.PointDelta;
 end
-assert(isequal(PairedStats.N, [15; 9]));
-[SortedP, POrder] = sort(PairedStats.SignedRankP);
-PairedStats.SignedRankPHolm = nan(2, 1);
-PairedStats.SignedRankPHolm(POrder) = min(cummax([2; 1] .* SortedP), 1);
-PairedStats.Metric = repmat(Metric, 2, 1);
-DataTable = cell2table(DataCell, 'VariableNames', cellstr(TrainLabels), 'RowNames', cellstr(TestLabels));
-DataTable.Properties.DimensionNames = {'Test', 'Training'};
-GroupPair = table([TestLabels(:), TestLabels(:)], repmat(TrainLabels, 2, 1), 'VariableNames', {'Test', 'Training'});
-CompareGroup = table(GroupPair);
-Colors = [TransferLearning.ColorNaiveAudio; TransferLearning.ColorLearned] / 255;
-ColorTable = array2table(Colors, 'VariableNames', {'R', 'G', 'B'}, 'RowNames', cellstr(TrainLabels));
-%% 
-Fig = figure('Color', 'w', 'Name', '英文图2C：两种训练在Learned及12 h测试中的解码差值');
-Fig.Units = 'centimeters';
-Fig.Position(3:4) = [6, 10];
+
+%% 绘图
+Fig = figure(Color='w', Name='英文图2C：Learned 训练在三个测试条件下的解码差值', Units='centimeters');
+Fig.Position(3:4) = [3.5, 4];
 Ax = gca;
-[~, Optional, Bars, ErrorBars] = UniExp.BarScatterCompare(DataTable, CompareGroup, ColorTable, Ax, UniExp.Flags.IndividualErrorbars, 'AsteriskThreshold', 0.05);
-StyleBars(Ax, Bars, ErrorBars, Colors);
+CompareGroup = table([1 2; 2 3], VariableNames={'GroupPair'});
+[~, Optional, Bars, ErrorBars] = UniExp.BarScatterCompare(PlotValues, CompareGroup, Ax, UniExp.Flags.IndividualErrorbars, AsteriskThreshold=0.05);
+TransferLearning.Style.SetBarPValues(Optional);
+StyleBars(Bars, ErrorBars, TestColors);
 ylabel(Ax, 'ΔP(cued), ±1 s');
 xlabel(Ax, 'Tested with');
+xticks(Ax, 1:numel(TestLabels));
+xticklabels(Ax, TestLabels);
+title(Ax, 'Trained with learned 🔊💧');
 box(Ax, 'off');
 grid(Ax, 'off');
-LegendHandle = Optional.Legend;
-LegendHandle.String = cellstr(TrainLabels);
-LegendHandle.Location = 'northoutside';
-LegendHandle.Box = 'off';
-title(LegendHandle,'Trained from');
 Comparisons = Optional.MultiCompare;
-ComparisonGroups = Comparisons;
-if ismember('GroupPair', Comparisons.Properties.VariableNames) && istable(Comparisons.GroupPair)
-	ComparisonGroups = Comparisons.GroupPair;
-end
-ComparisonTests = string(ComparisonGroups.Test);
-assert(istable(Comparisons) && height(Comparisons) == 2 && all(ComparisonTests(:, 1) == ComparisonTests(:, 2)), 'Fig2C:UnexpectedComparisons', '只允许两个同测试集内的训练比较。');
-PairedStats.AnovaP = nan(2, 1);
-Comparisons.DisplayedPValue = nan(height(Comparisons), 1);
-Comparisons.DisplayedMethod = repmat("PairedSignedRankExactTwoSidedHolm2", height(Comparisons), 1);
-for ComparisonIndex = 1:height(Comparisons)
-	TestIndex = find(TestLabels == ComparisonTests(ComparisonIndex, 1));
-	assert(isscalar(TestIndex));
-	PairedStats.AnovaP(TestIndex) = Comparisons.PValue(ComparisonIndex);
-	PText = Comparisons.PText(ComparisonIndex);
-	PLine = Comparisons.PLine(ComparisonIndex);
-	DisplayedP = PairedStats.SignedRankPHolm(TestIndex);
-	PText.String = TransferLearning.Style.FormatPValueText(DisplayedP);
-	PText.UserData = struct('Method', "PairedSignedRankExactTwoSidedHolm2", 'PValue', DisplayedP, 'PairedRawP', PairedStats.SignedRankP(TestIndex), 'AnovaP', PairedStats.AnovaP(TestIndex), 'Metric', Metric);
-	Comparisons.DisplayedPValue(ComparisonIndex) = DisplayedP;
-	PText.Tag = 'PText';
-	PLine.Tag = 'PLine';
-end
-Optional.MultiCompare = Comparisons;
-RetunePValueLines(Optional);
-TransferLearning.ExportStandardFigure(Fig,2,'English_Fig2C_LocalWindow_NaiveVsLearnedAudioWater.svg');
+TransferLearning.ExportStandardFigure(Fig, 1, 'English_Fig2C_LocalWindow_NaiveVsLearnedAudioWater.svg');
 
-function StyleBars(Ax, Bars, ErrorBars, GroupColors)
+function StyleBars(Bars, ErrorBars, GroupColors)
 for BarIndex = 1:numel(Bars)
 	Bars(BarIndex).LineStyle = 'none';
-	Bars(BarIndex).FaceColor = GroupColors(BarIndex, :);
+	if isscalar(Bars)
+		Bars(BarIndex).FaceColor = 'flat';
+		Bars(BarIndex).CData = GroupColors;
+	else
+		Bars(BarIndex).FaceColor = GroupColors(BarIndex, :);
+	end
 	if isprop(Bars(BarIndex), 'BaseLine') && isgraphics(Bars(BarIndex).BaseLine)
 		Bars(BarIndex).BaseLine.Visible = 'off';
 	end
 end
 for ErrorIndex = 1:height(ErrorBars)
 	ErrorBar = ErrorBars.Object(ErrorIndex);
-	if ~isgraphics(ErrorBar)
-		continue;
-	end
-	X = double(ErrorBar.XData(1));
-	BestDistance = inf;
-	BestColor = GroupColors(1, :);
-	for BarIndex = 1:numel(Bars)
-		Endpoints = double(Bars(BarIndex).XEndPoints(:));
-		Distance = min(abs(Endpoints - X));
-		if Distance < BestDistance
-			BestDistance = Distance;
-			BestColor = Bars(BarIndex).FaceColor;
-		end
-	end
-	ErrorBar.Color = BestColor;
-end
-if isprop(Ax, 'Toolbar') && ~isempty(Ax.Toolbar)
-	Ax.Toolbar.Visible = 'off';
-end
-end
-
-function RetunePValueLines(Optional)
-if ~isfield(Optional, 'MultiCompare') || ~istable(Optional.MultiCompare)
-	return;
-end
-if ~all(ismember({'PLine', 'PText'}, Optional.MultiCompare.Properties.VariableNames))
-	return;
-end
-MATLAB.Graphics.PLineRetune(Optional.MultiCompare.PLine, Optional.MultiCompare.PText);
-for PLine = Optional.MultiCompare.PLine(:)'
-	if isgraphics(PLine)
-		PLine.LineWidth = 1;
-		PLine.Tag = 'PLine';
-		setappdata(PLine, 'TransferLearningPreserveLineWidth', true);
-	end
-end
-for PText = Optional.MultiCompare.PText(:)'
-	if isgraphics(PText)
-		PText.Tag = 'PText';
+	if isgraphics(ErrorBar)
+		[~, GroupIndex] = min(abs((1:size(GroupColors, 1)) - double(ErrorBar.XData(1))));
+		ErrorBar.Color = GroupColors(GroupIndex, :);
 	end
 end
 end

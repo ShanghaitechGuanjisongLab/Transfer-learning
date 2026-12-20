@@ -79,12 +79,12 @@ function [HeatmapData, RunInfo] = iBuildTransferPretrainCueAHeatmapData(Params, 
 transferRows = FormalRunInfo(string(FormalRunInfo.Condition) == "Transfer", :);
 transferRows = sortrows(transferRows, 'Mouse');
 if height(transferRows) ~= Params.NumMice
-	error('Fig2Q:TransferHeatmapSeedCountMismatch', 'Expected %d Transfer heatmap seed rows, got %d.', Params.NumMice, height(transferRows));
+	error('Fig4G:TransferHeatmapSeedCountMismatch', 'Expected %d Transfer heatmap seed rows, got %d.', Params.NumMice, height(transferRows));
 end
 
 condRow = Cond(Cond.Name == "Transfer", :);
 if height(condRow) ~= 1
-	error('Fig2Q:MissingTransferCondition', 'Expected exactly one Transfer condition row.');
+	error('Fig4G:MissingTransferCondition', 'Expected exactly one Transfer condition row.');
 end
 
 seedValues = double(transferRows.Seed);
@@ -250,7 +250,7 @@ end
 
 function HeatmapData = iKeepFirstTwoTimePoints(HeatmapData)
 if numel(HeatmapData.Iterations) < 2
-	error('Fig2Q:InsufficientIterations', 'Expected at least two iterations for display.');
+	error('Fig4G:InsufficientIterations', 'Expected at least two iterations for display.');
 end
 
 for conditionIndex = 1:numel(HeatmapData.ConditionData)
