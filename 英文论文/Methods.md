@@ -75,6 +75,8 @@ To identify and inhibit neurons recruited during the learned auditory task, we u
 
 For regional inhibition, hM4D(Gi)–mCherry was expressed bilaterally in the posterior thalamus, centered on the posterior complex (PO). CNO was given 1h before each visual transfer block. For visual transfer behavior (Fig. 5E–G), we compared 12 mice in the thalamic-inhibition cohort with 22 mice in the Transfer cohort (Control). MOp calcium activity was recorded in the imaging subset.
 
+After the light–water transfer phase, mice underwent audio–water recall training. The recall training followed the same procedure as the preceding audio–water task. This training was used to assess performance in the audio–water task.
+
 For histological verification, mice were deeply anesthetized and perfused transcardially with phosphate-buffered saline followed by 4% paraformaldehyde. Brains were postfixed overnight at 4℃, cryoprotected in 30% sucrose, embedded in optimal cutting temperature compound and sectioned at 30㎛. Sections were mounted with DAPI-containing antifade medium. Reporter expression and its anatomical extent were assessed on an Olympus VS120-S6 slide scanner using OlyVIA.
 
 # Behavioral measures
