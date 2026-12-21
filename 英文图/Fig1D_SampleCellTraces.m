@@ -18,7 +18,7 @@ baseMask = (xsSec >= -3) & (xsSec < 0);
 [~, idx1s] = min(abs(xsSec - 1));
 kSigma = 3;
 
-D = iCollect(TransferLearning.AudioLightBaseline(), baseMask, idx1s, kSigma);
+D = iCollect(TransferLearning.ImagingData(TransferLearning.AudioLightBaseline()), baseMask, idx1s, kSigma);
 if isempty(D.uid)
 	error('Fig2Sample:NoCells', 'no matched cells across the four conditions');
 end
@@ -73,7 +73,7 @@ f.Position(3:4) = [figWCm, figHCm];
 condNames = {'naive (audio only)', 'naive (audio-water)', 'learned (audio-water)', 'transfer (light-water)'};
 % 顶部图例：两行显示全称（AO/AW 不用缩写）
 condShort = {{'naive', 'audio only'}, {'naive', 'audio-water'}, {'learned', 'audio-water'}, {'transfer', 'light-water'}};
-condCols = [TransferLearning.ColorNaiveAudioOnly; TransferLearning.ColorNaiveAudio; TransferLearning.ColorLearned; TransferLearning.Color12h] / 255;
+condCols = [TransferLearning.ColorNaiveAudio; TransferLearning.ColorNaiveAudio; TransferLearning.ColorLearned; TransferLearning.Color12h] / 255;
 colCue = [0.20 0.20 0.20];
 colWater = [0.80 0.20 0.15];
 
@@ -165,11 +165,17 @@ for k = 1:nC
 		iEmoji(axOv, '💧', x0 + 2 * axW / 3, yEvt);
 	end
 end
-svgPath = TransferLearning.ExportStandardFigure(f, 1, 'English_Fig1D_SampleCellTraces.svg');
-fprintf('\nWrote: %s\n', svgPath);
 
 assignin('base', 'Fig1D_SampleCells', struct('iA', iA, 'iB', iB, 'uid', D.uid, ...
 	'zN_AO', zN1, 'zN_AW', zN2, 'zL', zL, 'zT', zT, 'mouse', D.mouse));
+
+%% 导出单图
+if exist('SkipFigurePrint', 'var') && isequal(SkipFigurePrint, true)
+	svgPath = '';
+else
+	svgPath = TransferLearning.ExportStandardFigure(f, 1, 'English_Fig1D_SampleCellTraces.svg');
+	fprintf('\nWrote: %s\n', svgPath);
+end
 
 %% ========== helpers ==========
 function iDrawIcon(ax, kind, cx, cy, s, sxRatio)
@@ -279,108 +285,66 @@ v(~isfinite(v)) = -Inf;
 end
 
 function D = iCollect(DS, baseMask, idx1s, kSigma)
-D = struct('M', {{zeros(0,48), zeros(0,48), zeros(0,48), zeros(0,48)}}, ...
-	'E', {{zeros(0,48), zeros(0,48), zeros(0,48), zeros(0,48)}}, ...
-	'uid', uint64.empty(0,1), 'mouse', strings(0,1));
+EmptyTraces = repmat({zeros(0, numel(baseMask))}, 1, 4);
+D = struct('M', {EmptyTraces}, 'E', {EmptyTraces}, 'uid', uint64.empty(0,1), 'mouse', strings(0,1));
+Trials = DS.TableQuery(["Mouse","DateTime","Phase","Stimulus","Design","TrialUID"]);
+Trials = Trials(~ismissing(Trials.Mouse) & ~isnat(Trials.DateTime), :);
+[MouseIndex, Mice] = findgroups(Trials.Mouse);
+Phase = ["Naive", "Naive", "Learned", "Transfer"];
+Stimulus = ["AudioOnly", "AudioWater", "AudioWater", "LightWater"];
+Matches = string(Trials.Phase) == Phase & string(Trials.Stimulus) == Stimulus;
+Eligible = Matches;
+Eligible(:, 3:4) = Matches(:, 3:4) & string(Trials.Design) == Stimulus(3:4);
+SessionTimes = NaT(numel(Mice), 4, TimeZone=Trials.DateTime.TimeZone);
+SelectTime = {@max, @max, @max, @min};
+for Condition = 1:4
+	Rows = Eligible(:, Condition);
+	if ~any(Rows), return; end
+	[Groups, MouseRows] = findgroups(MouseIndex(Rows));
+	SessionTimes(MouseRows, Condition) = splitapply(SelectTime{Condition}, Trials.DateTime(Rows), Groups);
+end
+Complete = ~any(isnat(SessionTimes), 2);
+fprintf('四个条件齐全的鼠数：%d\n', nnz(Complete));
+if ~any(Complete), return; end
 
-TL = DS.TableQuery(["Mouse","DateTime"], Phase="Learned", Stimulus="AudioWater", Design="AudioWater");
-TT = DS.TableQuery(["Mouse","DateTime"], Phase="Transfer", Stimulus="LightWater", Design="LightWater");
-TNO = DS.TableQuery(["Mouse","DateTime"], Phase="Naive", Stimulus="AudioOnly");
-TNW = DS.TableQuery(["Mouse","DateTime"], Phase="Naive", Stimulus="AudioWater");
-if isempty(TL) || isempty(TT) || isempty(TNO) || isempty(TNW), return; end
+TrialUID = cell(4, 1);
+TrialCounts = zeros(numel(Mice), 4);
+for Condition = 1:4
+	Rows = Complete(MouseIndex) & Matches(:, Condition) & Trials.DateTime == SessionTimes(MouseIndex, Condition);
+	TrialUID{Condition} = Trials.TrialUID(Rows).';
+	TrialCounts(:, Condition) = accumarray(MouseIndex(Rows), 1, [numel(Mice), 1]);
+end
+GroupIndex = (1:4)';
+Signals = DS.QueryNTS(table(TrialUID, GroupIndex), UniExp.Flags.ZScore, 1:24);
+if any(cellfun(@isempty, Signals)), return; end
 
-S = innerjoin(renamevars(groupsummary(TL, "Mouse", "max", "DateTime"), 'max_DateTime', 'LastLearned'), ...
-	renamevars(groupsummary(TT, "Mouse", "min", "DateTime"), 'min_DateTime', 'FirstTransfer'), 'Keys', 'Mouse');
-S = innerjoin(S, renamevars(groupsummary(TNO, "Mouse", "max", "DateTime"), 'max_DateTime', 'LastNaiveAO'), 'Keys', 'Mouse');
-S = innerjoin(S, renamevars(groupsummary(TNW, "Mouse", "max", "DateTime"), 'max_DateTime', 'LastNaiveAW'), 'Keys', 'Mouse');
-fprintf('mice with all four sessions = %d\n', height(S));
+[Groups, LearnedUID] = findgroups(Signals{3}.CellUID);
+Learned = double(splitapply(@(Values) median(Values, 1, 'omitmissing'), Signals{3}.TrialSignal, Groups));
+BaseMean = mean(Learned(:, baseMask), 2, 'omitnan');
+BaseSD = std(Learned(:, baseMask), 0, 2, 'omitnan');
+AtOne = Learned(:, idx1s);
+Active = isfinite(AtOne) & isfinite(BaseMean) & isfinite(BaseSD) & AtOne > BaseMean + kSigma * BaseSD;
+Common = LearnedUID(Active);
+for Condition = [1 2 4]
+	Common = Common(ismember(Common, Signals{Condition}.CellUID));
+end
+if isempty(Common), return; end
 
-% 试次计数用一张全表，避免逐条件重新查询
-Tall = DS.TableQuery(["Mouse","DateTime","Phase","Stimulus"]);
-Tall.Mouse = string(Tall.Mouse);
-Tall.Phase = string(Tall.Phase);
-Tall.Stimulus = string(Tall.Stimulus);
-Tall.DateTime = datetime(Tall.DateTime);
-if ~isempty(Tall.DateTime.TimeZone), Tall.DateTime.TimeZone = ''; end
-
-for i = 1:height(S)
-	m = string(S.Mouse(i));
-	dts = [S.LastNaiveAO(i), S.LastNaiveAW(i), S.LastLearned(i), S.FirstTransfer(i)];
-	ph = ["Naive", "Naive", "Learned", "Transfer"];
-	st = ["AudioOnly", "AudioWater", "AudioWater", "LightWater"];
-
-	M = cell(1, 4); E = cell(1, 4); U = cell(1, 4);
-	MED = [];
-	ok = true;
-	for k = 1:4
-		q = struct('Mouse', m, 'Phase', ph(k), 'Stimulus', st(k), 'DateTime', dts(k));
-		GM = DS.QueryNTATS(q, UniExp.Flags.ZScore, 1:24, UniExp.Flags.Mean);
-		GS = DS.QueryNTATS(q, UniExp.Flags.ZScore, 1:24, UniExp.Flags.Std);
-		if isempty(GM) || isempty(GS), ok = false; break; end
-		[Xm, u, Xs] = iUniqPair(GM, GS);
-		if isempty(Xm), ok = false; break; end
-		if k == 3
-			% 与 Fig2 热图一致：learned-active 用 Median 聚合的 1 s 值判定
-			GMed = DS.QueryNTATS(q, UniExp.Flags.ZScore, 1:24, UniExp.Flags.Median);
-			[Xmed, umed] = iUniq(GMed);
-			if ~isequal(u, umed), ok = false; break; end
-			MED = Xmed;
-		end
-		nt = nnz(Tall.Mouse == m & Tall.Phase == ph(k) & Tall.Stimulus == st(k) ...
-			& Tall.DateTime == dts(k));
-		M{k} = Xm; E{k} = Xs ./ sqrt(max(nt, 1)); U{k} = u;
-	end
-	if ~ok, continue; end
-
-	common = U{1};
-	for k = 2:4, common = intersect(common, U{k}, 'stable'); end
-	if isempty(common), continue; end
-	idx = cell(1, 4);
-	for k = 1:4
-		[~, idx{k}] = ismember(common, U{k});
-	end
-
-	Xm3 = M{3}(idx{3}, :);
-	Xmed3 = MED(idx{3}, :);
-	bMu = mean(Xmed3(:, baseMask), 2, 'omitnan');
-	bSd = std(Xmed3(:, baseMask), 0, 2, 'omitnan');
-	v1 = Xmed3(:, idx1s);
-	keep = isfinite(v1) & isfinite(bMu) & isfinite(bSd) & (v1 > bMu + kSigma * bSd);
-	if ~any(keep), continue; end
-
-	for k = 1:4
-		D.M{k} = [D.M{k}; M{k}(idx{k}(keep), :)];
-		D.E{k} = [D.E{k}; E{k}(idx{k}(keep), :)];
-	end
-	D.uid = [D.uid; common(keep)];
-	D.mouse = [D.mouse; repmat(m, nnz(keep), 1)];
+[~, CellRows] = ismember(Common, DS.Cells.CellUID);
+[~, MouseRows] = ismember(DS.Cells.Mouse(CellRows), Mice);
+[MouseRows, Order] = sort(MouseRows);
+Common = Common(Order);
+D.uid = uint64(Common);
+D.mouse = string(Mice(MouseRows));
+for Condition = 1:4
+	[Keep, Groups] = ismember(Signals{Condition}.CellUID, Common);
+	[Average, Deviation] = splitapply(@iTrialStats, Signals{Condition}.TrialSignal(Keep, :), Groups(Keep));
+	D.M{Condition} = double(Average);
+	D.E{Condition} = double(Deviation) ./ sqrt(TrialCounts(MouseRows, Condition));
 end
 end
 
-function [Xm, u, Xs] = iUniqPair(GM, GS)
-Xm = iMat(GM.NTATS);
-u = uint64(GM.CellUID);
-[u, iu] = unique(u, 'stable');
-Xm = Xm(iu, :);
-Xs = iMat(GS.NTATS);
-us = uint64(GS.CellUID);
-[us, ius] = unique(us, 'stable');
-Xs = Xs(ius, :);
-if ~isequal(u, us)
-	Xm = zeros(0, 48); u = uint64.empty(0, 1); Xs = zeros(0, 48);
-end
-end
-
-function [X, uid] = iUniq(G)
-X = iMat(G.NTATS);
-uid = uint64(G.CellUID);
-[u, iu] = unique(uid, 'stable');
-uid = u;
-X = X(iu, :);
-end
-
-function X = iMat(X)
-if isa(X, 'MATLAB.DataTypes.NDTable'), X = X.Data; end
-X = double(X);
-if ndims(X) == 3, X = squeeze(X(:, :, 1)); end
+function [Average, Deviation] = iTrialStats(Values)
+Average = mean(Values, 1, 'omitmissing');
+Deviation = std(Values, 0, 1, 'omitmissing');
 end

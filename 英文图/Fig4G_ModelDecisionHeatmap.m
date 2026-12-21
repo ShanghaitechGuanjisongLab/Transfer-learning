@@ -31,24 +31,15 @@ else
 	HeatmapData = iKeepFirstTwoTimePoints(HeatmapData);
 	save(CacheFile, 'HeatmapData', 'RunInfo', 'Params', '-v7.3');
 end
-[fig, PlotData] = TransferLearning.PlotModelFirstFormalUnitDecisionHeatmap(HeatmapData, ...
-	YLabel=sprintf('L5 cells'), ...
-	ColorbarLabel="Response", ...
-	FigureName="Model first formal unit L5 response heatmap");
+%% 
+[fig, PlotData] = TransferLearning.PlotModelFirstFormalUnitDecisionHeatmap(HeatmapData,YLabel=sprintf('L5 cells'),ColorbarLabel="Response",FigureName="Model first formal unit L5 response heatmap");
 layout = PlotData.Axes(1).Parent;
 xlabel(layout, 'Time', 'FontSize', 12);
 for axisIndex = 1:numel(PlotData.Axes)
 	ax = PlotData.Axes(axisIndex);
 	ax.XTick = [0, 1];
-	ax.XTickLabelMode = 'auto';
 end
 svgPath = TransferLearning.ExportStandardFigure(fig, 2, svgName);
-fprintf('Wrote: %s\n', svgPath);
-
-assignin('base', 'Fig4G_ModelDecisionHeatmapData', HeatmapData);
-assignin('base', 'Fig4G_ModelDecisionHeatmapRunInfo', RunInfo);
-assignin('base', 'Fig4G_ModelDecisionHeatmapPlotData', PlotData);
-assignin('base', 'Fig4G_ModelDecisionHeatmapSvgPath', svgPath);
 
 function HeatmapData = iBuildThreeColumnFullCellHeatmapData(PretrainFullCellHeatmapData, FormalFullCellHeatmapData)
 HeatmapData = FormalFullCellHeatmapData;

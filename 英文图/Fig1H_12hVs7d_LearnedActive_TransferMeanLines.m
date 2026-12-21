@@ -12,7 +12,7 @@ if ~exist('UniExp.DataSet', 'class')
 	end
 end
 
-datasets = {TransferLearning.AudioLightBaseline(), TransferLearning.Vacation7()};
+datasets = {TransferLearning.ImagingData(TransferLearning.AudioLightBaseline()), TransferLearning.Vacation7()};
 cohorts = ["Transfer", "Gap7d"];
 xs = TransferLearning.Xs;
 if isduration(xs)

@@ -1,7 +1,7 @@
 % Fig5G: First light-water block and audio-water recall hit rates.
 %
 % First block uses the same light-water learning cohorts as Fig5F.
-% Recall uses AudioWater trials in the Recall phase of AudioLightBaseline and THInhibit.
+% 回忆比较使用 THControl 与 THInhibit 的 Recall 阶段 AudioWater 试次。
 %
 % Output: English_Fig5G_THInhibit_RecallOldTask.svg
 
@@ -14,14 +14,15 @@ if ~exist('UniExp.DataSet', 'class')
 end
 addpath(fullfile(thisDir, '..'));
 
-learningTrials = TransferLearning.BuildTHInhibitComparisonTrials();
+[learningTrials, RecallTrials] = TransferLearning.BuildTHInhibitComparisonTrials();
 firstBlockTrials = learningTrials(learningTrials.Block == 1, :);
 [firstBlockGroups, firstBlockMice] = findgroups(firstBlockTrials(:, {'Group', 'Mouse'}));
 firstBlockMice.HitRate = splitapply(@(behavior) mean(double(behavior), 'omitnan'), ...
 	firstBlockTrials.Behavior, firstBlockGroups);
+[RecallGroups, RecallMice] = findgroups(RecallTrials(:, {'Group', 'Mouse'}));
+RecallMice.HitRate = splitapply(@mean, RecallTrials.Behavior, RecallGroups);
 
-dataSets = {TransferLearning.AudioLightBaseline(), TransferLearning.THInhibit()};
-learningGroups = ["12h", "THInhibit"];
+learningGroups = ["THControl", "THInhibit"];
 GroupKeys = ["Control", "TH"];
 groupLabels = ["Control", "hM4D TH"];
 groupColors = [TransferLearning.Color12h; TransferLearning.ColorTH] / 255;
@@ -31,19 +32,7 @@ values = cell(2, 2);
 for groupIndex = 1:2
 	firstBlockRates = firstBlockMice.HitRate(firstBlockMice.Group == learningGroups(groupIndex));
 	values{1, groupIndex} = firstBlockRates(isfinite(firstBlockRates));
-
-	dataTable = dataSets{groupIndex}.TableQuery(["Mouse", "Phase", "Stimulus", "Behavior"]);
-	dataTable.Mouse = string(dataTable.Mouse);
-	dataTable.Phase = fillmissing(string(dataTable.Phase), 'constant', "<none>");
-	dataTable.Stimulus = fillmissing(string(dataTable.Stimulus), 'constant', "<none>");
-	dataTable = dataTable(dataTable.Stimulus == "AudioWater" & dataTable.Phase == "Recall", :);
-
-	mice = unique(dataTable.Mouse, 'stable');
-	perMouseRecall = nan(numel(mice), 1);
-	for mouseIndex = 1:numel(mice)
-		mouseMask = dataTable.Mouse == mice(mouseIndex);
-		perMouseRecall(mouseIndex) = mean(double(dataTable.Behavior(mouseMask)) == 1, 'omitnan');
-	end
+	perMouseRecall = RecallMice.HitRate(RecallMice.Group == learningGroups(groupIndex));
 	values{2, groupIndex} = perMouseRecall(isfinite(perMouseRecall));
 end
 
@@ -94,6 +83,6 @@ values = values(isfinite(values));
 if isempty(values)
 	sem = NaN;
 else
-	sem = std(values) / sqrt(numel(values));
+	[~, sem] = MATLAB.DataFun.MeanSem(values);
 end
 end

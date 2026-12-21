@@ -12,7 +12,9 @@ if ~exist('TransferLearning', 'class') || ~exist('UniExp.DataSet', 'class')
 		matlab.project.loadProject(prjFile);
 	end
 end
-DSs = {TransferLearning.AudioLightBaseline(); TransferLearning.ALInterspersed(); ...
+DSs = {TransferLearning.ImagingData(TransferLearning.AudioLightBaseline()); TransferLearning.ALInterspersed(); ...
+	TransferLearning.Vacation7(); TransferLearning.THInhibit()};
+BehaviorDSs = {TransferLearning.AudioLightBaseline(); TransferLearning.ALInterspersed(); ...
 	TransferLearning.Vacation7(); TransferLearning.THInhibit()};
 sourceNames = ["ALB"; "ALI"; "V7"; "TH"];
 xsSec = seconds(TransferLearning.Xs);
@@ -22,7 +24,7 @@ if ~ok1s
 end
 Sess = table();
 for i = 1:numel(DSs)
-	Sess = [Sess; iAudioLearningSessions(DSs{i}, sourceNames(i))]; %#ok<AGROW>
+	Sess = [Sess; iAudioLearningSessions(BehaviorDSs{i}, sourceNames(i))]; %#ok<AGROW>
 end
 if numel(unique(Sess.Mouse)) ~= sum(cellfun(@(D) numel(unique(string(D.DateTimes.Mouse))), DSs))
 	error('AudioBlockDivergence:MouseAcrossSources', 'Duplicate mice across sources; do not count them independently.');

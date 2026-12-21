@@ -15,6 +15,7 @@ if ~exist('TransferLearning', 'class') || ~exist('UniExp.DataSet', 'class')
 end
 
 ALB = TransferLearning.AudioLightBaseline();
+Imaging = TransferLearning.ImagingData(ALB);
 
 trialSessions = TransferLearning.DelayComparison.CohortBlocks("UndelayedRecordingTransfer");
 trialTable = ALB.TableQuery(["Mouse","DateTime","BlockUID","TrialUID","TrialIndex","Stimulus","Behavior"],Stimulus=["LightWater","AudioWater"]);
@@ -36,7 +37,7 @@ dataParts = cell(numel(layers), 1);
 statsRows = table();
 
 heterogeneitySessions = TransferLearning.DelayComparison.ExcludeCeilingSessions(trialSessions, MinSessions=1);
-heterogeneityTable = TransferLearning.Metrics.ResponseHeterogeneity(ALB, heterogeneitySessions, "LightWater", MinCells=1);
+heterogeneityTable = TransferLearning.Metrics.ResponseHeterogeneity(Imaging, heterogeneitySessions, "LightWater", MinCells=1);
 heterogeneityTable = heterogeneityTable(ismember(string(heterogeneityTable.Layer), layers), :);
 %% 
 

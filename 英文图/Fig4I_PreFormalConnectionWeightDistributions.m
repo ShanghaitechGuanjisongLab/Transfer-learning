@@ -6,5 +6,5 @@ ModelData = TransferLearning.LoadRnnFigureData();
 %% 
 Figure = TransferLearning.PlotPreFormalConnectionWeightDistributions(ModelData.PreFormalWeightValues);
 Figure.Name = 'English Fig4I pre-formal connection weight distributions';
-SvgPath = TransferLearning.ExportStandardFigure(Figure, 2, 'English_Fig4I_PreFormalConnectionWeightDistributions.svg', HatchModelBars=true);
+SvgPath = TransferLearning.ExportStandardFigure(Figure, 2, 'English_Fig4I_PreFormalConnectionWeightDistributions.svg');
 fprintf('已导出：%s\n', SvgPath);

@@ -6,7 +6,7 @@ arguments
 	options.RandomDraws (1, 1) double {mustBeInteger, mustBeNonnegative, mustBeFinite} = 0
 end
 
-DS = TransferLearning.AudioLightBaseline();
+DS = TransferLearning.ImagingData(TransferLearning.AudioLightBaseline());
 Xs = seconds(TransferLearning.Xs);
 [~, IndexOne] = min(abs(Xs - 1));
 BaseMask = Xs >= -3 & Xs < 0;

@@ -18,7 +18,7 @@
 %% 参数
 kSigma = 3;        %活跃阈值：baseline mean + kSigma * baseline SD
 %色标上限在数据算完后设为 sqrt(max|z|)（见下方 cMax）
-dsList   = {TransferLearning.AudioLightBaseline(), TransferLearning.Vacation7()};
+dsList   = {TransferLearning.ImagingData(TransferLearning.AudioLightBaseline()), TransferLearning.Vacation7()};
 phaseCol = ["Naive", "Learned", "Transfer"];
 stimCol  = ["AudioOnly", "AudioWater", "LightWater"];
 titCol   = ["Naive (audio only)", "Learned (audio water)", "Transfer", ...

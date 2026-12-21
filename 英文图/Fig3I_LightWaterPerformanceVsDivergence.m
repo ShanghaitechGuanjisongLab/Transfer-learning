@@ -3,7 +3,7 @@
 % 浅灰线连接同一小鼠的多个block，深灰线与阴影为普通线性回归及95%置信区间。
 
 ThisDir = fileparts(mfilename('fullpath'));
-CachePath = TransferLearning.CachePath('Fig3G_LightWater_NaiveTransfer_BlockDivergenceData_Results.mat');
+CachePath = TransferLearning.CachePath('Fig3G_LightWater_NaiveTransfer_BlockDivergenceData_TrialQC2_Results.mat');
 if ~isfile(CachePath)
 	run(fullfile(ThisDir, 'BlockDivergenceData_LightWater.m'));
 end

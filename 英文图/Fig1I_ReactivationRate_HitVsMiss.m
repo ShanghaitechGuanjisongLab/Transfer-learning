@@ -15,7 +15,7 @@ if ~exist('UniExp.DataSet','class')
 	end
 end
 
-R = iBuildProb_TransferGivenLearnedAudio_1s_PerMouseLayer();
+R = iBuildProb_TransferGivenLearnedAudio_1s_PerMouseLayer(DataSet=TransferLearning.AudioLightBaseline(), RequireHitMiss=true);
 if isempty(R)
 	error('Fig1I:Empty', 'No valid mice for Reactivation Hit/Miss.');
 end

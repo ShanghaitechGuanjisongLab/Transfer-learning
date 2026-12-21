@@ -62,7 +62,7 @@ for Group = unique(T.Group,'stable').'
 			continue;
 		end
 		TrialsPerBlock = median(groupcounts(Q.DateTime));
-		X = ((0:height(Q)-1)'+Q.TrialIndex)/TrialsPerBlock;
+		X = (1:height(Q))' / TrialsPerBlock;
 		Model = fitglm(X,Y,'Distribution','binomial','Link','logit');
 		Slope = Model.Coefficients.Estimate(2);
 		Midpoint = -Model.Coefficients.Estimate(1)/Slope;

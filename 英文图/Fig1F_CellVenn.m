@@ -27,7 +27,7 @@ if ~ok1s, error('Fig1F:No1s', 'Cannot find sample close to 1s.'); end
 kSigma = 3;
 
 %% --- 计数与几何：两个队列 ---
-DatasetList = {TransferLearning.AudioLightBaseline(), TransferLearning.Vacation7()};
+DatasetList = {TransferLearning.ImagingData(TransferLearning.AudioLightBaseline()), TransferLearning.Vacation7()};
 CohortLabels = ["Transfer", "Gap7d"];
 VennData = cell(2, 1);
 SummaryRows = cell(2, 1);

@@ -26,8 +26,6 @@ TuB.Source = repmat("AudioLightBaseline", height(TuB), 1);
 Tu = [TuA(:, {'Mouse', 'DateTime', 'Performance', 'Source'}); ...
 	TuB(:, {'Mouse', 'DateTime', 'Performance', 'Source'})];
 Td = TransferLearning.DelayComparison.CohortBlocks("DelayedBehaviorTransfer");
-% 排除完全未学会的鼠（Task A 末场命中率：yqn2351 0.44、yqn2302 0.72，均远低于平台/100%）
-Td = Td(~ismember(string(Td.Mouse), ["yqn2302", "yqn2351"]), :);
 Tu.Group = repmat("Undelayed", height(Tu), 1);
 Td.Group = repmat("Delayed", height(Td), 1);
 Tu = TransferLearning.DelayComparison.AddBlockIndex(Tu);

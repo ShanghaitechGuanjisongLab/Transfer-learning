@@ -32,8 +32,8 @@ PAll = TransferLearning.Style.TwoWayAnovaGroupPValue(AnovaData, 'Performance', '
 PFirstSeven = TransferLearning.Style.TwoWayAnovaGroupPValue(AnovaData(AnovaData.Block <= 7, :), 'Performance', 'Block', 'Group', 'Mouse');
 FitSets = {SigmoidStats.FitA, SigmoidStats.FitB};
 FitX = linspace(0, BlockCount+1, 200)';
-Figure = figure(Color='w', Units='centimeters');
-Figure.Position(3:4) = [8 8];
+Figure = figure(Units='centimeters');
+Figure.Position(3:4) = [7,8];
 Ax = gca;
 hold(Ax, 'on');
 LegendLines = gobjects(2, 1);

@@ -17,6 +17,7 @@ classdef(Abstract)TransferLearning
 		ALPureBehavior=memoize(@()UniExp.DataSet("\\data-server-2\个人数据\张天夫\202610\基本迁移行为 声水转光水.v3.mat"));
 		LAPureBehavior=memoize(@()UniExp.DataSet("\\Data-Server-2\个人数据\张天夫\202610\基本迁移行为 光水转声水.v4.mat"));
 		THBehavior=memoize(@()UniExp.DataSet("\\Data-Server-2\个人数据\张天夫\202610\化学遗传抑制PO.v2.mat"));
+		THControl=memoize(@()UniExp.DataSet("\\Data-Server-2\个人数据\张天夫\202612\化学遗传抑制PO（对照）.v2.mat"));
 		ALDelayed=memoize(@iALDelayed);
 		LADelayed=memoize(@iLADelayed);
 		ALDelayedBehavior=memoize(@iALDelayedBehavior);
@@ -53,7 +54,7 @@ classdef(Abstract)TransferLearning
 		end
 		function SvgPath=ExportStandardFigure(Fig, Scale, FileName, Options)
 			% ExportStandardFigure 按统一样式导出 SVG。
-			% 模拟和生理数据共享语义色。纯模拟柱图或柱式直方图传入 HatchModelBars=true，
+			% 仅用 BarScatterCompare 绘制的纯模拟柱图传入 HatchModelBars=true，直方图不加斜纹。
 			% 所有组（含模拟对照）的柱和对应图例色块都加稀疏斜纹。
 			% 斜纹线宽 0.75 pt，RGB 为各自可见填色的 85%。生理数据的柱和图例保持纯色。
 			% 此选项作用于整图的柱，混合模拟与生理柱时不要整图开启。

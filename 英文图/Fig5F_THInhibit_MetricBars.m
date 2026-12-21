@@ -1,16 +1,16 @@
-% English Fig5F: TH 抑制 vs 12 h 对照，行为指标柱图（本图输出Blocks to 50%与Sigmoid slope）
+% 英文图5F：TH 抑制组与 THControl 行为对照组的学习速度和达标块数
 %
 % 版式照 英文图/Fig_MetricBars_Pairwise.m：每指标一张 18×40 mm 小图、6 pt、
 %   柱宽 3 mm、单向手绘误差棒、PLine 星号置于柱顶。
 %
 % 数据队列：
-%   12 h = BuildIntervalBehaviorCurves() 里 Group=="12h"（全部 12-h 行为队列）
+%   Control = THControl 中全部 8 只行为对照鼠
 %   TH   = BuildTHInhibitTrialTable()（成像鼠）+ BuildPOBehaviorTrialTable()（纯行为鼠）
 %   slope = 真正逐trial顺序的无惩罚sigmoid，排除LightWater/AudioWater混合鼠和完全阶跃鼠
 %   FirstPerf / BlocksToHalf 由逐鼠逐 block 命中率算（与 Metrics.PerMouseSessionSummary 同定义）
 %   检验：非配对 ranksum（同 Fig1 柱图口径）
 %
-% 配色（最新 Catppuccin）：12 h = Color12h #FAB387，TH = ColorTH #CBA6F7（该配对 ΔHue 116°）
+% 配色：Control = Color12h #FAB387，TH = ColorTH #CBA6F7
 %
 % 输出（SVG）：English_Fig5F_THInhibit_MetricBars_SlopeAndBlocksTo50.svg
 
@@ -19,7 +19,7 @@ trialTable = TransferLearning.BuildTHInhibitComparisonTrials();
 
 % slope（真正逐trial顺序的无惩罚sigmoid，排除混合鼠和完全阶跃鼠）
 [PM,~,excludedMice] = TransferLearning.Metrics.ContinuousTrialSlopePerMouse(trialTable);
-gName = ["12h", "THInhibit"];      % 数据里的原始组名，不改筛选键
+gName = ["THControl", "THInhibit"];
 gLabel = ["Control", "hM4D TH"]; % 图上的组名
 
 % first block / blocks to 50%
@@ -59,7 +59,7 @@ for m = 1:3
 end
 
 %% ---------- 画图：学习速度与达标块数 ----------
-%上 = Sigmoid slope，下 = Blocks to 50%；First block 见图 4G 上排
+%上 = Sigmoid slope，下 = Blocks to 50%；First block 见图 5G 左侧
 pairCols = [TransferLearning.Color12h; TransferLearning.ColorTH] / 255;   %#FAB387 / #CBA6F7
 figScale = 2;
 figW = 2;   %cm，排版宽度（最终约 45 mm）
@@ -165,6 +165,6 @@ x = x(isfinite(x));
 if isempty(x)
 	s = NaN;
 else
-	s = std(x) / sqrt(numel(x));
+	[~, s] = MATLAB.DataFun.MeanSem(x);
 end
 end

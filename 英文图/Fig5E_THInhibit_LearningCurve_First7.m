@@ -1,77 +1,43 @@
-% English Fig5E: TH 抑制组 vs 12 h 对照组 —— 光水学习曲线（只展示前 7 个 block）
+% 英文图5E：TH 抑制组与 THControl 行为对照组的光水学习曲线（前 7 个 block）
 %
 % 版式照 英文图/Fig_ThreeCohorts_LearningCurve.m / Fig2H_cFos_First7CurveAndMetricBars.m：
 %   逐鼠逐 block 命中率 → 组均值 ± SEM，实心点 + 手绘对称误差棒 + 连线（不画拟合、不加阴影带），
 %   只展示 1–7 个 block；显著性用一条横线跨越 1–7，星号居中放在横线上方。
 %
-% 数据口径与图 4G 上排和图 5F 一致：
-%   12 h = BuildIntervalBehaviorCurves() 里 Group=="12h"（全部 12-h 行为队列，含纯行为鼠）
+% 数据口径与图 5F 和图 5G 首块一致：
+%   Control = THControl 中全部 8 只行为对照鼠
 %   TH   = BuildTHInhibitTrialTable()（成像鼠）+ BuildPOBehaviorTrialTable()（纯行为鼠）
 %   统计 = TransferLearning.Style.TwoWayAnovaGroupPValue（LMM: Response ~ Block + Group + (1|Mouse)），
 %          只用 block 1–7
 %
-% 配色（最新 Catppuccin 曲线口径）：12 h = Curve12h（Color12h ×0.65），TH = CurveTH（ColorTH ×0.65）
+% 配色：Control = Color12h，TH = ColorTH
 %
 % 输出（SVG）：English_Fig5E_THInhibit_LearningCurve_First7.svg（90×80 mm → 排版 45×40 mm、6 pt）
 
 %% ---------- 数据 ----------
-[IntervalCurves, IntervalTrials] = TransferLearning.BuildIntervalBehaviorCurves();
-controlTrials = IntervalTrials(IntervalTrials.Group == "12h", :);
-controlCurves = IntervalCurves(IntervalCurves.Group == "12h", :);
-controlTrials = innerjoin(controlTrials, ...
-	controlCurves(:, {'Group', 'Mouse', 'DateTime', 'Block'}), ...
-	'Keys', {'Group', 'Mouse', 'DateTime'});
-thImagingTrials = TransferLearning.BuildTHInhibitTrialTable();
-thBehaviorTrials = TransferLearning.BuildPOBehaviorTrialTable();
-commonVariables = {'Group', 'Mouse', 'DateTime', 'Block', 'Behavior', 'Source'};
-trialTable = [controlTrials(:, commonVariables); ...
-	thImagingTrials(:, commonVariables); thBehaviorTrials(:, commonVariables)];
-
-gName = ["12h", "THInhibit"];      % 数据里的原始组名，不改筛选键
+trialTable = TransferLearning.BuildTHInhibitComparisonTrials();
+gName = ["THControl", "THInhibit"];
 gLabel = ["Control", "hM4D TH"]; % 图上的组名
 maxBlock = 7;
 
 % 逐鼠逐 block 命中率（每个 block 内所有 trial 的命中比例）
-PerMouseBlock = table(strings(0, 1), strings(0, 1), zeros(0, 1), zeros(0, 1), ...
-	'VariableNames', {'Group', 'Mouse', 'Block', 'Performance'});
-mice = unique(string(trialTable.Mouse), 'stable');
-for iG = 1:2
-	for iM = 1:numel(mice)
-		R1 = trialTable(string(trialTable.Group) == gName(iG) & string(trialTable.Mouse) == mice(iM), :);
-		if isempty(R1)
-			continue;
-		end
-		blk = double(R1.Block);
-		beh = double(R1.Behavior);
-		bi = unique(blk);
-		bi = bi(bi <= maxBlock);
-		for b = bi(:).'
-			PerMouseBlock = [PerMouseBlock; table(gName(iG), mice(iM), b, ...
-				mean(beh(blk == b), 'omitnan'), ...
-				'VariableNames', {'Group', 'Mouse', 'Block', 'Performance'})]; %#ok<AGROW>
-		end
-	end
-end
+[BlockGroups, AllMouseBlocks] = findgroups(trialTable(:, {'Group', 'Mouse', 'Block'}));
+AllMouseBlocks.Performance = splitapply(@(Values) mean(double(Values), 'omitnan'), trialTable.Behavior, BlockGroups);
 
-%% ---------- 组均值 ± SEM ----------
+%% ---------- 组均值 ± SEM：缺失的后续块用该鼠最高命中率补齐 ----------
+CurveSummary = UniExp.LearningSummarize(renamevars(AllMouseBlocks, 'Block', 'Index'));
 X = cell(1, 2); MU = cell(1, 2); SEM = cell(1, 2); N = zeros(1, 2);
 for g = 1:2
-	Sg = PerMouseBlock(PerMouseBlock.Group == gName(g), :);
-	ms = unique(Sg.Mouse, 'stable');
-	M = nan(numel(ms), maxBlock);
-	for i = 1:numel(ms)
-		r = Sg(Sg.Mouse == ms(i), :);
-		M(i, double(r.Block).') = double(r.Performance).';
-	end
+	GroupSummary = CurveSummary(gName(g), :);
+	N(g) = height(GroupSummary.LearnedSessions{1});
 	X{g} = 1:maxBlock;
-	MU{g} = mean(M, 1, 'omitnan');
-	SEM{g} = std(M, 0, 1, 'omitnan') ./ sqrt(sum(isfinite(M), 1));
-	SEM{g}(~isfinite(SEM{g})) = 0;
-	N(g) = numel(ms);
+	MU{g} = GroupSummary.MeanCurve{1}(X{g});
+	SEM{g} = GroupSummary.SemCurve{1}(X{g});
 	fprintf('%s（%s）：n=%d 只鼠；前 %d block 均值 %s\n', gLabel(g), gName(g), N(g), maxBlock, mat2str(round(MU{g}, 3)));
 end
 
-%% ---------- 统计（只用 block 1–7）----------
+%% ---------- 统计（只用 block 1–7 的实测值）----------
+PerMouseBlock = AllMouseBlocks(AllMouseBlocks.Block <= maxBlock, :);
 pGroup = TransferLearning.Style.TwoWayAnovaGroupPValue(PerMouseBlock, 'Performance', 'Block', 'Group', 'Mouse');
 fprintf('组效应（LMM: Performance ~ Block + Group + (1|Mouse)，block 1-%d）p = %.4g\n', maxBlock, pGroup);
 

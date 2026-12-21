@@ -10,7 +10,7 @@ if ~exist('UniExp.DataSet', 'class')
 	end
 end
 
-DS = TransferLearning.AudioLightBaseline();
+DS = TransferLearning.ImagingData(TransferLearning.AudioLightBaseline());
 xs = TransferLearning.Xs;
 if isduration(xs)
 	xsSec = seconds(xs);

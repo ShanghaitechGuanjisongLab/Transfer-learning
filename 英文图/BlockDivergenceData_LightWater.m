@@ -22,11 +22,15 @@ end
 
 ResultAll = table();
 for SourceIndex = 1:numel(Sources)
-	Dataset = Datasets{SourceIndex};
-	Sess = iLearningSessions(Dataset, Sources(SourceIndex), StartPhases(SourceIndex), EndPhases(SourceIndex));
+	BehaviorDataset = Datasets{SourceIndex};
+	ImagingDataset = BehaviorDataset;
+	if Sources(SourceIndex) == "ALB"
+		ImagingDataset = TransferLearning.ImagingData(BehaviorDataset);
+	end
+	Sess = iLearningSessions(BehaviorDataset, Sources(SourceIndex), StartPhases(SourceIndex), EndPhases(SourceIndex));
 	assert(~isempty(Sess), 'BlockDivergence:NoSessions', '未找到 %s 的光水训练 block。', Sources(SourceIndex));
 	Sess.Cohort = repmat(Cohorts(SourceIndex), height(Sess), 1);
-	ResultAll = [ResultAll; iBlockDivergenceTable(Sess, Dataset, idx1s)];
+	ResultAll = [ResultAll; iBlockDivergenceTable(Sess, ImagingDataset, idx1s)];
 end
 
 ResultAll = sortrows(ResultAll, {'Cohort','Source','Mouse','DateTime'});
@@ -60,7 +64,7 @@ disp(ResultAll(ResultAll.Status ~= "OK", {'Mouse','Source','DateTime','Block','P
 fprintf('\n=== 光水学习：block 散度与命中率 ===\n');
 disp(Stats);
 
-cachePath = TransferLearning.CachePath('Fig3G_LightWater_NaiveTransfer_BlockDivergenceData_Results.mat');
+cachePath = TransferLearning.CachePath('Fig3G_LightWater_NaiveTransfer_BlockDivergenceData_TrialQC2_Results.mat');
 save(cachePath, 'ResultAll', 'Stats', 'ModelStats');
 fprintf('Wrote: %s\n', cachePath);
 assignin('base', 'LightWaterBlockDivergence', ResultAll);

@@ -47,12 +47,7 @@ colorLimits = [-colorLimitLowAbs, colorLimitHighAbs];
 
 fig = figure('Color', 'w', 'Name', char(options.FigureName));
 fig.Units = 'centimeters';
-figureWidth = 3 * floor(max(9, 4.5 * size(laneData, 3)) / 3);
-fig.Position(3:4) = [figureWidth, 8];
-fig.PaperUnits = 'centimeters';
-fig.PaperPositionMode = 'manual';
-fig.PaperPosition = [0, 0, figureWidth, 8];
-fig.PaperSize = [figureWidth, 8];
+fig.Position(3:4) = [11, 8];
 
 layout = tiledlayout(fig, 1, size(laneData, 3), 'TileSpacing', 'tight', 'Padding', 'tight');
 [~, axesList] = UniExp.LanearHeatmap( ...
@@ -62,9 +57,8 @@ layout = tiledlayout(fig, 1, size(laneData, 3), 'TileSpacing', 'tight', 'Padding
 	CLim=colorLimits, ...
 	Layout=layout, ...
 	ImagescStyle={'XData', [HeatmapData.Iterations(1), HeatmapData.Iterations(end)]}, ...
-	LMHColor=[TransferLearning.ColorMiss/255; 1,1,1; TransferLearning.ColorNaiveAudio/255]);
+	LMHColor=[0,0,255; 1,1,1; 255,0,0]);
 
-xlabel(layout, 'Recurrent iterations', 'FontSize', 12);
 if strlength(string(options.YLabel)) == 0
 	yLabelText = sprintf('%d cells', size(laneData, 1));
 else
@@ -75,27 +69,7 @@ ylabel(layout, yLabelText, 'FontSize', 12);
 colorbarHandle = colorbar;
 colorbarHandle.Layout.Tile = 'east';
 colorbarHandle.Label.String = char(options.ColorbarLabel);
-colorbarHandle.Label.Interpreter = 'none';
-colorbarHandle.FontSize = 12;
-colorbarHandle.Label.FontSize = 12;
 colorbarHandle.Box = 'off';
-
-for axesIndex = 1:numel(axesList)
-	ax = axesList(axesIndex);
-	ax.FontSize = 12;
-	ax.TickDir = 'in';
-	box(ax, 'on');
-	xline(ax, 0, ':k', 'LineWidth', 2);
-	iSetCueTickLabel(ax);
-	ax.LineWidth = 2;
-	if isprop(ax, 'Title') && isgraphics(ax.Title)
-		ax.Title.FontSize = 12;
-		ax.Title.FontWeight = 'normal';
-	end
-	if isprop(ax, 'Toolbar') && ~isempty(ax.Toolbar)
-		ax.Toolbar.Visible = 'off';
-	end
-end
 
 PlotData = struct();
 PlotData.LaneData = laneData;

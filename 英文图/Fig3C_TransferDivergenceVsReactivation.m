@@ -3,7 +3,8 @@
 outDirUNC = fullfile('\\Data-Server-2\个人数据\张天夫', char(datetime('now', 'Format', 'yyyyMM')));
 
 ALB = TransferLearning.AudioLightBaseline();
-R = iBuildTransferReactivationTable(ALB);
+Imaging = TransferLearning.ImagingData(ALB);
+R = iBuildTransferReactivationTable(ALB, Imaging);
 if isempty(R)
 	error('Fig3:EmptyReuse', 'No valid mice for reactivation summary.');
 end
@@ -19,7 +20,7 @@ if ~ok1s
 	error('Fig3:TimeIndexMissing', '找不到 cue 后 1 s 的采样点。');
 end
 
-Div = iBuildTransferDivergenceTable(ALB, string(R.Mouse), R.DateTimeTransfer, idx1s);
+Div = iBuildTransferDivergenceTable(Imaging, string(R.Mouse), R.DateTimeTransfer, idx1s);
 M = outerjoin(R(:, {'Mouse','DateTimeTransfer','Reactivation'}), Div, 'Keys', 'Mouse', 'MergeKeys', true, 'Type', 'left');
 
 CohortColor = TransferLearning.Color12h / 255;
@@ -63,7 +64,7 @@ svgPath = 'English_Fig3C_TransferDivergenceVsReactivation.svg';
 title(ax, 'Transfer💡');
 svgPath = TransferLearning.ExportStandardFigure(f, 1, svgPath);
 
-function R = iBuildTransferReactivationTable(DS)
+function R = iBuildTransferReactivationTable(DS, Imaging)
 xs = TransferLearning.Xs;
 if isduration(xs)
 	xsSec = seconds(xs);
@@ -108,7 +109,7 @@ for iRow = 1:height(Sess)
 	GLearn = DS.QueryNTATS(struct('Mouse', mouseName, 'DateTime', dtLearned, ...
 		'Phase', 'Learned', 'Stimulus', 'AudioWater', 'Design', 'AudioWater'), ...
 		UniExp.Flags.ZScore, 1:24, UniExp.Flags.Median);
-	GTran = DS.QueryNTATS(struct('Mouse', mouseName, 'DateTime', dtTransfer, ...
+	GTran = Imaging.QueryNTATS(struct('Mouse', mouseName, 'DateTime', dtTransfer, ...
 		'Phase', 'Transfer', 'Stimulus', 'LightWater', 'Design', 'LightWater'), ...
 		UniExp.Flags.ZScore, 1:24, UniExp.Flags.Median);
 

@@ -1,9 +1,7 @@
 % 英文图5H：TH 抑制组与 12 h 对照组的分层响应异质性比较。
 %
-% 分别对 AudioLightBaseline（12 h 对照组）和
-% THInhibit，选取 Transfer 阶段至最后一个未学满块之间的纯光水会话，并排除
-% 带警告标记的块。逐细胞逐会话取 cue 后 +1 s 的中位数，再对所选会话取均值；
-% 仅保留响应绝对值不超过 1 的中等响应细胞，逐鼠逐层计算跨细胞标准差。
+% AudioLightBaseline 和 THInhibit 沿用 4D 的光水会话纳入规则：首次满分前至少一块。
+% 逐细胞逐块取 cue 后 +1 s 的中位数，再跨块平均；每鼠每层至少一个绝对值不超过 1 的有效细胞。
 %
 % 单个面板，横轴为层，图例为组，不画逐鼠散点，
 % 柱高表示跨鼠均值，误差条表示均值标准误，两组采用独立样本秩和检验。
@@ -108,47 +106,19 @@ print(f, svgPath, '-dsvg');
 %% ========== 局部函数 ==========
 function [sdL23Vec, sdL5Vec] = iCohortData(DS, idx1s, phaseStart, phaseEnd)
 % 每块内取中位数，再按细胞跨块平均。
-Sess = iLightWaterSessions(DS);
-Sess = iKeepPureLW_NoMustWarn(DS, Sess);
-Sess = iKeepPhaseRange(DS, Sess, phaseStart, phaseEnd);
+Sess = TransferLearning.DelayComparison.LightSessionTable(DS, "LightWater", phaseStart, phaseEnd);
+Sess = TransferLearning.DelayComparison.ExcludeCeilingSessions(Sess, MinSessions=1);
 if isempty(Sess)
 	sdL23Vec = [];
 	sdL5Vec = [];
 	return;
 end
-Sess = sortrows(Sess, {'Mouse', 'DateTime'});
 
 mice = unique(string(Sess.Mouse));
 nMice = numel(mice);
-allUsedDTs = datetime.empty(0, 1);
-sessPerMouse = cell(nMice, 1);
-for iM = 1:nMice
-	m = mice(iM);
-	R = sortrows(Sess(string(Sess.Mouse) == m, :), 'DateTime');
-	if height(R) < 2
-		continue;
-	end
-	first100 = find(double(R.Performance) >= 1.0, 1, 'first');
-	if ~isempty(first100) && first100 > 1
-		R = R(1:first100 - 1, :);
-	elseif ~isempty(first100) && first100 == 1
-		continue;
-	end
-	if height(R) < 2
-		continue;
-	end
-	allUsedDTs = [allUsedDTs; R.DateTime]; %#ok<AGROW>
-	sessPerMouse{iM} = R.DateTime;
-end
-
-allUsedDTs = unique(allUsedDTs);
+allUsedDTs = unique(Sess.DateTime);
 sdL23Vec = nan(nMice, 1);
 sdL5Vec = nan(nMice, 1);
-if isempty(allUsedDTs)
-	sdL23Vec = [];
-	sdL5Vec = [];
-	return;
-end
 
 q = struct('Stimulus', 'LightWater', 'DateTime', allUsedDTs);
 try
@@ -164,6 +134,8 @@ if isempty(ntsCell) || isempty(ntsCell{1})
 	return;
 end
 rawTbl = ntsCell{1};
+ReversedTrials = TransferLearning.ReversedBrightnessTrialUIDs(DS);
+rawTbl = rawTbl(~ismember(uint64(rawTbl.TrialUID), uint64(ReversedTrials)), :);
 rawTbl.CellUID = uint64(rawTbl.CellUID);
 rawTbl.DateTime = iNormDT(datetime(rawTbl.DateTime));
 rawTbl = iAttachLayer(rawTbl, DS.Cells);
@@ -188,11 +160,8 @@ has = loc > 0;
 medTbl.ZLayer(has) = string(rawCellLayer.ZLayer(loc(has)));
 
 for iM = 1:nMice
-	if isempty(sessPerMouse{iM})
-		continue;
-	end
 	m = mice(iM);
-	mRows = medTbl(string(medTbl.Mouse) == m & ismember(medTbl.DateTime, sessPerMouse{iM}), :);
+	mRows = medTbl(string(medTbl.Mouse) == m, :);
 	if isempty(mRows)
 		continue;
 	end
@@ -201,7 +170,7 @@ for iM = 1:nMice
 		[~, ~, cellID23] = unique(mRows23.CellUID);
 		meanPerCell23 = accumarray(cellID23, mRows23.Med1s, [], @mean);
 		vals23 = meanPerCell23(isfinite(meanPerCell23) & meanPerCell23 >= -1 & meanPerCell23 <= 1);
-		if numel(vals23) >= 2
+		if ~isempty(vals23)
 			sdL23Vec(iM) = std(vals23);
 		end
 	end
@@ -210,7 +179,7 @@ for iM = 1:nMice
 		[~, ~, cellID5] = unique(mRows5.CellUID);
 		meanPerCell5 = accumarray(cellID5, mRows5.Med1s, [], @mean);
 		vals5 = meanPerCell5(isfinite(meanPerCell5) & meanPerCell5 >= -1 & meanPerCell5 <= 1);
-		if numel(vals5) >= 2
+		if ~isempty(vals5)
 			sdL5Vec(iM) = std(vals5);
 		end
 	end
@@ -218,95 +187,6 @@ end
 
 sdL23Vec = sdL23Vec(isfinite(sdL23Vec));
 sdL5Vec = sdL5Vec(isfinite(sdL5Vec));
-end
-
-% ---------- 会话筛选，完全沿用 Fig4D ----------
-function Sess = iLightWaterSessions(DS)
-blkCols = DS.Blocks.Properties.VariableNames;
-hasMustWarn = ismember('MustWarn', blkCols);
-if hasMustWarn
-	Blocks = DS.Blocks(:, {'BlockUID', 'DateTime', 'MustWarn'});
-	Blocks.MustWarn = string(Blocks.MustWarn);
-else
-	Blocks = DS.Blocks(:, {'BlockUID', 'DateTime'});
-	Blocks.MustWarn = repmat("", height(Blocks), 1);
-end
-Blocks.BlockUID = uint64(Blocks.BlockUID);
-Blocks.DateTime = iNormDT(datetime(Blocks.DateTime));
-DT = DS.DateTimes(:, {'DateTime', 'Mouse', 'Phase'});
-DT.DateTime = iNormDT(datetime(DT.DateTime));
-DT.Mouse = string(DT.Mouse);
-DT.Phase = string(DT.Phase);
-Tr = DS.Trials(:, {'BlockUID', 'Stimulus', 'Behavior'});
-Tr.BlockUID = uint64(Tr.BlockUID);
-TrLW = Tr(string(Tr.Stimulus) == "LightWater", {'BlockUID', 'Behavior'});
-if isempty(TrLW)
-	Sess = table(string.empty(0, 1), NaT(0, 1), string.empty(0, 1), nan(0, 1), ...
-		'VariableNames', {'Mouse', 'DateTime', 'Phase', 'Performance'});
-	return;
-end
-[G, bu] = findgroups(uint64(TrLW.BlockUID));
-lwPerf = splitapply(@(x) mean(double(x), 'omitnan'), TrLW.Behavior, G);
-perfByBlock = table(uint64(bu), lwPerf, 'VariableNames', {'BlockUID', 'LWPerf'});
-T = innerjoin(perfByBlock, Blocks, 'Keys', 'BlockUID');
-keep = ismissing(T.MustWarn) | (T.MustWarn == "");
-T = T(keep, :);
-T = innerjoin(T, DT, 'Keys', 'DateTime');
-[G2, mouse, dt] = findgroups(T.Mouse, T.DateTime);
-perf2 = splitapply(@(x) mean(double(x), 'omitnan'), T.LWPerf, G2);
-phase2 = splitapply(@(x) string(x(1)), T.Phase, G2);
-Sess = table(mouse, dt, phase2, perf2, 'VariableNames', {'Mouse', 'DateTime', 'Phase', 'Performance'});
-Sess = sortrows(Sess, {'Mouse', 'DateTime'});
-end
-
-function SessOut = iKeepPureLW_NoMustWarn(DS, SessIn)
-SessOut = SessIn;
-if isempty(SessOut)
-	return;
-end
-Blocks = DS.Blocks(:, {'BlockUID', 'DateTime'});
-Blocks.BlockUID = uint64(Blocks.BlockUID);
-Blocks.DateTime = iNormDT(datetime(Blocks.DateTime));
-Tr = DS.Trials(:, {'BlockUID', 'Stimulus'});
-Tr.BlockUID = uint64(Tr.BlockUID);
-TrAW = Tr(string(Tr.Stimulus) == "AudioWater", {'BlockUID'});
-if isempty(TrAW)
-	return;
-end
-blkAW = unique(uint64(TrAW.BlockUID));
-TAW = innerjoin(table(blkAW, 'VariableNames', {'BlockUID'}), Blocks, 'Keys', 'BlockUID');
-dtAW = unique(TAW.DateTime);
-SessOut = SessOut(~ismember(SessOut.DateTime, dtAW), :);
-end
-
-function SessOut = iKeepPhaseRange(DS, SessIn, phaseStart, phaseEnd)
-SessOut = SessIn;
-if isempty(SessOut)
-	return;
-end
-DT = DS.DateTimes(:, {'DateTime', 'Mouse', 'Phase'});
-DT.DateTime = iNormDT(datetime(DT.DateTime));
-DT.Mouse = string(DT.Mouse);
-DT.Phase = string(DT.Phase);
-mice = unique(string(SessOut.Mouse));
-keep = false(height(SessOut), 1);
-for iM = 1:numel(mice)
-	m = mice(iM);
-	dtM = DT(DT.Mouse == m, :);
-	phDates = dtM.DateTime(dtM.Phase == phaseStart);
-	endDates = dtM.DateTime(dtM.Phase == phaseEnd);
-	if isempty(phDates) || isempty(endDates)
-		continue;
-	end
-	startDT = min(phDates);
-	endDT = max(endDates);
-	if ismissing(startDT) || ismissing(endDT)
-		continue;
-	end
-	rows = (string(SessOut.Mouse) == m) & (SessOut.DateTime >= startDT) & (SessOut.DateTime <= endDT);
-	keep = keep | rows;
-end
-SessOut = SessOut(keep, :);
 end
 
 function dt = iNormDT(dt)
@@ -412,7 +292,7 @@ if ~any(ok)
 	s = NaN;
 	return;
 end
-s = std(v(ok)) / sqrt(sum(ok));
+[~, s] = MATLAB.DataFun.MeanSem(v(ok));
 end
 
 function [idx, ok] = iFindTimeIndex(xsSec, tSec, tolSec)

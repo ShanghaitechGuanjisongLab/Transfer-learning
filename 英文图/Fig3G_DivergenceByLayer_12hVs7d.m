@@ -19,7 +19,8 @@ idxT = iFindTimeIndex(1.0);
 D = cell(1, 2);
 for k = 1:2
 	sess = iFirstTransferLWSessions(DSList{k});
-	rows = iSessionDivergenceByLayer(sess, "LightWater", idxT);
+	ExcludedTrialUIDs = TransferLearning.ReversedBrightnessTrialUIDs(DSList{k});
+	rows = iSessionDivergenceByLayer(sess, "LightWater", idxT, ExcludedTrialUIDs);
 	D{k} = iCollapseByMouse(rows);
 	fprintf('%s：%d 只鼠有散度\n', cohName(k), height(D{k}));
 end
@@ -124,7 +125,7 @@ end
 end
 
 % ---------- 分层散度（Fig_Undelayed / Fig1E 口径）----------
-function rows = iSessionDivergenceByLayer(sessTable, stimNames, idxT)
+function rows = iSessionDivergenceByLayer(sessTable, stimNames, idxT, ExcludedTrialUIDs)
 rows = table(strings(0, 1), nan(0, 1), nan(0, 1), 'VariableNames', {'Mouse', 'DivL23', 'DivL5'});
 for iS = 1:height(sessTable)
 	DS = sessTable.DS(iS);
@@ -139,6 +140,7 @@ for iS = 1:height(sessTable)
 	if isempty(nts)
 		continue;
 	end
+	nts = nts(~ismember(uint64(nts.TrialUID), uint64(ExcludedTrialUIDs)), :);
 	trialUIDs = unique(uint64(nts.TrialUID), 'stable');
 	if numel(trialUIDs) < 2
 		continue;

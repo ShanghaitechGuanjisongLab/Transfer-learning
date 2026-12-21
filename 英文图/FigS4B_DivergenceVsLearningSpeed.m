@@ -20,7 +20,7 @@ end
 warning('off', 'UniExp:Exception:Block_must_warn');
 
 %% ---------------- 数据 ----------------
-ALB = TransferLearning.AudioLightBaseline();
+ALB = TransferLearning.ImagingData(TransferLearning.AudioLightBaseline());
 [~, ~, SlopeT] = TransferLearning.Metrics.Fig1BehaviorTrialData();
 Divergence = iDivPhase(ALB, "Transfer");      % 只算 12 h 队列，与原脚本口径一致
 

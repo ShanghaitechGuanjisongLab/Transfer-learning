@@ -378,7 +378,8 @@ lwPerf = splitapply(@(x) mean(double(x), 'omitnan'), TrLW.Behavior, G);
 perfByBlock = table(uint64(bu), lwPerf, 'VariableNames', {'BlockUID','LWPerf'});
 
 T = innerjoin(perfByBlock, Blocks, 'Keys', 'BlockUID');
-keep = ismissing(T.MustWarn) | (T.MustWarn == "");
+IsReversedBrightness = contains(regexprep(T.MustWarn, '\s+', ''), "2/5层亮度反相");
+keep = ismissing(T.MustWarn) | (T.MustWarn == "") | IsReversedBrightness;
 T = T(keep, :);
 T = innerjoin(T, DT, 'Keys', 'DateTime');
 
@@ -504,6 +505,9 @@ G = DS.QueryNTS(struct('DateTime', dt, 'Stimulus', 'LightWater', 'Design', char(
 	UniExp.Flags.ZScore, 1:24);
 if isempty(G), uid = uint64.empty(0,1); ntats = []; ntsRaw = []; return; end
 if iscell(G), G = G{1}; end
+if isempty(G), uid = uint64.empty(0,1); ntats = []; ntsRaw = []; return; end
+ReversedTrialUIDs = TransferLearning.ReversedBrightnessTrialUIDs(DS);
+G = G(~ismember(uint64(G.TrialUID), uint64(ReversedTrialUIDs)), :);
 if isempty(G), uid = uint64.empty(0,1); ntats = []; ntsRaw = []; return; end
 
 cellUIDs  = uint64(G.CellUID);

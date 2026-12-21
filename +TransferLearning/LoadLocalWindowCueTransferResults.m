@@ -25,6 +25,7 @@ if PostDuration == ReadoutLimit
 elseif PostDuration == 0.3
 	cacheName = strrep(cacheName, '_Results.mat', '_Post300ms_Results.mat');
 end
+cacheName = strrep(cacheName, '_Results.mat', '_TrialQC2_Results.mat');
 xs = seconds(TransferLearning.Xs);
 ReadoutEnd = ReadoutLimit;
 if PostDuration == 0.3
@@ -59,17 +60,15 @@ end
 datasets = {TransferLearning.AudioLightBaseline(), TransferLearning.Vacation7()};
 tasks = {};
 for datasetIndex = 1:numel(datasets)
-	DS = datasets{datasetIndex};
+	if datasetIndex == 1
+		DS = TransferLearning.ImagingData(datasets{datasetIndex});
+	else
+		DS = datasets{datasetIndex};
+	end
 	trainMetadata = DS.TableQuery(["Mouse", "BlockUID"], Phase=trainPhase, Stimulus=trainStimulus);
 	testMetadata = DS.TableQuery(["Mouse", "BlockUID"], Phase="Transfer", Stimulus="LightWater");
 	trainMetadata.Mouse = string(trainMetadata.Mouse); testMetadata.Mouse = string(testMetadata.Mouse);
 	trainMetadata.BlockUID = uint64(trainMetadata.BlockUID); testMetadata.BlockUID = uint64(testMetadata.BlockUID);
-	if ismember('MustWarn', DS.Blocks.Properties.VariableNames)
-		% 2/5 层亮度反相的成像 block 不用于解码（如 vtf0353 的光水迁移 block 111）。
-		ReversedBlocks = uint64(DS.Blocks.BlockUID(contains(string(DS.Blocks.MustWarn), "2/5层亮度反相")));
-		trainMetadata = trainMetadata(~ismember(trainMetadata.BlockUID, ReversedBlocks), :);
-		testMetadata = testMetadata(~ismember(testMetadata.BlockUID, ReversedBlocks), :);
-	end
 	mice = intersect(trainMetadata.Mouse, testMetadata.Mouse)';
 	for mouse = mice
 		trainBlocks = unique(trainMetadata.BlockUID(trainMetadata.Mouse == mouse));

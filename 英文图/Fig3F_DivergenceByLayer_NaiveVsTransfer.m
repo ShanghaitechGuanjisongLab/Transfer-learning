@@ -12,7 +12,7 @@ end
 
 LAB = TransferLearning.LightAudioBaseline();
 LAI = TransferLearning.LAInterspersed();
-TransferDS = TransferLearning.AudioLightBaseline();
+TransferDS = TransferLearning.ImagingData(TransferLearning.AudioLightBaseline());
 GapDS = TransferLearning.Vacation7();
 naiveSessions = iFirstLightSessions(LAB, "Naive", false);
 interspersedSessions = iFirstLightSessions(LAI, "Naive", true);

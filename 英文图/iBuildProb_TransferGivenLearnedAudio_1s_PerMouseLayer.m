@@ -78,10 +78,11 @@ if options.RequireHitMiss
 	end
 end
 
+Imaging = TransferLearning.ImagingData(DS);
 GLearnStruct = DS.QueryNTATS(QLearnAll, UniExp.Flags.ZScore, 1:24, UniExp.Flags.Median);
-GTranStruct = DS.QueryNTATS(QTranAll, UniExp.Flags.ZScore, 1:24, UniExp.Flags.Median);
+GTranStruct = Imaging.QueryNTATS(QTranAll, UniExp.Flags.ZScore, 1:24, UniExp.Flags.Median);
 if options.RequireHitMiss && ~isempty(QTranHMAll)
-	GTranHMStruct = DS.QueryNTATS(QTranHMAll, UniExp.Flags.ZScore, 1:24, UniExp.Flags.Median);
+	GTranHMStruct = Imaging.QueryNTATS(QTranHMAll, UniExp.Flags.ZScore, 1:24, UniExp.Flags.Median);
 else
 	GTranHMStruct = struct();
 end
