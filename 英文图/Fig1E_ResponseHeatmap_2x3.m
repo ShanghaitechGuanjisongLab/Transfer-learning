@@ -21,8 +21,8 @@ kSigma = 3;        %活跃阈值：baseline mean + kSigma * baseline SD
 dsList   = {TransferLearning.ImagingData(TransferLearning.AudioLightBaseline()), TransferLearning.Vacation7()};
 phaseCol = ["Naive", "Learned", "Transfer"];
 stimCol  = ["AudioOnly", "AudioWater", "LightWater"];
-titCol   = ["Naive (audio only)", "Learned (audio water)", "Transfer", ...
-	"Naive (audio only)", "Learned (audio water)", "Gap7d"];
+titCol   = ["Naive (audio only)", "Learned (audio water)", "Transfer (12hr)", ...
+	"Naive (audio only)", "Learned (audio water)", "Transfer (Gap 7d)"];
 
 xs = TransferLearning.Xs;
 if isduration(xs), xs = seconds(xs); else, xs = double(xs); end

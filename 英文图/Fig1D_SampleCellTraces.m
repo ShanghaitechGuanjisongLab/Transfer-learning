@@ -72,7 +72,7 @@ f.Position(3:4) = [figWCm, figHCm];
 
 condNames = {'naive (audio only)', 'naive (audio-water)', 'learned (audio-water)', 'transfer (light-water)'};
 % 顶部图例：两行显示全称（AO/AW 不用缩写）
-condShort = {{'naive', 'audio only'}, {'naive', 'audio-water'}, {'learned', 'audio-water'}, {'transfer', 'light-water'}};
+condShort = {{'Naive', 'Audio only'}, {'Naive', 'Audio-water'}, {'Learned', 'Audio-water'}, {'Transfer', 'Light-water'}};
 condCols = [TransferLearning.ColorNaiveAudio; TransferLearning.ColorNaiveAudio; TransferLearning.ColorLearned; TransferLearning.Color12h] / 255;
 colCue = [0.20 0.20 0.20];
 colWater = [0.80 0.20 0.15];
