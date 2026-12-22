@@ -57,7 +57,8 @@ fprintf('Spearman ρ = %.4f (n = %d)\n', rho, nnz(mask));
 colData = TransferLearning.Color12h / 255;
 colFit  = [0.62 0.62 0.62];      % 淡灰色拟合线
 
-scatter(ax, x(mask), y(mask), 'o', 'MarkerFaceColor', colData, ...
+
+pointHandle = scatter(ax, x(mask), y(mask), 'o', 'MarkerFaceColor', colData, ...
 	'MarkerEdgeColor', 'none');
 
 % ---- 线性拟合线（淡灰细线；不画置信带，显著性以 Spearman 为准）----
@@ -91,7 +92,10 @@ end
 % Export
 
 svgName = "English_Fig1K_ReactivationVsHitRate.svg";
-	svgPath = TransferLearning.ExportStandardFigure(f,2, svgName);
+TransferLearning.ApplyStandardExportStyle(f, 2);
+pointHandle.SizeData = 40;  % Match Fig1I_ReactivationRate_HitVsMiss.
+svgPath = TransferLearning.StandardFigureSvgPath(svgName);
+print(f, svgPath, '-dsvg');
 
 function p = iPooledProb(n23, p23, n5, p5)
 %按 learned-active 细胞数加权合并 L2/3 与 L5 的 P(T|L)：

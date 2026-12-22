@@ -32,6 +32,7 @@ layers = ["MOp2/3"; "MOp5"];
 layerLabels = ["L2/3"; "L5"];
 colorT = TransferLearning.Color12h / 255;
 colorFit = [0.5 0.5 0.5];
+pointHandles = gobjects(numel(layers), 1);
 
 dataParts = cell(numel(layers), 1);
 statsRows = table();
@@ -75,7 +76,7 @@ for iL = 1:numel(layers)
 	box(ax, 'off');
 
 	maskT = use & (dataL.Group == "Transfer");
-	scatter(ax, dataL.Heterogeneity(maskT), dataL.Slope(maskT), 10, colorT, 'filled');
+	pointHandles(iL) = scatter(ax, dataL.Heterogeneity(maskT), dataL.Slope(maskT), 10, colorT, 'filled');
 	if iL == 1
 		ylabel(ax, 'Learning speed');
 	else
@@ -98,4 +99,9 @@ end
 
 title(tl,'💡');
 MATLAB.Graphics.UnifyAxesLims(axAll(:), @ylim);
-TransferLearning.ExportStandardFigure(f, 1,'English_Fig4C_SigmoidSlopeVsHeterogeneity.svg');
+TransferLearning.ApplyStandardExportStyle(f, 1);
+for pointHandle = pointHandles(:).'
+	pointHandle.SizeData = 10;  % Half-scale visual size of Fig1K/Fig1I points.
+end
+svgPath = TransferLearning.StandardFigureSvgPath('English_Fig4C_SigmoidSlopeVsHeterogeneity.svg');
+print(f, svgPath, '-dsvg');

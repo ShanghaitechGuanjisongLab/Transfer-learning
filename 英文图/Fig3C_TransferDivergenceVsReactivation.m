@@ -3,8 +3,7 @@
 outDirUNC = fullfile('\\Data-Server-2\个人数据\张天夫', char(datetime('now', 'Format', 'yyyyMM')));
 
 ALB = TransferLearning.AudioLightBaseline();
-Imaging = TransferLearning.ImagingData(ALB);
-R = iBuildTransferReactivationTable(ALB, Imaging);
+R = iBuildTransferReactivationTable(ALB);
 if isempty(R)
 	error('Fig3:EmptyReuse', 'No valid mice for reactivation summary.');
 end
@@ -20,7 +19,7 @@ if ~ok1s
 	error('Fig3:TimeIndexMissing', '找不到 cue 后 1 s 的采样点。');
 end
 
-Div = iBuildTransferDivergenceTable(Imaging, string(R.Mouse), R.DateTimeTransfer, idx1s);
+Div = iBuildTransferDivergenceTable(ALB, string(R.Mouse), R.DateTimeTransfer, idx1s);
 M = outerjoin(R(:, {'Mouse','DateTimeTransfer','Reactivation'}), Div, 'Keys', 'Mouse', 'MergeKeys', true, 'Type', 'left');
 
 CohortColor = TransferLearning.Color12h / 255;
@@ -35,7 +34,7 @@ x = double(M.Divergence);
 y = double(M.Reactivation);
 use = isfinite(x) & isfinite(y);
 
-scatter(x(use), y(use), 5, CohortColor, 'o', 'filled', 'LineWidth', 0.2);
+pointHandle = scatter(x(use), y(use), 5, CohortColor, 'o', 'filled', 'LineWidth', 0.2);
 hold on;
 if nnz(use) >= 2 && std(x(use)) > 0
 	pFit = polyfit(x(use), y(use), 1);
@@ -62,9 +61,12 @@ Stats.N(1) = nnz(use);
 
 svgPath = 'English_Fig3C_TransferDivergenceVsReactivation.svg';
 title(ax, 'Transfer💡');
-svgPath = TransferLearning.ExportStandardFigure(f, 1, svgPath);
+TransferLearning.ApplyStandardExportStyle(f, 1);
+pointHandle.SizeData = 10;  % Half-scale visual size of Fig1K/Fig1I points.
+svgPath = TransferLearning.StandardFigureSvgPath(svgPath);
+print(f, svgPath, '-dsvg');
 
-function R = iBuildTransferReactivationTable(DS, Imaging)
+function R = iBuildTransferReactivationTable(DS)
 xs = TransferLearning.Xs;
 if isduration(xs)
 	xsSec = seconds(xs);
@@ -109,7 +111,7 @@ for iRow = 1:height(Sess)
 	GLearn = DS.QueryNTATS(struct('Mouse', mouseName, 'DateTime', dtLearned, ...
 		'Phase', 'Learned', 'Stimulus', 'AudioWater', 'Design', 'AudioWater'), ...
 		UniExp.Flags.ZScore, 1:24, UniExp.Flags.Median);
-	GTran = Imaging.QueryNTATS(struct('Mouse', mouseName, 'DateTime', dtTransfer, ...
+	GTran = DS.QueryNTATS(struct('Mouse', mouseName, 'DateTime', dtTransfer, ...
 		'Phase', 'Transfer', 'Stimulus', 'LightWater', 'Design', 'LightWater'), ...
 		UniExp.Flags.ZScore, 1:24, UniExp.Flags.Median);
 
