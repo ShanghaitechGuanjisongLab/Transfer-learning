@@ -11,7 +11,11 @@ PlotData = load(CachePath, 'ResultAll', 'Stats', 'ModelStats');
 %% 
 
 Figure = figure(Color='w', Name='English Fig3I LightWater learning divergence', Units='centimeters');
-Figure.Position(3:4) = [18, 8];
+Figure.Position(3:4) = [12, 8];
+Figure.PaperUnits = 'centimeters';
+Figure.PaperPositionMode = 'manual';
+Figure.PaperPosition = [0, 0, 12, 8];
+Figure.PaperSize = [12, 8];
 Layout = tiledlayout(Figure, 1, 2, TileSpacing='tight', Padding='tight');
 Axes = gobjects(1, 2);
 Cohorts = ["Naive", "Transfer"];

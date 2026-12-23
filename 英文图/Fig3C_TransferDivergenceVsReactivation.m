@@ -27,14 +27,18 @@ CohortColor = TransferLearning.Color12h / 255;
 
 f = figure('Color', 'w', 'Name', 'English Fig3 transfer divergence vs reactivation');
 f.Units = 'centimeters';
-f.Position(3:4) = [2.5, 4];
+f.Position(3:4) = [3.5, 4];
+f.PaperUnits = 'centimeters';
+f.PaperPositionMode = 'manual';
+f.PaperPosition = [0, 0, 3.5, 4];
+f.PaperSize = [3.5, 4];
 Stats = table("All", nan, nan, nan, 'VariableNames', {'Panel','Rho','PValue','N'});
 
 x = double(M.Divergence);
 y = double(M.Reactivation);
 use = isfinite(x) & isfinite(y);
 
-scatter(x(use), y(use), 5, CohortColor, 'o', 'filled', 'LineWidth', 0.2);
+pointHandle = scatter(x(use), y(use), 5, CohortColor, 'o', 'filled', 'LineWidth', 0.2);
 hold on;
 if nnz(use) >= 2 && std(x(use)) > 0
 	pFit = polyfit(x(use), y(use), 1);
@@ -61,7 +65,10 @@ Stats.N(1) = nnz(use);
 
 svgPath = 'English_Fig3C_TransferDivergenceVsReactivation.svg';
 title(ax, 'Transfer💡');
-svgPath = TransferLearning.ExportStandardFigure(f, 1, svgPath);
+TransferLearning.ApplyStandardExportStyle(f, 1);
+pointHandle.SizeData = 10;
+svgPath = TransferLearning.StandardFigureSvgPath(svgPath);
+print(f, svgPath, '-dsvg');
 
 function R = iBuildTransferReactivationTable(DS)
 xs = TransferLearning.Xs;
