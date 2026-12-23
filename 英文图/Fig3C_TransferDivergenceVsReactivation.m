@@ -34,7 +34,7 @@ x = double(M.Divergence);
 y = double(M.Reactivation);
 use = isfinite(x) & isfinite(y);
 
-pointHandle = scatter(x(use), y(use), 5, CohortColor, 'o', 'filled', 'LineWidth', 0.2);
+scatter(x(use), y(use), 5, CohortColor, 'o', 'filled', 'LineWidth', 0.2);
 hold on;
 if nnz(use) >= 2 && std(x(use)) > 0
 	pFit = polyfit(x(use), y(use), 1);
@@ -61,10 +61,7 @@ Stats.N(1) = nnz(use);
 
 svgPath = 'English_Fig3C_TransferDivergenceVsReactivation.svg';
 title(ax, 'Transfer💡');
-TransferLearning.ApplyStandardExportStyle(f, 1);
-pointHandle.SizeData = 10;  % Half-scale visual size of Fig1K/Fig1I points.
-svgPath = TransferLearning.StandardFigureSvgPath(svgPath);
-print(f, svgPath, '-dsvg');
+svgPath = TransferLearning.ExportStandardFigure(f, 1, svgPath);
 
 function R = iBuildTransferReactivationTable(DS)
 xs = TransferLearning.Xs;

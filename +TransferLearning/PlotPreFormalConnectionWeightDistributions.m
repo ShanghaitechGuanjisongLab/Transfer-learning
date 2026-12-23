@@ -27,8 +27,12 @@ for classIndex = 1:numel(classNames)
 	className = classNames(classIndex);
 	naiveValues = WeightValues.Naive.(className);
 	afterPretrainValues = WeightValues.AfterPretrain.(className);
-	hNaive = histogram(ax, naiveValues, binEdges, 'Normalization', 'probability','DisplayStyle', 'bar', 'FaceColor', naiveColor, 'FaceAlpha', 0.48,'EdgeColor', 'none');
-	hAfterPretrain = histogram(ax, afterPretrainValues, binEdges, 'Normalization', 'probability','DisplayStyle', 'bar', 'FaceColor', afterPretrainColor, 'FaceAlpha', 0.48,'EdgeColor', 'none');
+	hNaive = histogram(ax, naiveValues, binEdges, 'Normalization', 'probability', ...
+		'DisplayStyle', 'bar', 'FaceColor', naiveColor, 'FaceAlpha', 0.48, ...
+		'EdgeColor', 'none');
+	hAfterPretrain = histogram(ax, afterPretrainValues, binEdges, 'Normalization', 'probability', ...
+		'DisplayStyle', 'bar', 'FaceColor', afterPretrainColor, 'FaceAlpha', 0.48, ...
+		'EdgeColor', 'none');
 	ax.YScale = 'log';
 	if classIndex == 1
 		legendHandles = [hNaive; hAfterPretrain];

@@ -8,7 +8,6 @@ delete(findall(Fig, 'Type', 'line', 'Tag', 'ModelBarHatch'));
 drawnow;
 Charts = findall(Fig, '-regexp', 'Type', '^(bar|histogram)$');
 HatchWidth = 0.75;
-HatchColor = iHatchColor();
 ModelCharts = gobjects(0, 1);
 for Chart = Charts(:).'
 	Ax = ancestor(Chart, 'axes');
@@ -34,7 +33,7 @@ for Chart = Charts(:).'
 	for ColorSlot = 1:size(UniqueColors, 1)
 		[X, Y] = iDiagonalSegments(Ax, Bounds(ColorIndex == ColorSlot, :));
 		if ~isempty(X)
-			iAddHatch(Ax, Chart, X, Y, HatchColor, HatchWidth);
+			iAddHatch(Ax, Chart, X, Y, UniqueColors(ColorSlot, :), HatchWidth);
 		end
 	end
 end
@@ -68,10 +67,6 @@ if ~isnumeric(Background)
 	Background = [1 1 1];
 end
 Colors = 0.85 * (Alpha * Colors + (1 - Alpha) * Background);
-end
-
-function Color = iHatchColor()
-Color = [82, 98, 103] / 255;
 end
 
 function iAddHatch(Ax, Chart, X, Y, Color, HatchWidth)
@@ -130,7 +125,8 @@ for Entry = Legend.EntryContainer.NodeChildren(:).'
 	Origin = min(Vertices(1:2, :), [], 2);
 	Size = max(Vertices(1:2, :), [], 2) - Origin;
 	Points = Origin + Size .* [0.12 0.32 0.40 0.60 0.68 0.88; 0.18 0.82 0.18 0.82 0.18 0.82];
-	Color = iHatchColor();
+	Rgba = double(Face.ColorData(:, 1)).' / 255;
+	Color = iShadeFill(Rgba(1:3), Rgba(4), Legend.Color, Fig);
 	Stroke = matlab.graphics.primitive.world.LineStrip;
 	Stroke.VertexData = single([Points; repmat(Vertices(3, 1), 1, size(Points, 2))]);
 	Stroke.StripData = uint32(1:2:(size(Points, 2) + 1));

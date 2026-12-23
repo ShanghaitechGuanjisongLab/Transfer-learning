@@ -30,10 +30,13 @@ fprintf('FigS4B：12 h 队列 %d 只鼠（散度 × 学习速度）\n', sum(isfi
 %% ---------------- 作图（与 Fig1K 同一样式）----------------
 PanelColor = TransferLearning.Color12h / 255;
 Fig = iPanelFigure('English FigS4B divergence vs learning speed', 3.0, 4.0);
-St = iPanel1K(x, y, PanelColor, '💡12h', 'Divergence');
+[St, PointHandle] = iPanel1K(x, y, PanelColor, '💡12h', 'Divergence');
 fprintf('  n = %d, ρ = %+.3f, p = %.4g\n', St.N, St.Rho, St.PValue);
 
-SvgPath = TransferLearning.ExportStandardFigure(Fig, 1, 'English_FigS4B_DivergenceVsLearningSpeed.svg');
+TransferLearning.ApplyStandardExportStyle(Fig, 1);
+PointHandle.SizeData = 10;
+SvgPath = TransferLearning.StandardFigureSvgPath('English_FigS4B_DivergenceVsLearningSpeed.svg');
+print(Fig, SvgPath, '-dsvg');
 
 %% ================= 局部函数 =================
 function [x, y] = iPair(val, mouseNames, slopeGroup, SlopeT)
@@ -45,7 +48,7 @@ Sg = SlopeT(string(SlopeT.Group) == string(slopeGroup), :);
 y(has) = double(Sg.Slope(loc(has)));
 end
 
-function st = iPanel1K(x, y, col, ttl, xlab)
+function [st, PointHandle] = iPanel1K(x, y, col, ttl, xlab)
 %与 Fig1K 完全一致的单面板散点样式：实心圆点 + 淡灰拟合线 + 左上角 ρ/p + 彩色粗标题
 x = double(x(:)); y = double(y(:));
 ok = isfinite(x) & isfinite(y);
@@ -53,7 +56,7 @@ x = x(ok); y = y(ok);
 n = numel(x);
 hold on;
 
-scatter(x, y, 'o', 'MarkerFaceColor', col, 'MarkerEdgeColor', 'none');
+PointHandle = scatter(x, y, 'o', 'MarkerFaceColor', col, 'MarkerEdgeColor', 'none');
 
 rho = NaN; pv = NaN;
 if n >= 3 && std(x) > 0 && std(y) > 0

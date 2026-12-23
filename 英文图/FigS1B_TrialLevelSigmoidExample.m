@@ -17,7 +17,7 @@ Tq = Tq(isfinite(Tq.Behavior),:);
 Tq = sortrows(Tq,{'DateTime','BlockUID','TrialIndex'});
 y = double(Tq.Behavior);
 TrialsPerBlock = median(groupcounts(Tq.DateTime));
-x = (1:height(Tq))' / TrialsPerBlock;
+x = ((0:height(Tq)-1)'+double(Tq.TrialIndex))/TrialsPerBlock;
 nBlock = numel(unique(Tq.DateTime));
 
 fitTL = fitglm(x,y,'Distribution','binomial','Link','logit');
@@ -40,9 +40,11 @@ fig.Position(3:4) = [4 4];
 ax1 = axes(fig);
 hold(ax1, 'on');
 
-scatter(ax1, x(y == 0), zeros(sum(y == 0), 1), 6, cDot, 'o', 'filled');
-scatter(ax1, x(y == 1), ones(sum(y == 1), 1), 6, cDot, 'o', 'filled');
-xFit = linspace(x(1), x(end), 200)';
+%块内等间隔铺开，避免同一trial的命中/未命中点重叠。
+xJit = x;
+scatter(ax1, xJit(y == 0), zeros(sum(y == 0), 1), 6, cDot, 'o', 'filled');
+scatter(ax1, xJit(y == 1), ones(sum(y == 1), 1), 6, cDot, 'o', 'filled');
+xFit = linspace(0.5, nBlock + 0.5, 200)';
 plot(ax1, xFit, lowTL + (1 - lowTL) ./ (1 + exp(-kTL * (xFit - midTL))), '-', ...
 	'Color', cFit, 'Tag', 'TransferLearningSupplementalLine');
 xlabel(ax1, 'Block');

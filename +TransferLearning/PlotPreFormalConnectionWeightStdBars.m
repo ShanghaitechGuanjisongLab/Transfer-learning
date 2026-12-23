@@ -18,7 +18,11 @@ bottomGroupColors = [TransferLearning.ColorNaiveLight; TransferLearning.Color12h
 
 fig = figure('Color', 'w', 'Name', 'Fig54B pre-formal connection weight SD and learning-process heterogeneity bars');
 fig.Units = 'centimeters';
-fig.Position(3:4) = [10, 8];
+fig.Position(3:4) = [12, 8];
+fig.PaperUnits = 'centimeters';
+fig.PaperPositionMode = 'manual';
+fig.PaperPosition = [0, 0, 12, 8];
+fig.PaperSize = [12, 8];
 
 tileLayout = tiledlayout(fig, 2, 1, 'TileSpacing', 'tight', 'Padding', 'tight');
 topAx = nexttile(tileLayout, 1);
@@ -30,6 +34,7 @@ bottomAx = nexttile(tileLayout, 2);
 		bottomOptional.Legend.Title.String = 'Cue B';
 		bottomOptional.Legend.Title.FontWeight = 'normal';
 	end
+iSetFigureTextFontSize(fig, 12);
 iRetunePValueLines(topOptional);
 iRetunePValueLines(bottomOptional);
 
@@ -59,6 +64,7 @@ end
 
 function [barHandles, optional] = iPlotGroupedBars(ax, dataTable, compareGroup, groupLabels, groupColors, xLabelText, yLabelText)
 [~, optional, barHandles, errorBars] = UniExp.BarScatterCompare(dataTable, compareGroup, iColorTable(groupLabels, groupColors), ax, UniExp.Flags.IndividualErrorbars, 'AsteriskThreshold', 0.05);
+TransferLearning.Style.SetBarPValues(optional);
 for iBar = 1:numel(barHandles)
 	barHandles(iBar).LineStyle = 'none';
 	barHandles(iBar).FaceColor = groupColors(iBar, :);
@@ -93,7 +99,11 @@ legendHandle = optional.Legend;
 legendHandle.String = cellstr(groupLabels);
 legendHandle.Location = 'eastoutside';
 legendHandle.Box = 'off';
+legendHandle.FontSize = 12;
 iRecalcErrorBarCapSize(ax, barHandles, errorBars, 0.5);
+if isprop(ax, 'Toolbar') && ~isempty(ax.Toolbar)
+	ax.Toolbar.Visible = 'off';
+end
 
 end
 
@@ -149,6 +159,13 @@ for pText = optional.MultiCompare.PText(:)'
 		pText.Tag = 'PText';
 	end
 end
+end
+
+function iSetFigureTextFontSize(anchorObject, fontSize)
+	fig = ancestor(anchorObject, 'figure');
+	set(findall(fig, 'Type', 'axes'), 'FontSize', fontSize);
+	set(findall(fig, 'Type', 'legend'), 'FontSize', fontSize);
+	set(findall(fig, 'Type', 'text'), 'FontSize', fontSize);
 end
 
 function [meanValue, semValue, nValues] = iMeanSemFinite(values)

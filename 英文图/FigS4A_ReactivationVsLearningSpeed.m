@@ -37,11 +37,12 @@ Fig = figure(Color='w', Name='English FigS4A reactivation vs learning speed', Un
 Fig.Position(3:4) = [3.5, 4];
 Layout = tiledlayout(Fig, 1, 2, TileSpacing='tight', Padding='tight');
 Axes = gobjects(1, 2);
+PointHandles = gobjects(1, 2);
 Stats = table();
 for LayerIndex = 1:2
 	[x, y] = iPair(Reactivation.(ProbabilityFields(LayerIndex)), Reactivation.Mouse, "Transfer", SlopeT);
 	Ax = nexttile(Layout, LayerIndex);
-	St = iPlotLayer(Ax, x, y, PanelColor, LayerNames(LayerIndex));
+	[St, PointHandles(LayerIndex)] = iPlotLayer(Ax, x, y, PanelColor, LayerNames(LayerIndex));
 	Axes(LayerIndex) = Ax;
 	Stats = [Stats; table("12 h", LayerNames(LayerIndex), St.N, St.Rho, St.PValue, ...
 		'VariableNames', {'Group', 'Layers', 'N', 'Rho', 'PValue'})]; %#ok<AGROW>
@@ -53,8 +54,12 @@ title(Layout,'Transfer💡');
 TransferLearning.ApplyStandardExportStyle(Fig,1);
 MATLAB.Graphics.UnifyAxesLims(Axes,@ylim);
 Axes(2).YAxis.Visible=false;
+for PointHandle = PointHandles(:).'
+	PointHandle.SizeData = 10;
+end
 
-SvgPath = TransferLearning.ExportStandardFigure(Fig, 1, 'English_FigS4A_ReactivationVsLearningSpeed.svg');
+SvgPath = TransferLearning.StandardFigureSvgPath('English_FigS4A_ReactivationVsLearningSpeed.svg');
+print(Fig, SvgPath, '-dsvg');
 
 %% ================= 局部函数 =================
 function [x, y] = iPair(val, mouseNames, slopeGroup, SlopeT)
@@ -66,13 +71,13 @@ Sg = SlopeT(string(SlopeT.Group) == string(slopeGroup), :);
 y(has) = double(Sg.Slope(loc(has)));
 end
 
-function St = iPlotLayer(Ax, X, Y, Color, LayerName)
+function [St, PointHandle] = iPlotLayer(Ax, X, Y, Color, LayerName)
 Use = isfinite(X) & isfinite(Y);
 X = double(X(Use));
 Y = double(Y(Use));
 N = numel(X);
 hold(Ax, 'on');
-scatter(Ax, X, Y, 5, Color, 'o', 'filled', LineWidth=0.2);
+PointHandle = scatter(Ax, X, Y, 5, Color, 'o', 'filled', LineWidth=0.2);
 if N >= 2 && std(X) > 0
 	P = polyfit(X, Y, 1);
 	XFit = linspace(min(X), max(X), 60).';
