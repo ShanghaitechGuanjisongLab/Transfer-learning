@@ -1,6 +1,6 @@
 % 英文图2D：Learned声水cue前后解码器的base/cued细胞绝对系数分布及逐鼠均值插图。
 % 使用名义cue前后各1 s的LASSO缓存，训练窗两端各扩展250 ms；负系数支持base判别，正系数支持cued判别。
-% 零系数不归入任一组，但保留在全部解码细胞的比例分母中；两组逐鼠均值采用配对符号秩检验。
+% 零系数不归入任一组，但保留在全部解码细胞的比例分母中；两组逐鼠均值采用配对 t 检验。
 
 ThisDir = fileparts(mfilename('fullpath'));
 if ~exist('UniExp.DataSet', 'class')
@@ -41,8 +41,6 @@ PairedMice = isfinite(PerMouseBase) & isfinite(PerMouseCued);
 PerMouseBase = PerMouseBase(PairedMice);
 PerMouseCued = PerMouseCued(PairedMice);
 PairedNames = Mice(PairedMice);
-PPaired = signrank(PerMouseBase, PerMouseCued, 'method', 'exact');
-fprintf('2D逐鼠绝对cue系数：base %.6f ± %.6f，cued %.6f ± %.6f，n=%d，配对p=%.9g。\n', mean(PerMouseBase), std(PerMouseBase) / sqrt(numel(PerMouseBase)), mean(PerMouseCued), std(PerMouseCued) / sqrt(numel(PerMouseCued)), numel(PerMouseBase), PPaired);
 ColorBase = TransferLearning.ColorMiss / 255;
 ColorCued = TransferLearning.ColorHit / 255;
 
@@ -77,58 +75,36 @@ fprintf('2D细胞：总计%d，base %d，cued %d，未加权零系数%d。\n', T
 FigInset = figure;
 FigInset.Units = 'centimeters';
 FigInset.Position(3:4) = [4, 4];
-DataCell = {double(PerMouseBase(:)), double(PerMouseCued(:))};
-CompareGroup = table([1 2], 'VariableNames', {'GroupPair'});
-[~, Optional, Bars, ErrorBars] = UniExp.BarScatterCompare(DataCell, UniExp.Flags.empty, CompareGroup, UniExp.Flags.IndividualErrorbars, 'AsteriskThreshold', 0.05);
 AxInset = gca;
-set(AxInset, 'XTick', [1, 2], 'XTickLabel', {'    base', '    cued'});
+PairedValues = table(PerMouseBase, PerMouseCued, VariableNames={'    base', '    cued'});
+CompareGroups = table([1 2], VariableNames={'GroupPair'});
+ObjectIndependence = table(true, RowNames={'ErrorBars'}, VariableNames={'Compare'});
+ShowScatter = true;
+[Bars, ErrorBars, CapsizeRetune, Optional] = UniExp.BarScatterCompare2(PairedValues, AxInset, ShowScatter, UniExp.Flags.LineType_Patch, CompareGroups=CompareGroups, ObjectIndependence=ObjectIndependence, LowerthanThreshold=0.001);
+set(Optional.ScatterLines, Marker='.');
+Comparisons = Optional.CompareGroups;
+PPaired = Comparisons.PValue;
+fprintf('2D逐鼠绝对cue系数：base %.6f ± %.6f，cued %.6f ± %.6f，n=%d，配对t检验p=%.9g。\n', mean(PerMouseBase), std(PerMouseBase) / sqrt(numel(PerMouseBase)), mean(PerMouseCued), std(PerMouseCued) / sqrt(numel(PerMouseCued)), numel(PerMouseBase), PPaired);
 ylabel(AxInset, 'Mean |w|');
+BarColors = [ColorBase; ColorCued];
 if isscalar(Bars)
 	Bars.FaceColor = 'flat';
-	Bars.CData = [ColorBase; ColorCued];
-	Bars.EdgeColor = 'none';
-	Bars.FaceAlpha = 1;
-	Bars.BarWidth = 0.5;
+	Bars.CData = BarColors;
 else
 	Bars(1).FaceColor = ColorBase;
 	Bars(2).FaceColor = ColorCued;
-	for BarIndex = 1:numel(Bars)
-		Bars(BarIndex).EdgeColor = 'none';
-		Bars(BarIndex).FaceAlpha = 1;
-		Bars(BarIndex).BarWidth = 0.5;
-	end
 end
-if istable(ErrorBars) && ~isempty(ErrorBars) && ismember('Object', ErrorBars.Properties.VariableNames)
-	BarColors = [ColorBase; ColorCued];
-	for ErrorIndex = 1:height(ErrorBars)
-		ErrorBar = ErrorBars.Object(ErrorIndex);
-		if isgraphics(ErrorBar) && ErrorIndex <= size(BarColors, 1)
-			ErrorBar.Color = BarColors(ErrorIndex, :);
-		end
-	end
-end
-if isfield(Optional, 'MultiCompare') && istable(Optional.MultiCompare)
-	Comparisons = Optional.MultiCompare;
-	if ismember('PText', Comparisons.Properties.VariableNames)
-		for ComparisonIndex = 1:height(Comparisons)
-			PText = Comparisons.PText(ComparisonIndex);
-			if isgraphics(PText)
-				PText.String = TransferLearning.Style.FormatPValueText(PPaired);
-				PText.Tag = 'PText';
-				PText.UserData = struct('Method', "PairedSignedRank", 'PValue', PPaired, 'Classes', ["base", "cued"]);
-			end
-		end
-	end
-	if ismember('PLine', Comparisons.Properties.VariableNames)
-		for ComparisonIndex = 1:height(Comparisons)
-			PLine = Comparisons.PLine(ComparisonIndex);
-			if isgraphics(PLine)
-				PLine.Tag = 'PLine';
-			end
-		end
-	end
+set(Bars, EdgeColor='none', FaceAlpha=1, BarWidth=0.5);
+for ErrorIndex = 1:numel(ErrorBars)
+	ErrorBars(ErrorIndex).Color = BarColors(ErrorIndex, :);
 end
 box(AxInset, 'off');
 AxInset.Color = 'none';
 legend(AxInset, 'off');
-SvgInset = TransferLearning.ExportStandardFigureTransparent(FigInset, 2, 'English_Fig2D_PerMouseMeanWeight_Inset.svg');
+FigInset.Color = 'none';
+TransferLearning.ApplyStandardExportStyle(FigInset, 2);
+drawnow;
+MATLAB.Graphics.PLineRetune(Comparisons.PLine, Comparisons.PText);
+CapsizeRetune();
+SvgInset = TransferLearning.StandardFigureSvgPath('English_Fig2D_PerMouseMeanWeight_Inset.svg');
+exportgraphics(FigInset, SvgInset, ContentType='vector', BackgroundColor='none');

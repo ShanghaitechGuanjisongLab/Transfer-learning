@@ -42,6 +42,12 @@ classdef(Abstract)TransferLearning
 		% 备用色不绑定语义：第一行为原 Reactivated 的 Maroon，第二行为原 Light 的 Yellow。
 		% Reactivated 和 Learned-active 不再设全局专色。
 		ColorSpare=[235, 160, 172; 249, 226, 175];
+		ColorPairLine=[0.5,0.5,0.5];
+		ThickLine=1;
+		ThinLine=0.5;
+		BarColorDivide=1.5;
+		BarScatterSize=3;
+		OtherScatterSize=5;
 	end
 	methods(Static)
 		function MS=MeanSem(Data,ReduceDimension,ConcatDimension)

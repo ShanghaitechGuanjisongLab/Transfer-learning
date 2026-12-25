@@ -12,34 +12,54 @@ PlotData = TransferLearning.ComputeLocalWindowGapDecoderMatrix();
 assert(PlotData.PlotDataVersion == 6 && PlotData.PreDuration == 1.5 && PlotData.PostDuration == 1.5, 'Fig2C:InvalidPlotData', '需要cue前后各1.5 s的解码和±1 s时点概率。');
 Source = PlotData.PerMouse;
 TestKeys = ["LearnedAudioWater", "Transfer12hLightWater", "Transfer7dLightWater"];
-TestLabels = ["Learned🔊💧", "Transfer💡💧", "Gap7d💡💧"];
+TestLabels = [" Learned🔊💧", " Transfer💡💧", " Gap7d💡💧"];
 TestColors = [TransferLearning.ColorLearned; TransferLearning.Color12h; TransferLearning.Color7d] / 255;
 Selected = Source(Source.Training == "LearnedAudioWater" & ismember(Source.Test, TestKeys), :);
 Selected.PointDelta = Selected.PAtPlus1s - Selected.PAtMinus1s;
-PlotValues = cell(1, numel(TestKeys));
+TestRows = cell(1, numel(TestKeys));
 for TestIndex = 1:numel(TestKeys)
-	LearnedRows = Selected(Selected.Test == TestKeys(TestIndex), :);
-	assert(height(LearnedRows) >= 2 && height(LearnedRows) == numel(unique(LearnedRows.Mouse)) && all(isfinite(LearnedRows.PointDelta)), 'Fig2C:InvalidSamples', '%s 需要每鼠一个有效的时点差值。', TestKeys(TestIndex));
-	PlotValues{TestIndex} = LearnedRows.PointDelta;
+	Rows = Selected(Selected.Test == TestKeys(TestIndex), :);
+	assert(height(Rows) >= 2 && height(Rows) == numel(unique(Rows.Mouse)) && all(isfinite(Rows.PointDelta)), 'Fig2C:InvalidSamples', '%s 需要每鼠一个有效的时点差值。', TestKeys(TestIndex));
+	TestRows{TestIndex} = Rows;
 end
+[Matched, LearnedIndex] = ismember(string(TestRows{2}.Mouse), string(TestRows{1}.Mouse));
+assert(all(Matched) && ~any(ismember(string(TestRows{2}.Mouse), string(TestRows{3}.Mouse))), 'Fig2C:InvalidCohorts', 'Transfer 鼠必须都有 Learned 数据，且不能与 Gap7d 鼠重叠。');
+PairedValues = [TestRows{1}.PointDelta(LearnedIndex), TestRows{2}.PointDelta];
+IndependentValues = {TestRows{2}.PointDelta.'; TestRows{3}.PointDelta.'};
 
 %% 绘图
-Fig = figure(Color='w', Name='英文图2C：Learned 训练在三个测试条件下的解码差值', Units='centimeters');
-Fig.Position(3:4) = [3.5, 4];
-Ax = gca;
-CompareGroup = table([1 2; 2 3], VariableNames={'GroupPair'});
-[~, Optional, Bars, ErrorBars] = UniExp.BarScatterCompare(PlotValues, CompareGroup, Ax, UniExp.Flags.IndividualErrorbars, AsteriskThreshold=0.05);
-TransferLearning.Style.SetBarPValues(Optional);
-StyleBars(Bars, ErrorBars, TestColors);
-ylabel(Ax, 'ΔP(cued), ±1 s');
-xlabel(Ax, 'Tested with');
-xticks(Ax, 1:numel(TestLabels));
-xticklabels(Ax, TestLabels);
-title(Ax, 'Trained with learned 🔊💧');
+Fig = figure(Name='英文图2C：Learned 训练在三个测试条件下的解码差值', Units='centimeters');
+Fig.Position(3:4) = [5,4];
+Layout = tiledlayout(Fig, 1,2, TileSpacing='tight', Padding='tight');
+
+[LeftRetune,Left] = PlotComparison(nexttile(Layout, 1), array2table(PairedValues, VariableNames=TestLabels(1:2)), [1 2], TestColors(1:2, :));
+
+[RightRetune,Right] = PlotComparison(nexttile(Layout, 2), array2table(IndependentValues, RowNames=TestLabels(2:3)), cat(3, [1 2], [1 1]), TestColors(2:3, :));
+ylabel(Layout, 'ΔP(cued), ±1 s');
+xlabel(Layout, 'Tested with');
+title(Layout, 'Trained with learned 🔊💧');
+ComparisonFields = {'PValue','PLine','PText'};
+Comparisons = [Left.CompareGroups(:, ComparisonFields); Right.CompareGroups(:, ComparisonFields)];
+
+ 
+TransferLearning.ApplyStandardExportStyle(Fig, 1);
+for ComparisonIndex = 1:height(Comparisons)
+	MATLAB.Graphics.PLineRetune(Comparisons.PLine(ComparisonIndex), Comparisons.PText(ComparisonIndex));
+end
+LeftRetune();
+RightRetune();
+SvgPath = TransferLearning.StandardFigureSvgPath('English_Fig2C_LocalWindow_NaiveVsLearnedAudioWater.svg');
+print(Fig, SvgPath, '-dsvg');
+
+function [CapsizeRetune,Optional] = PlotComparison(Ax, Values, GroupPair, Colors)
+CompareGroups = table(GroupPair);
+ObjectIndependence = table(true, RowNames={'ErrorBars'}, VariableNames={'Compare'});
+ShowScatter = true;
+[Bars, ErrorBars, CapsizeRetune,Optional] = UniExp.BarScatterCompare2(Values, Ax, ShowScatter, UniExp.Flags.LineType_Patch, CompareGroups=CompareGroups, ObjectIndependence=ObjectIndependence, LowerthanThreshold=0.001);
+set(Optional.ScatterLines, Marker='.');
+StyleBars(Bars, ErrorBars, Colors);
 box(Ax, 'off');
-grid(Ax, 'off');
-Comparisons = Optional.MultiCompare;
-TransferLearning.ExportStandardFigure(Fig, 1, 'English_Fig2C_LocalWindow_NaiveVsLearnedAudioWater.svg');
+end
 
 function StyleBars(Bars, ErrorBars, GroupColors)
 for BarIndex = 1:numel(Bars)
@@ -54,11 +74,7 @@ for BarIndex = 1:numel(Bars)
 		Bars(BarIndex).BaseLine.Visible = 'off';
 	end
 end
-for ErrorIndex = 1:height(ErrorBars)
-	ErrorBar = ErrorBars.Object(ErrorIndex);
-	if isgraphics(ErrorBar)
-		[~, GroupIndex] = min(abs((1:size(GroupColors, 1)) - double(ErrorBar.XData(1))));
-		ErrorBar.Color = GroupColors(GroupIndex, :);
-	end
+for ErrorIndex = 1:numel(ErrorBars)
+	ErrorBars(ErrorIndex).Color = GroupColors(ErrorIndex, :);
 end
 end
