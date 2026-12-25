@@ -31,6 +31,7 @@ IndependentValues = {TestRows{2}.PointDelta.'; TestRows{3}.PointDelta.'};
 Fig = figure(Name='英文图2C：Learned 训练在三个测试条件下的解码差值', Units='centimeters');
 Fig.Position(3:4) = [5,4];
 Layout = tiledlayout(Fig, 1,2, TileSpacing='tight', Padding='tight');
+%% 
 
 [LeftRetune,Left] = PlotComparison(nexttile(Layout, 1), array2table(PairedValues, VariableNames=TestLabels(1:2)), [1 2], TestColors(1:2, :));
 

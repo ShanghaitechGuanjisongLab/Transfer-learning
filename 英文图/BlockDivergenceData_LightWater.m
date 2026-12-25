@@ -1,4 +1,4 @@
-% 英文图3G：Naive与Transfer光水学习的逐block散度、Spearman相关与普通线性回归。
+% 英文图3E：Naive与Transfer光水学习的逐block散度、Spearman相关与普通线性回归。
 % 散度使用 QueryNTS ZScore(1:24) 标准化后的 cue+1 s 响应。
 
 if ~exist('TransferLearning', 'class') || ~exist('UniExp.DataSet', 'class')

@@ -85,7 +85,7 @@ For histological verification, mice were deeply anesthetized and perfused transc
 
 Hit rate was the fraction of scored trials in which the mouse licked within the response window. Initial performance was the hit rate in the first block of the new task. For the main visual learning curves, we pooled imaging and behavior-only mice within the naive and Transfer cohorts. To estimate the number of blocks required to reach a 50% hit rate, we interpolated linearly between the first block at or above 50% and the immediately preceding block. We assigned a value of one to mice already at criterion in block 1 and a value one greater than the last observed block to mice that stayed below criterion. For the first-block lick rasters, cue-aligned lick-sensor signals were averaged across mice at each trial number and displayed for both groups on a common 0~1 scale.
 
-For learning speed (Figs. 1C, 4C, 5F and Supplementary Figs. 1B, D and 4A, B), we numbered each mouse’s eligible trials consecutively from 1 across blocks in chronological order. We divided each trial number by the median number of eligible trials per block for that mouse. Learning speed measures the change in the log odds of a hit per unit of this block-scaled trial index. We excluded mice whose misses all preceded their first hit because their outcomes were completely separated. Fig. 1C used the single-stimulus training design.
+For learning speed (Figs. 1C, 4C, 5F and Supplementary Figs. 1B, D and 4A, B), we numbered each mouse’s eligible trials consecutively from 1 across blocks in chronological order. We divided each trial number by the median number of eligible trials per block for that mouse. For each mouse, we fitted an unpenalized binomial logistic regression of hit or miss on this block-scaled trial index by maximum likelihood. The fitted sigmoid had lower and upper asymptotes of 0 and 1. Its slope parameter k measures the change in the log odds of a hit per unit of the index. We excluded mice whose misses all preceded their first hit because their outcomes were completely separated. Fig. 1C used the single-stimulus training design.
 
 For the first transfer block, we calculated reactivation separately in MOp2/3 and MOp5 (Supplementary Fig. 4A) and pooled cells across layers for divergence (Supplementary Fig. 4B).
 
@@ -105,11 +105,11 @@ $$
 D = \sqrt{\frac{∑ᵢ sᵢ²}{∑ᵢ x̄ᵢ²}}.
 $$
 
-For the divergence analyses in Fig.3C–I and Supplementary Fig.4C, x was the baseline-standardized response at 1s. In the cell-removal analysis (Fig.3D), we identified learned-active cells in the last learned audio–water block using the trial-mean trace rather than the trial-median trace. A cell qualified if its response at +1s exceeded the pre-cue mean of that trace by more than three pre-cue standard deviations. For each mouse and layer in the Transfer cohort, we calculated divergence on identical trials in the first light–water block before and after excluding these cells. The layer comparisons in Fig.3E–H used cells with finite responses at 1s on every selected trial. In Fig.3H, we paired the first light–water block of the Transfer phase with the first block of the Final phase within each mouse and layer, separately for the Transfer and 7d gap cohorts.
+For the divergence analyses in Fig.3C–I and Supplementary Fig.4C, x was the baseline-standardized response at 1s. In the cell-removal analysis (Fig.3D), we identified learned-active cells in the last learned audio–water block using the trial-mean trace rather than the trial-median trace. A cell qualified if its response at +1s exceeded the pre-cue mean of that trace by more than three pre-cue standard deviations. For each mouse and layer in the Transfer cohort, we calculated divergence on identical trials in the first light–water block before and after excluding these cells. The layer comparisons in Fig.3F–I used cells with finite responses at 1s on every selected trial. In Fig.3I, we paired the first light–water block of the Transfer phase with the first block of the Final phase within each mouse and layer, separately for the Transfer and 7d gap cohorts.
 
 We excluded 11 trials from the imaging analyses because of incorrect acquisition settings in one Transfer block. We retained all scored trials for the behavioral analyses.
 
-For Fig.3I, we analyzed available imaging blocks from the first naïve light-water block through the first learned block in the initial-learning cohort and from the first light-water transfer block through the first final block in the Transfer cohort. For mice without a block in the specified end phase, we used the available blocks through the last light-water block. We excluded blocks containing audio-water trials.
+For Fig.3E, we analyzed available imaging blocks from the first naïve light-water block through the first learned block in the initial-learning cohort and from the first light-water transfer block through the first final block in the Transfer cohort. For mice without a block in the specified end phase, we used the available blocks through the last light-water block. We excluded blocks containing audio-water trials.
 
 Response heterogeneity (RH) quantified dispersion across cells within a mouse and layer. For Fig.4C, D, we used all available visual training blocks preceding the first block with a 100% hit rate, or all available blocks if the mouse never reached criterion. For each cell, we pooled its available trials from these blocks and took the median response at 1s. We calculated RH as the sample standard deviation across all cells with a finite median between −1 and +1.
 
@@ -137,7 +137,9 @@ Each trial began with a noise-only input. The network evaluated this input for u
 
 For each cell, the activity summary used for plasticity was $u = \max_{1 ≤ t ≤ T}(0.8^{T−t}a_t)$, where aₜ is activity at iteration t and T is the update time. The presynaptic trace retained the activity before teaching, and the postsynaptic trace incorporated the teaching event. For an excitatory synapse the update was $Δw_E = ηu_{\mathrm{pre}}(u_{\mathrm{post}} − 0.3)$. For an inhibitory projection to an excitatory unit it was $Δw_I = ηu_{\mathrm{post}}(u_{\mathrm{pre}} − u_{\mathrm{post}})$. The learning rate was 0.06 for cue learning and −0.06 for noise-triggered reverse learning. Stored weights were bounded between −5 and 0.7.
 
-Naive networks began with Cue B. Transfer and thalamic-inhibition networks first trained on Cue A to a block with 100% hits. Formal Cue B training comprised up to eight blocks of 30 trials. Model selection criteria are given in the legend to Fig. 4E.
+Naive networks began with Cue B. Transfer and thalamic-inhibition networks first trained on Cue A to a block with 100% hits. Formal Cue B training comprised up to eight blocks of 30 trials.
+
+For model selection (Fig. 4E), we required the Transfer group to have both higher mean L5 excitatory RH and a steeper fitted Cue B learning curve than each of the naive and thalamic-inhibition groups. We used Wilcoxon rank-sum tests for RH and two-sided permutation tests with 10,000 permutations for the slope, requiring p<0.05 for each comparison. These selection tests were separate from the comparisons shown in Figs. 4F, 4H, 5J and 5K.
 
 # Network measurements
 
@@ -146,6 +148,34 @@ Before Cue B training, we grouped positive synaptic weights by presynaptic and p
 For model RH, each cell’s response on a trial was its weighted mean activity over five cue iterations minus its activity at the start of the cue period. The relative iteration weights were 0.8⁴, 0.8³, 0.8², 0.8 and 1, normalized to sum to one. We averaged each cell’s responses over trials within each block and then across the eight blocks. If a network reached a 100% hit rate before block eight, training stopped after the first such block, and we used each cell’s mean response from that block for all remaining blocks in the average. We calculated the sample standard deviation across cells with values in [−1, 1] separately for each layer and cell type.
 
 For the connection-specific analysis in Supplementary Fig.3, each network contributed a mean inhibitory weight from L2/3 inhibitory units receiving both cues to L5 excitatory readout units assigned low target activity, together with the mean activity of these L5 units across decision iterations and trials in the first Cue B block. For each of the first three Cue B blocks, we counted the fraction of trials that triggered at least one noise-driven reverse update and calculated the net change in effective weight from Cue B-responsive L2/3 excitatory units to L5 excitatory and inhibitory readout units assigned high target activity. Absent connections contributed zero to these pathway means. Networks contributed through their first perfect block.
+
+# Statistical analysis
+
+## Learning curves and behavioral measures
+
+For Fig. 1B, we fitted group sigmoid curves by least squares to the observed hit rates of individual mice in blocks 1–7. For simulated Cue B learning (Figs. 4F and 5J), we fitted group sigmoid curves by least squares with the upper asymptote fixed at one. These group curves are distinct from the trial-level fits used to estimate individual learning speed.
+
+We tested group differences in block hit rates using linear mixed-effects models with block and group as fixed effects and a random intercept for each mouse or simulated network. We analyzed blocks 1–7 in Figs. 4F, 5B, 5E and 5J and Supplementary Fig. 1E, and blocks 1–6 in Supplementary Fig. 1C, I. The group effect tested differences in hit rate, not in fitted sigmoid slopes.
+
+For Fig. 5E, we carried each mouse’s highest observed light–water hit rate forward after its last recorded block only when plotting the group curve. The model used only observed mouse–block hit rates. For Fig. 5E–H, we calculated the standard error of the mean (SEM) by dividing the standard deviation across contributing mice (computed with divisor n) by the square root of n.
+
+## Neural responses and decoding
+
+At 1s after cue onset, we compared learned-active neuron responses between hit and miss trials (Fig. 1G) and between the Transfer and 7d gap cohorts (Fig. 1H) in separate linear mixed-effects models with a random intercept for mouse.
+
+For the reference band in Fig. 2B, we shuffled the training labels 200 times per mouse and decoder, refitting the classifier after each shuffle. At each time point, we calculated the 2.5th and 97.5th percentiles of shuffled P(cued) for each mouse, then averaged each percentile across mice for each decoder. The band extended from the lower of the two lower bounds to the higher of the two upper bounds. We linearly interpolated the mean curves and band boundaries at +1s to determine whether each mean lay within the band.
+
+For the direct comparison between decoders in the learned audio–water block (Fig. 2B, left), we linearly interpolated each mouse’s trial-averaged P(cued) at +1s for each decoder. We fitted a linear mixed-effects model with training condition as a fixed effect and a random intercept for mouse. We tested the fixed effect with an F test using Satterthwaite’s approximation for the denominator degrees of freedom. The two-sided t-tests in Fig. 2C were paired for the two test blocks in the same mice and assumed equal variances for the independent cohorts.
+
+## Divergence and response heterogeneity
+
+For Fig. 3E and Supplementary Fig. 4C, we treated blocks as independent observations for two-sided Spearman rank correlations and ordinary least-squares regressions of divergence on hit rate. We analyzed each cohort separately in Fig. 3E and pooled the auditory learning blocks across cohorts in Supplementary Fig. 4C. We estimated pointwise 95% confidence intervals for the fitted mean over the observed hit-rate range.
+
+For Fig. 3F and each row of Fig. 3I, we fitted separate ANOVA models with stage, layer and their interaction as fixed effects and mouse as a random effect. Within each layer, we retained mice with observations in both stages. A missing pair in one layer did not exclude the mouse from the other layer. MATLAB’s post hoc comparisons treated mouse as a fixed blocking factor. We applied the Tukey–Kramer adjustment across all six pairwise comparisons of the four stage–layer combinations in each model and displayed the two within-layer stage contrasts.
+
+For each row of Fig. 3G and for Fig. 3H, we fitted a separate linear mixed-effects model by restricted maximum likelihood. Fixed effects were layer, cohort and their interaction. A random intercept for mouse accounted for measurements from the same mouse in both layers. We tested the two-sided cohort contrast within each layer and applied single-step max-T adjustment to the two contrasts in each model. For each contrast, the adjusted p value was the probability under the joint null hypothesis that either absolute t statistic would equal or exceed the observed absolute t statistic for that contrast. We approximated the joint null distribution by a bivariate t distribution with the model-estimated contrast correlation and the smaller of the two Satterthwaite degrees of freedom. We evaluated the tail probability by numerical integration.
+
+For each row of Fig. 4D, we fitted a separate two-way ANOVA with layer, cohort and their interaction. In Fig. 4H, we analyzed weight variability and RH separately by two-way ANOVA with class, training condition and their interaction. We used Tukey–Kramer adjustment across all pairwise comparisons of factor combinations within each model and displayed cohort comparisons within layers (Fig. 4D) or training conditions within classes (Fig. 4H).
 
 # Software and code availability
 

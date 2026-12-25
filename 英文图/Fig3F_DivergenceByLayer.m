@@ -1,7 +1,7 @@
-% Fig3E：首个 AudioOnly 与最后一个非 Recall 的 AudioWater 会话分层散度。
+% Fig3F：首个 AudioOnly 与最后一个非 Recall 的 AudioWater 会话分层散度。
 % 两阶段取同鼠交集；每层独立计算 cue+1 s 的逐鼠散度，柱高为均值 ± SEM。
 %
-% 输出：English_Fig3E_DivergenceByLayer.svg。
+% 输出：English_Fig3F_DivergenceByLayer.svg。
 % 保持为脚本，在 MATLAB Editor 中直接 Run/F5。
 
 thisDir = fileparts(mfilename('fullpath'));
@@ -27,40 +27,23 @@ idxT = iFindTimeIndex(1.0);
 DivByLayer = {iCollapseByMouse(iSessionDivergenceByLayer(sessAU, "AudioOnly", idxT)), ...
 	iCollapseByMouse(iSessionDivergenceByLayer(sessAWU, "AudioWater", idxT))};
 
-dataCell = cell(numel(layerLabels), numel(stageLabels));
-for iLayer = 1:numel(layerLabels)
-	for iStage = 1:numel(stageLabels)
-		dataCell{iLayer, iStage} = DivByLayer{iStage}.(layerFields(iLayer));
-	end
-end
-dataTable = cell2table(dataCell, 'VariableNames', cellstr(stageLabels), 'RowNames', cellstr(layerLabels));
-dataTable.Properties.DimensionNames = {'Layer', 'Stage'};
-compareGroup = iWithinItemCompareGroup(layerLabels, stageLabels, dataTable.Properties.DimensionNames);
-colorTable = array2table(stageColors, 'VariableNames', {'R','G','B'}, 'RowNames', cellstr(stageLabels));
+assert(isequal(DivByLayer{1}.Mouse, DivByLayer{2}.Mouse), '两阶段的鼠号或顺序不一致。');
+PairedData = permute(cat(3, DivByLayer{1}{:, layerFields}, DivByLayer{2}{:, layerFields}), [1 3 2]);
+assert(all(isfinite(PairedData), 'all'), '存在缺失的阶段或皮层，不能按完全配对分析。');
+%% 
 
-f = figure('Color', 'w', 'Name', 'English Fig3E audio divergence by layer');
+f = figure('Color', 'w', 'Name', 'English Fig3F audio divergence by layer');
 f.Units = 'centimeters';
 f.Position(3:4) = [9, 4];
-[~, optional, barHandles, errorBars] = UniExp.BarScatterCompare(dataTable, compareGroup, ...
-	colorTable, gca, UniExp.Flags.IndividualErrorbars, 'AsteriskThreshold', 0.05);
-ax = ancestor(barHandles(1), 'axes');
-TransferLearning.Style.SetBarPValues(optional);
-iStyleBars(ax, barHandles, errorBars, stageColors);
-legendHandle = optional.Legend;
-legendHandle.String = cellstr(stageLabels);
-legendHandle.Title.String = '';
-legendHandle.Location = 'eastoutside';
-legendHandle.Box = 'off';
-xticklabels(ax, layerLabels);
+ax = gca;
+[Comparisons, CapsizeRetune, Optional] = TransferLearning.PlotDivergenceBarsByLayer(ax, PairedData, stageColors, stageLabels, layerLabels);
 ylabel(ax, 'Divergence');
-box(ax, 'off');
-grid(ax, 'off');
 
 TransferLearning.ApplyStandardExportStyle(f, 2);
 drawnow;
-iUnifyErrorBarCapSizes(ax, {barHandles}, {errorBars}, 0.5);
-iRetunePValueLines(optional, layerLabels(1));
-svgPath = TransferLearning.StandardFigureSvgPath('English_Fig3E_DivergenceByLayer.svg');
+MATLAB.Graphics.PLineRetune(Comparisons.PLine, Comparisons.PText);
+CapsizeRetune();
+svgPath = TransferLearning.StandardFigureSvgPath('English_Fig3F_DivergenceByLayer.svg');
 print(f, svgPath, '-dsvg');
 
 %% ========== local functions ==========
@@ -232,98 +215,3 @@ if ~isempty(T.DateTime.TimeZone)
 end
 end
 
-% ---------- 条形样式（同 3E） ----------
-function compareGroup = iWithinItemCompareGroup(itemLabels, groupLabels, dimensionNames)
-itemLabels = string(itemLabels(:));
-groupLabels = string(groupLabels(:)).';
-itemPair = [itemLabels, itemLabels];
-groupPair = repmat(groupLabels(1:2), numel(itemLabels), 1);
-GroupPair = table(itemPair, groupPair, 'VariableNames', cellstr(dimensionNames));
-compareGroup = table(GroupPair);
-end
-
-function iStyleBars(ax, barHandles, errorBars, groupColors)
-for iBar = 1:numel(barHandles)
-	barHandles(iBar).LineStyle = 'none';
-	barHandles(iBar).FaceColor = groupColors(iBar, :);
-	if isprop(barHandles(iBar), 'BaseLine') && isgraphics(barHandles(iBar).BaseLine)
-		barHandles(iBar).BaseLine.Visible = 'off';
-	end
-end
-for iRow = 1:height(errorBars)
-	eBar = errorBars.Object(iRow);
-	if ~isgraphics(eBar)
-		continue;
-	end
-	x = double(eBar.XData(1));
-	bestDist = inf;
-	bestColor = groupColors(1, :);
-	for iBar2 = 1:numel(barHandles)
-		xp = double(barHandles(iBar2).XEndPoints(:));
-		d = min(abs(xp - x));
-		if d < bestDist
-			bestDist = d;
-			bestColor = barHandles(iBar2).FaceColor;
-		end
-	end
-	eBar.Color = bestColor;
-end
-if isprop(ax, 'Toolbar') && ~isempty(ax.Toolbar)
-	ax.Toolbar.Visible = 'off';
-end
-end
-
-function iUnifyErrorBarCapSizes(axList, barHandlesList, errorBarsList, capSizeRatio)
-capSize = nan(numel(axList), 1);
-for iTile = 1:numel(axList)
-	ax = axList(iTile);
-	axUnits = ax.Units;
-	ax.Units = 'points';
-	axWidth = ax.Position(3);
-	ax.Units = axUnits;
-	barHandles = barHandlesList{iTile};
-	barWidth = barHandles(1).BarWidth;
-	groupWidth = barHandles(1).GroupWidth;
-	xRange = diff(xlim(ax));
-	nBars = numel(barHandles);
-	capSize(iTile) = axWidth * barWidth * groupWidth * capSizeRatio / (xRange * nBars);
-end
-capSize = mean(capSize, 'omitnan');
-for iTile = 1:numel(errorBarsList)
-	errorBars = errorBarsList{iTile};
-	for iRow = 1:height(errorBars)
-		eBar = errorBars.Object(iRow);
-		if isgraphics(eBar) && isprop(eBar, 'CapSize')
-			eBar.CapSize = capSize;
-		end
-	end
-end
-end
-
-function iRetunePValueLines(optional, leftLayer)
-if ~isfield(optional, 'MultiCompare') || ~istable(optional.MultiCompare)
-	return;
-end
-if ~all(ismember({'PLine','PText'}, optional.MultiCompare.Properties.VariableNames))
-	return;
-end
-comparisons = optional.MultiCompare;
-leftLabel = comparisons.PText(comparisons.Layer(:, 1) == leftLayer);
-if isscalar(leftLabel) && isgraphics(leftLabel)
-	leftLabel.String = [repmat(char(160), 1, 2), char(leftLabel.String)];
-end
-MATLAB.Graphics.PLineRetune(comparisons.PLine, comparisons.PText);
-for pLine = comparisons.PLine(:)'
-	if isgraphics(pLine)
-		pLine.LineWidth = 1;
-		pLine.Tag = 'PLine';
-		% 豁免标准样式的线宽调整：保持 P 值线 LineWidth=1 不被导出时改写
-		setappdata(pLine, 'TransferLearningPreserveLineWidth', true);
-	end
-end
-for pText = comparisons.PText(:)'
-	if isgraphics(pText)
-		pText.Tag = 'PText';
-	end
-end
-end
