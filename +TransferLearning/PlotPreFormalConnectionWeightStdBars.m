@@ -18,11 +18,7 @@ bottomGroupColors = [TransferLearning.ColorNaiveLight; TransferLearning.Color12h
 
 fig = figure('Color', 'w', 'Name', 'Fig54B pre-formal connection weight SD and learning-process heterogeneity bars');
 fig.Units = 'centimeters';
-fig.Position(3:4) = [12, 8];
-fig.PaperUnits = 'centimeters';
-fig.PaperPositionMode = 'manual';
-fig.PaperPosition = [0, 0, 12, 8];
-fig.PaperSize = [12, 8];
+fig.Position(3:4) = [10, 7.5];
 
 tileLayout = tiledlayout(fig, 2, 1, 'TileSpacing', 'tight', 'Padding', 'tight');
 topAx = nexttile(tileLayout, 1);

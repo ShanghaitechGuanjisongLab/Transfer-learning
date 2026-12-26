@@ -52,11 +52,12 @@ for layerIndex = 1:numel(layerNames)
 	metricNames = layerName + ["E", "I"];
 	[dataTable, meanMat, semMat, nMat] = iBuildMetricDataTable(Heterogeneity, metricNames, cellTypeLabels, groupFields, groupLabels, ["NeuronType", "Group"]);
 	pVec = iPairRanksumP(Heterogeneity, metricNames, groupFields);
-	[Bars, optionalCells{layerIndex}] = TransferLearning.Style.PlotModelGroupBars(ax, dataTable, groupColors, pVec, 0.2);
-	set(Bars, BarWidth=0.5);
-	title(ax, layerLabels(layerIndex), FontWeight='normal');
+	[Bars, optionalCells{layerIndex}] = TransferLearning.Style.PlotModelGroupBars(ax, dataTable, groupColors, pVec);
+	for ComparisonIndex = 1:numel(pVec)
+		optionalCells{layerIndex}.CompareGroups.PText(ComparisonIndex).String = TransferLearning.Style.FormatPValueText(pVec(ComparisonIndex));
+	end
+	title(ax, layerLabels(layerIndex));
 	box(ax, 'off');
-	grid(ax, 'off');
 	ax.Color = 'none';
 	% 规范：同 X 轴只保留最下行刻度标签
 	if layerIndex < numel(layerNames)

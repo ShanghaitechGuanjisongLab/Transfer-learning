@@ -1,21 +1,5 @@
 Temporal continuity of ensemble reuse gates cross-modal transfer
 
-> Drafting plan: five main figures across eight Results sections.
-> C = main figure; S = supplementary; numbers follow the current captions (`图注.md`, `英文论文/图注345S123.md`, `英文论文/图注S4.md`).
-
-| # | Section | Panels | Core claim |
-|---|---|---|---|
-| 1 | Temporal continuity is required for cross-modal transfer | Fig 1A–C (+ S1A–G, S1I) | The Transfer cohort showed a first-block advantage over naive mice; the 7d gap cohort did not |
-| 2 | The light cue reactivates more of the auditory ensemble in the Transfer cohort than in the 7d gap cohort | Fig 1D–L (+ S1H) | Reactivation of the learned ensemble tracks transfer success, especially on hit trials |
-| 3 | Cross-modal cue decoding is stronger in the Transfer cohort than in the 7d gap cohort | Fig 2A–E | The decoder trained on learned audio–water trials shows a larger cue-evoked increase in P(cued) in the Transfer cohort than in the 7d gap cohort |
-| 4 | Trial-to-trial divergence links reactivation and early performance | Fig 3A–J (+ S4C) | Stronger ensemble reactivation accompanies lower divergence in the first transfer block, and lower divergence correlates with higher hit rates |
-| 5 | Layer 5 response heterogeneity correlates with learning speed | Fig 4A–D (+ S4A, S4B) | Heterogeneity correlates with learning speed; MOp2/3 reactivation also shows a positive association, whereas divergence is not significantly related |
-| 6 | Prior learning reshapes connectivity and speeds transfer in a recurrent network | Fig 4E–J (+ S2, S3) | The model illustrates how changes in synaptic weights could link layer 5 response heterogeneity to faster learning |
-| 7 | Inhibition of the learned audio–water ensemble impairs early light–water performance | Fig 5A–C | cFos-targeted inhibition impairs early light–water performance |
-| 8 | Thalamic inhibition reduces layer 5 RH and learning speed | Fig 5D–K (+ S4D, S4E) | Learning slowed and layer 5 RH decreased; neither first-block nor recall hit rates differed significantly between groups |
-
----
-
 # 1. Temporal continuity is required for cross-modal transfer
 
 We asked whether mice that had learned to lick for water in response to a sound could apply the same rule when a light replaced the sound (Figures 1A(i) and S1A(ii)). Mice began visual training either soon after learning the auditory task (Transfer cohort) or after a longer break (7d gap cohort; Figure 1A(iii)). Naive mice learned the visual task first (Figure S1A(i)).

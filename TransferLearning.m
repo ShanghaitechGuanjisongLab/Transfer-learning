@@ -74,7 +74,6 @@ classdef(Abstract)TransferLearning
 			end
 			TransferLearning.ApplyStandardExportStyle(Fig, Scale);
 			if Options.HatchModelBars
-				drawnow;
 				for ModelAxes = findall(Fig, Type='axes').'
 					if isappdata(ModelAxes, 'ModelCapsizeRetune')
 						RetuneCaps = getappdata(ModelAxes, 'ModelCapsizeRetune');
