@@ -35,6 +35,13 @@ if nargout > 1
 	THRecall.Mouse = string(THRecall.Mouse);
 	THRecall.Behavior = double(THRecall.Behavior);
 	THRecall.Group = repmat("THInhibit", height(THRecall), 1);
-	RecallTrials = [ControlRecall; THRecall(isfinite(THRecall.Behavior), ControlRecall.Properties.VariableNames)];
+	BehaviorDS = TransferLearning.THBehavior();
+	BehaviorRecall = BehaviorDS.TableQuery(["Mouse","Behavior"], Phase="Recall", Stimulus="AudioWater", Mouse=unique(thBehaviorTrials.Mouse));
+	BehaviorRecall.Mouse = string(BehaviorRecall.Mouse);
+	BehaviorRecall.Behavior = double(BehaviorRecall.Behavior);
+	BehaviorRecall.Group = repmat("THInhibit", height(BehaviorRecall), 1);
+	assert(isempty(intersect(THRecall.Mouse, BehaviorRecall.Mouse)), '成像与纯行为抑制组的回忆鼠号重复。');
+	InhibitedRecall = [THRecall; BehaviorRecall];
+	RecallTrials = [ControlRecall; InhibitedRecall(isfinite(InhibitedRecall.Behavior), ControlRecall.Properties.VariableNames)];
 end
 end

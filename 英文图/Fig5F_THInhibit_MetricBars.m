@@ -1,14 +1,13 @@
 % 英文图5F：TH 抑制组与 THControl 行为对照组的学习速度和达标块数
 %
-% 版式照 英文图/Fig_MetricBars_Pairwise.m：每指标一张 18×40 mm 小图、6 pt、
-%   柱宽 3 mm、单向手绘误差棒、PLine 星号置于柱顶。
+% 上排为学习速度，下排为达标块数，散点表示单鼠。
 %
 % 数据队列：
 %   Control = THControl 中全部 8 只行为对照鼠
 %   TH   = BuildTHInhibitTrialTable()（成像鼠）+ BuildPOBehaviorTrialTable()（纯行为鼠）
 %   slope = 真正逐trial顺序的无惩罚sigmoid，排除LightWater/AudioWater混合鼠和完全阶跃鼠
 %   FirstPerf / BlocksToHalf 由逐鼠逐 block 命中率算（与 Metrics.PerMouseSessionSummary 同定义）
-%   检验：非配对 ranksum（同 Fig1 柱图口径）
+%   检验：学习速度用双侧秩和检验，达标块数用双侧等方差独立样本 t 检验。
 %
 % 配色：Control = Color12h #FAB387，TH = ColorTH #CBA6F7
 %
@@ -47,16 +46,7 @@ V{1} = {perMouse.FirstPerf(perMouse.Group == gName(1)), perMouse.FirstPerf(perMo
 V{2} = {perMouse.BlocksToHalf(perMouse.Group == gName(1)), perMouse.BlocksToHalf(perMouse.Group == gName(2))};
 V{3} = {PM.Slope(PM.Group == gName(1)), PM.Slope(PM.Group == gName(2))};
 
-metricTag = ["FirstBlock", "BlocksTo50", "SigmoidSlope"];
-metricYlab = ["Hit rate", "Blocks to 50%", "Sigmoid slope"];
-P = nan(1, 3);
-fprintf('\n=== Fig5F TH 抑制 vs Control 三指标 ===\n');
-for m = 1:3
-	[P(m), ~] = TransferLearning.BehaviorSessions.iRanksumSafe(V{m}{1}, V{m}{2});
-	fprintf('%-14s %s %.3f ± %.3f (n=%d) | %s %.3f ± %.3f (n=%d) | ranksum p = %.4g\n', ...
-		metricTag(m), gLabel(1), mean(V{m}{1}(isfinite(V{m}{1}))), iSEM(V{m}{1}), nnz(isfinite(V{m}{1})), ...
-		gLabel(2), mean(V{m}{2}(isfinite(V{m}{2}))), iSEM(V{m}{2}), nnz(isfinite(V{m}{2})), P(m));
-end
+SlopeP = TransferLearning.BehaviorSessions.iRanksumSafe(V{3}{1}, V{3}{2});
 
 %% ---------- 画图：学习速度与达标块数 ----------
 %上 = Sigmoid slope，下 = Blocks to 50%；First block 见图 5G 左侧
@@ -70,44 +60,39 @@ f.Units = 'centimeters';
 f.Position(3:4) = [figW figH] * figScale;
 layout = tiledlayout(f, 2, 1, 'TileSpacing', 'tight', 'Padding', 'tight');
 axTop = nexttile(layout, 1);
+[TopComparison, TopCaps] = iBarPair(axTop, V{3}, pairCols, gLabel, 'Learning speed', SlopeP);
 axBot = nexttile(layout, 2);
-
-iBarPair(axTop, V{3}{1}, V{3}{2}, pairCols, gLabel, P(3), 'Learning speed');
-iBarPair(axBot, V{2}{1}, V{2}{2}, pairCols, gLabel, P(2), 'Blocks to 50%');
+[BottomComparison, BottomCaps] = iBarPair(axBot, V{2}, pairCols, gLabel, 'Blocks to 50%');
+fprintf('学习速度：秩和 p=%.9g；达到 50%% 的块数：独立样本 t 检验 p=%.9g。\n', TopComparison.PValue, BottomComparison.PValue);
 %两组名只在下面那张图出现，上面那张去掉 x 轴刻度标签
 axTop.XTickLabel = [];
 TransferLearning.ApplyStandardExportStyle(f, figScale);
-bottomErrorBars = findall(axBot, 'Type', 'errorbar');
-if ~isempty(bottomErrorBars)
-	set(findall(axTop, 'Type', 'errorbar'), 'CapSize', bottomErrorBars(1).CapSize);
-end
-for axesHandle = [axTop, axBot]
-	MATLAB.Graphics.PLineRetune(findall(axesHandle, 'Tag', 'PLine'), findall(axesHandle, 'Tag', 'PText'));
-end
+MATLAB.Graphics.PLineRetune(TopComparison.PLine, TopComparison.PText);
+MATLAB.Graphics.PLineRetune(BottomComparison.PLine, BottomComparison.PText);
+TopCaps();
+BottomCaps();
 svgPath = TransferLearning.StandardFigureSvgPath('English_Fig5F_THInhibit_MetricBars_SlopeAndBlocksTo50.svg');
 print(f, svgPath, '-dsvg');
 
 %% ================= 局部函数 =================
-function iBarPair(ax, va, vb, cols, grpLabels, pVal, ylab)
-DataCell = {double(va(:)), double(vb(:))};
-CompareGroup = table([1 2], 'VariableNames', {'GroupPair'});
-[~, Optional, Bars, ErrorBars] = UniExp.BarScatterCompare(DataCell, CompareGroup, ax, UniExp.Flags.IndividualErrorbars);
+function [Comparisons, CapsizeRetune] = iBarPair(ax, Values, cols, grpLabels, ylab, ManualP)
+DataCell = cellfun(@(Data) reshape(double(Data(isfinite(Data))), 1, []), Values(:), UniformOutput=false);
+CompareGroups = table([1 2], VariableNames={'GroupPair'});
+ObjectIndependence = table(true, RowNames={'ErrorBars'}, VariableNames={'Compare'});
+PAnnotationRanges = table([0.001;0.05;1], ["p<0.001";missing;"n.s."], VariableNames={'UpperBound','Annotation'});
+ShowScatter = true;
+[Bars, ErrorBars, CapsizeRetune, Optional] = UniExp.BarScatterCompare2(DataCell, ax, ShowScatter, CompareGroups=CompareGroups, ObjectIndependence=ObjectIndependence, PAnnotationRanges=PAnnotationRanges);
+set(Optional.ScatterLines, Marker='.');
 StyleBars(Bars, ErrorBars, cols);
 ax.XTick = 1:2;
 ax.XTickLabel = cellstr(grpLabels);
 ylabel(ax, ylab);
 box(ax, 'off');
 legend(ax, 'off');
-Comparisons = Optional.MultiCompare;
-if istable(Comparisons) && ismember('PText', Comparisons.Properties.VariableNames)
-	assert(height(Comparisons) == 1, 'Fig5F:UnexpectedComparisons', '每组应只有一个组间比较。');
-	PText = Comparisons.PText(1);
-	PText.String = TransferLearning.Style.FormatPValueText(pVal);
-	PText.Tag = 'PText';
-	if ismember('PLine', Comparisons.Properties.VariableNames)
-		PLine = Comparisons.PLine(1);
-		PLine.Tag = 'PLine';
-	end
+Comparisons = Optional.CompareGroups;
+if nargin == 6
+	Comparisons.PValue = ManualP;
+	Comparisons.PText.String = TransferLearning.Style.FormatPValueText(ManualP);
 end
 end
 
@@ -122,19 +107,12 @@ else
 end
 for Bar = Bars(:)'
 	Bar.EdgeColor = 'none';
-	Bar.FaceAlpha = 1;
-	Bar.BarWidth = 0.35;
 	if isprop(Bar, 'BaseLine') && isgraphics(Bar.BaseLine)
 		Bar.BaseLine.Visible = 'off';
 	end
 end
-if istable(ErrorBars) && ismember('Object', ErrorBars.Properties.VariableNames)
-	for ErrorIndex = 1:height(ErrorBars)
-		ErrorBar = ErrorBars.Object(ErrorIndex);
-		if isgraphics(ErrorBar) && ErrorIndex <= size(Colors, 1)
-			ErrorBar.Color = Colors(ErrorIndex, :);
-		end
-	end
+for ErrorIndex = 1:numel(ErrorBars)
+	ErrorBars(ErrorIndex).Color = Colors(ErrorIndex, :);
 end
 end
 
@@ -159,12 +137,3 @@ else
 end
 end
 
-function s = iSEM(x)
-x = double(x(:));
-x = x(isfinite(x));
-if isempty(x)
-	s = NaN;
-else
-	[~, s] = MATLAB.DataFun.MeanSem(x);
-end
-end

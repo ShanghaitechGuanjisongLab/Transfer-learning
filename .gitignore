@@ -46,3 +46,4 @@ resources/c*
 
 *.csv
 **/_*
+debug.log

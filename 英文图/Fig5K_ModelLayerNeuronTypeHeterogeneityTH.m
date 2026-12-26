@@ -52,7 +52,12 @@ for layerIndex = 1:numel(layerNames)
 	metricNames = layerName + ["E", "I"];
 	[dataTable, meanMat, semMat, nMat] = iBuildMetricDataTable(Heterogeneity, metricNames, cellTypeLabels, groupFields, groupLabels, ["NeuronType", "Group"]);
 	pVec = iPairRanksumP(Heterogeneity, metricNames, groupFields);
-	[~, optionalCells{layerIndex}] = iPlotGroupedBars(ax, dataTable, iWithinItemCompareGroup(cellTypeLabels, groupLabels, dataTable.Properties.DimensionNames), groupLabels, groupColors, layerLabels(layerIndex), pVec);
+	[Bars, optionalCells{layerIndex}] = TransferLearning.Style.PlotModelGroupBars(ax, dataTable, groupColors, pVec, 0.2);
+	set(Bars, BarWidth=0.5);
+	title(ax, layerLabels(layerIndex), FontWeight='normal');
+	box(ax, 'off');
+	grid(ax, 'off');
+	ax.Color = 'none';
 	% 规范：同 X 轴只保留最下行刻度标签
 	if layerIndex < numel(layerNames)
 		ax.XTickLabel = {};
@@ -79,9 +84,6 @@ lgd.String = cellstr(groupLabels);
 lgd.Layout.Tile = 'east';
 lgd.Box = 'off';
 lgd.AutoUpdate = 'off';
-for layerIndex = 1:numel(layerNames)
-	iRetunePValueLines(optionalCells{layerIndex});
-end
 
 svgPath = TransferLearning.ExportStandardFigure(fig, 2, svgName, HatchModelBars=true);
 
@@ -97,7 +99,7 @@ for metricIndex = 1:numel(metricNames)
 		values = Heterogeneity.(groupFields(groupIndex)).(metricName);
 		values = values(:);
 		values = values(isfinite(values));
-		dataCell{metricIndex, groupIndex} = values;
+		dataCell{metricIndex, groupIndex} = values.';
 		[meanMat(metricIndex, groupIndex), semMat(metricIndex, groupIndex), nMat(metricIndex, groupIndex)] = iMeanSemFinite(values);
 	end
 end
@@ -116,34 +118,6 @@ for metricIndex = 1:numel(metricNames)
 end
 end
 
-function [barHandles, optional] = iPlotGroupedBars(ax, dataTable, compareGroup, groupLabels, groupColors, titleText, pVec)
-[~, optional, barHandles, errorBars] = UniExp.BarScatterCompare(dataTable, compareGroup, iColorTable(groupLabels, groupColors), ax, UniExp.Flags.IndividualErrorbars, 'AsteriskThreshold', 0.05);
-delete(findobj(ax, 'Type', 'Scatter'));
-for barIndex = 1:numel(barHandles)
-	barHandles(barIndex).BarWidth = 0.5;
-	barHandles(barIndex).LineWidth = 1;
-	barHandles(barIndex).EdgeColor = 'none';
-	barHandles(barIndex).FaceColor = groupColors(barIndex, :);
-	barHandles(barIndex).DisplayName = groupLabels(barIndex);
-	if isprop(barHandles(barIndex), 'FaceAlpha')
-		barHandles(barIndex).FaceAlpha = 1;
-	end
-	if isprop(barHandles(barIndex), 'BaseLine') && isgraphics(barHandles(barIndex).BaseLine)
-		barHandles(barIndex).BaseLine.Visible = 'off';
-	end
-end
-iStyleErrorBars(errorBars, barHandles, groupColors);
-iOverridePText(optional, pVec);
-iRecalcErrorBarCapSize(ax, barHandles, errorBars, 0.2);
-title(ax, titleText, 'FontWeight', 'normal');
-box(ax, 'off');
-grid(ax, 'off');
-ax.Color = 'none';
-if isfield(optional, 'Legend') && isgraphics(optional.Legend)
-	optional.Legend.Box = 'off';
-	optional.Legend.AutoUpdate = 'off';
-end
-end
 
 function iStyleErrorBars(errorBars, barHandles, groupColors)
 if ~(istable(errorBars) && ~isempty(errorBars) && ismember('Object', errorBars.Properties.VariableNames))

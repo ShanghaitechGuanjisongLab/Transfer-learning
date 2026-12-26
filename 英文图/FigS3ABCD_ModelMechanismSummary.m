@@ -209,12 +209,13 @@ axes(ax);
 naiveValues = dataCell{1};
 TransferValues = dataCell{2};
 pValue = ranksum(naiveValues, TransferValues);
-[~, optional, bars, errorBars] = UniExp.BarScatterCompare(dataCell, compareGroup, 'AsteriskThreshold', 1);
-TransferLearning.Style.SetBarPValues(optional);
-fprintf('\n=== FigS3ABCD "%s" BarScatterCompare ===\n', titleText);
-if isfield(optional, 'MultiCompare') && ismember('PText', optional.MultiCompare.Properties.VariableNames)
-	fprintf('  PValue=%.5g PText="%s"\n', optional.MultiCompare.PValue, optional.MultiCompare.PText.String);
-end
+ShowScatter = false;
+Values = {naiveValues(:).'; TransferValues(:).'};
+ObjectIndependence = table(true, RowNames={'ErrorBars'}, VariableNames={'Compare'});
+[bars, errorBars, CapsizeRetune, optional] = UniExp.BarScatterCompare2(Values, ax, ShowScatter, CompareGroups=compareGroup, ObjectIndependence=ObjectIndependence);
+optional.CompareGroups.PValue = pValue;
+optional.CompareGroups.PText.String = TransferLearning.Style.FormatPValueText(pValue);
+setappdata(ax, 'ModelCapsizeRetune', CapsizeRetune);
 iStyleBarTile(ax, bars, errorBars, optional, palette, titleText);
 ylabel(ax, yLabelText);
 stats = table(["Naive"; "Transfer"], [numel(naiveValues); numel(TransferValues)], [mean(naiveValues, 'omitnan'); mean(TransferValues, 'omitnan')], [iSem(naiveValues); iSem(TransferValues)], ...
@@ -288,7 +289,6 @@ legend(ax, 'off');
 iHideToolbar(ax);
 iStyleBars(bars, palette);
 iStyleErrorBars(errorBars, palette);
-iStyleScatter(ax);
 iApplyPText(optional);
 end
 
@@ -356,14 +356,7 @@ title(ax, cellstr(titleText), 'FontWeight', 'normal', 'FontSize', 12);
 end
 
 function iStyleErrorBars(errorBars, palette)
-if istable(errorBars) && ismember('Object', errorBars.Properties.VariableNames)
-	errorBarObjects = errorBars.Object(:);
-elseif isstruct(errorBars) && isfield(errorBars, 'Object')
-	errorBarObjects = errorBars.Object(:);
-else
-	return;
-end
-for errorBarObject = errorBarObjects'
+for errorBarObject = errorBars(:).'
 	if ~isgraphics(errorBarObject)
 		continue;
 	end
@@ -379,40 +372,9 @@ for errorBarObject = errorBarObjects'
 end
 end
 
-function iStyleScatter(ax)
-scatterObjects = findobj(ax, '-isa', 'matlab.graphics.chart.primitive.Scatter');
-for scatterObject = scatterObjects(:)'
-	scatterObject.LineWidth = 0.2;
-	if isprop(scatterObject, 'MarkerEdgeAlpha')
-		scatterObject.MarkerEdgeAlpha = 0.5;
-	end
-	if isprop(scatterObject, 'MarkerFaceAlpha')
-		scatterObject.MarkerFaceAlpha = 0.6;
-	end
-end
-end
-
 function iApplyPText(optional)
-if ~isstruct(optional) || ~isfield(optional, 'MultiCompare') || ~istable(optional.MultiCompare)
-	return;
-end
-TransferLearning.Style.SetBarPValues(optional);
-if ismember('PText', optional.MultiCompare.Properties.VariableNames)
-	for textObject = optional.MultiCompare.PText(:)'
-		if isgraphics(textObject)
-			textObject.FontSize = 12;
-			textObject.Tag = 'PText';
-		end
-	end
-end
-if ismember('PLine', optional.MultiCompare.Properties.VariableNames)
-	for lineObject = optional.MultiCompare.PLine(:)'
-		if isgraphics(lineObject)
-			lineObject.LineWidth = 0.5;
-			lineObject.Tag = 'PLine';
-		end
-	end
-end
+set(optional.CompareGroups.PText, FontSize=12, Tag='PText');
+set(optional.CompareGroups.PLine, LineWidth=0.5, Tag='PLine');
 end
 
 function iSetAllTextTo12Pt(fig)

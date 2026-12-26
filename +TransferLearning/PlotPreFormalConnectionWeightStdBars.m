@@ -26,17 +26,15 @@ fig.PaperSize = [12, 8];
 
 tileLayout = tiledlayout(fig, 2, 1, 'TileSpacing', 'tight', 'Padding', 'tight');
 topAx = nexttile(tileLayout, 1);
-[~, topOptional] = iPlotGroupedBars(topAx, weightData, iWithinItemCompareGroup(classLabels, topGroupLabels, weightData.Properties.DimensionNames), topGroupLabels, topGroupColors, 'Connection type', 'Weight SD');
+[~, topOptional] = iPlotGroupedBars(topAx, weightData, topGroupColors, 'Connection type', 'Weight SD');
 
 bottomAx = nexttile(tileLayout, 2);
-[~, bottomOptional] = iPlotGroupedBars(bottomAx, heterogeneityData, iWithinItemCompareGroup(heterogeneityLabels, bottomGroupLabels, heterogeneityData.Properties.DimensionNames), bottomGroupLabels, bottomGroupColors, 'Layer and cell type', 'Heterogeneity');
+[~, bottomOptional] = iPlotGroupedBars(bottomAx, heterogeneityData, bottomGroupColors, 'Layer and cell type', 'Heterogeneity');
 	if isfield(bottomOptional, 'Legend') && isgraphics(bottomOptional.Legend)
 		bottomOptional.Legend.Title.String = 'Cue B';
 		bottomOptional.Legend.Title.FontWeight = 'normal';
 	end
 iSetFigureTextFontSize(fig, 12);
-iRetunePValueLines(topOptional);
-iRetunePValueLines(bottomOptional);
 
 weightSummary = iSummaryTable("ConnectionWeightSD", classNames, topGroupLabels, weightMeanMat, weightSemMat, weightNMat);
 heterogeneitySummary = iSummaryTable("ProcessHeterogeneity", heterogeneityNames, bottomGroupLabels, heterogeneityMeanMat, heterogeneitySemMat, heterogeneityNMat);
@@ -54,7 +52,7 @@ for itemIndex = 1:numel(itemNames)
 		values = MetricValues.(groupFields(groupIndex)).(itemName);
 		values = values(:);
 		values = values(isfinite(values));
-		dataCell{itemIndex, groupIndex} = values;
+		dataCell{itemIndex, groupIndex} = values.';
 		[meanMat(itemIndex, groupIndex), semMat(itemIndex, groupIndex), nMat(itemIndex, groupIndex)] = iMeanSemFinite(values);
 	end
 end
@@ -62,45 +60,25 @@ dataTable = cell2table(dataCell, 'VariableNames', cellstr(groupLabels), 'RowName
 dataTable.Properties.DimensionNames = cellstr(dimensionNames);
 end
 
-function [barHandles, optional] = iPlotGroupedBars(ax, dataTable, compareGroup, groupLabels, groupColors, xLabelText, yLabelText)
-[~, optional, barHandles, errorBars] = UniExp.BarScatterCompare(dataTable, compareGroup, iColorTable(groupLabels, groupColors), ax, UniExp.Flags.IndividualErrorbars, 'AsteriskThreshold', 0.05);
-TransferLearning.Style.SetBarPValues(optional);
-for iBar = 1:numel(barHandles)
-	barHandles(iBar).LineStyle = 'none';
-	barHandles(iBar).FaceColor = groupColors(iBar, :);
-	if isprop(barHandles(iBar), 'BaseLine') && isgraphics(barHandles(iBar).BaseLine)
-		barHandles(iBar).BaseLine.Visible = 'off';
-	end
-end
-for rowIndex = 1:height(errorBars)
-	errorBar = errorBars.Object(rowIndex);
-	if ~isgraphics(errorBar)
-		continue;
-	end
-	x = double(errorBar.XData(1));
-	bestDist = inf;
-	bestColor = groupColors(1, :);
-	for iBar2 = 1:numel(barHandles)
-		xp = double(barHandles(iBar2).XEndPoints(:));
-		d = min(abs(xp - x));
-		if d < bestDist
-			bestDist = d;
-			bestColor = barHandles(iBar2).FaceColor;
-		end
-	end
-	errorBar.Color = bestColor;
-end
+function [barHandles, optional] = iPlotGroupedBars(ax, dataTable, groupColors, xLabelText, yLabelText)
+Data = dataTable{:,:};
+Widths = varfun(@width, dataTable, OutputFormat='uniform');
+[Class, Condition] = ndgrid(1:height(dataTable), repelem(1:width(dataTable), Widths));
+[~, ~, Stats] = anovan(Data(:), {Class(:), Condition(:)}, Model='full', Display='off');
+Results = multcompare(Stats, Dimension=[1 2], CriticalValueType='tukey-kramer', Display='off');
+Indices = (1:height(dataTable)).';
+[Found, Rows] = ismember([Indices, Indices + height(dataTable)], Results(:,1:2), 'rows');
+assert(all(Found), '缺少类别内比较。');
+[barHandles, optional] = TransferLearning.Style.PlotModelGroupBars(ax, dataTable, groupColors, Results(Rows,6), 0.5);
 
 xlabel(ax, xLabelText);
 ylabel(ax, yLabelText);
 box(ax, 'off');
 grid(ax, 'off');
 legendHandle = optional.Legend;
-legendHandle.String = cellstr(groupLabels);
 legendHandle.Location = 'eastoutside';
 legendHandle.Box = 'off';
 legendHandle.FontSize = 12;
-iRecalcErrorBarCapSize(ax, barHandles, errorBars, 0.5);
 if isprop(ax, 'Toolbar') && ~isempty(ax.Toolbar)
 	ax.Toolbar.Visible = 'off';
 end

@@ -100,9 +100,9 @@ Despite the same auditory training history, mice with the auditory ensemble inhi
 
 We next examined whether perturbing an upstream input to MOp reduced learning speed and whether this reduction was accompanied by lower RH. The posterior thalamus participates in cortico-thalamo-cortical circuits involving motor cortex (Shepherd and Yamawaki, 2021). In rats, inactivation of the posterior thalamic nucleus (PO) attenuated early whisker-evoked field potentials in motor cortex (Casas-Torremocha et al., 2017). The reciprocal projections between PO and MOp (Figure S4D) made the posterior thalamus around PO a candidate for modulating cortical responses during transfer.
 
-We inhibited the posterior thalamus around PO during light–water transfer (Figure 5D). The injection sites showed hM4D(Gi)-mCherry expression in the posterior thalamus and GCaMP6f expression in MOp (Figure S4E). Compared with mCherry controls, mice with thalamic inhibition had lower hit rates during training (Figure 5E), learned more slowly and required more blocks to reach the hit-rate threshold (Figure 5F).
+We inhibited the posterior thalamus around PO during light–water transfer (Figure 5D). The injection sites showed hM4D(Gi)-mCherry expression in the posterior thalamus and GCaMP6f expression in MOp (Figure S4E). Compared with mCherry controls, mice with thalamic inhibition had lower hit rates during training (Figure 5E) and learned more slowly (Figure 5F, top). The number of blocks needed to reach a 50% hit rate did not differ significantly between groups (Figure 5F, bottom).
 
-Despite slower learning, we detected no significant group difference in hit rate during either the first light–water transfer block or subsequent recall of the learned audio–water task (Figure 5G, left and right, respectively).
+Mice with thalamic inhibition had a lower hit rate than mCherry controls in the first light–water transfer block (Figure 5G, left). We detected no significant group difference during subsequent recall of the learned audio–water task (Figure 5G, right).
 
 Compared with a separate imaging control group, mice with thalamic inhibition had lower RH in layer 5. We detected no significant difference in layer 2/3 (Figure 5H). Layer 5 was also the only layer in which RH differed significantly between the naive and Transfer cohorts (Figure 4D).
 

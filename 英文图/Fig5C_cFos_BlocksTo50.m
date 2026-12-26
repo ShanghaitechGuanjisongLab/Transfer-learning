@@ -1,5 +1,5 @@
 % English Fig5C（cFos 抑制 vs Control）：Blocks to 50% 柱图
-%   逐鼠一个值 + 单向 SEM 误差棒 + 秩和检验（两柱对比，口径同 Fig1 柱图）。
+%   逐鼠散点、SEM 和双侧独立样本 t 检验。
 %
 % 配色（最新 Catppuccin）：
 %   Control = #8C8C8C 中性灰；cFos 柱使用 ColorcFos 原色
@@ -78,25 +78,23 @@ for g = 1:numel(grpOrder)
 	vHalf{g} = double(PerMouse.BlocksToHalf(PerMouse.Group == grpOrder(g)));
 	vHalf{g} = vHalf{g}(isfinite(vHalf{g}));
 end
-pHalf = iRanksum(vHalf{1}, vHalf{2});
-fprintf('Blocks to 50%%：Control %.2f±%.2f (n=%d) | cFos %.2f±%.2f (n=%d) | p=%.4g\n', ...
-	mean(vHalf{1}), iSEM(vHalf{1}), numel(vHalf{1}), mean(vHalf{2}), iSEM(vHalf{2}), numel(vHalf{2}), pHalf);
-
 %% ================= 出图：Blocks to 50% =================
-iMetricBar(vHalf, barColor, 'Blocks to 50%', pHalf, 'English_Fig5C_cFos_BlocksTo50.svg');
-
-%% ================= 局部函数 =================
-function iMetricBar(vals, barColor, ylab, pVal, outName)
-% 两柱对比图：单面板 BarScatterCompare，外部 P 值使用逐鼠秩和检验结果。
+outName = 'English_Fig5C_cFos_BlocksTo50.svg';
 barScale = 2;
 barWcm = 2;
 barHcm = 4.0;
 fb = figure('Color', 'w', 'Name', outName);
 fb.Units = 'centimeters';
 fb.Position(3:4) = [barWcm barHcm] * barScale;
-compareGroup = table([1 2], 'VariableNames', {'GroupPair'});
-[~, optional, bars, errorBars] = UniExp.BarScatterCompare(vals, compareGroup,  ...
-	UniExp.Flags.IndividualErrorbars, 'AsteriskThreshold', 0.05);
+DataCell = {vHalf{1}(:).'; vHalf{2}(:).'};
+CompareGroups = table([1 2], VariableNames={'GroupPair'});
+ObjectIndependence = table(true, RowNames={'ErrorBars'}, VariableNames={'Compare'});
+PAnnotationRanges = table([0.001;0.05;1], ["p<0.001";missing;"n.s."], VariableNames={'UpperBound','Annotation'});
+ShowScatter = true;
+[bars, errorBars, CapsizeRetune, optional] = UniExp.BarScatterCompare2(DataCell, gca, ShowScatter, CompareGroups=CompareGroups, ObjectIndependence=ObjectIndependence, PAnnotationRanges=PAnnotationRanges);
+set(optional.ScatterLines, Marker='.');
+pHalf = optional.CompareGroups.PValue;
+fprintf('达到 50%% 命中率的块数：对照 n=%d，抑制 n=%d，独立样本 t 检验 p=%.6g。\n', numel(vHalf{1}), numel(vHalf{2}), pHalf);
 if isscalar(bars)
 	bars.FaceColor = 'flat';
 	bars.CData = barColor;
@@ -109,35 +107,17 @@ for barHandle = bars(:).'
 	barHandle.EdgeColor = 'none';
 	barHandle.BaseLine.Visible = 'off';
 end
-for iError = 1:height(errorBars)
-	errorBar = errorBars.Object(iError);
-	if isgraphics(errorBar)
-		groupIndex = round(errorBar.XData);
-		errorBar.Color = barColor(groupIndex, :);
-		errorBar.YPositiveDelta = iSEM(vals{groupIndex});
-	end
+for iError = 1:numel(errorBars)
+	errorBars(iError).Color = barColor(iError, :);
+	errorBars(iError).YPositiveDelta = std(vHalf{iError}) / sqrt(numel(vHalf{iError}));
 end
 xticks(1:2);
 xticklabels(["Control","cFos inhibition"]);
-ylabel(ylab);
+ylabel('Blocks to 50%');
 box off;
-TransferLearning.Style.SetBarPValues(optional, pVal);
 TransferLearning.ApplyStandardExportStyle(fb, barScale);
-MATLAB.Graphics.PLineRetune(optional.MultiCompare.PLine, optional.MultiCompare.PText);
+drawnow;
+MATLAB.Graphics.PLineRetune(optional.CompareGroups.PLine, optional.CompareGroups.PText);
+CapsizeRetune();
 svgBar = TransferLearning.StandardFigureSvgPath(outName);
 print(fb, svgBar, '-dsvg');
-end
-
-function p = iRanksum(a, b)
-[p, ~] = TransferLearning.BehaviorSessions.iRanksumSafe(a, b);
-end
-
-function s = iSEM(x)
-x = double(x(:));
-x = x(isfinite(x));
-if isempty(x)
-	s = NaN;
-else
-	s = std(x) / sqrt(numel(x));
-end
-end

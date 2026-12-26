@@ -66,7 +66,7 @@ end
 if ~isnumeric(Background)
 	Background = [1 1 1];
 end
-Colors = 0.85 * (Alpha * Colors + (1 - Alpha) * Background);
+Colors = zeros(size(Colors, 1), 3);
 end
 
 function iAddHatch(Ax, Chart, X, Y, Color, HatchWidth)

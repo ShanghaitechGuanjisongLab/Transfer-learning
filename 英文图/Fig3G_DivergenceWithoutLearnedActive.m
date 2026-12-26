@@ -22,7 +22,7 @@ assert(isequaln(PValues(:), arrayfun(@(Index)signrank(DataSets{Index,1}, DataSet
 %% 
 
 Figure = figure(Color='w', Name='English Fig3 divergence after active-cell removal', Units='centimeters');
-Figure.Position(3:4) = [4 3];
+Figure.Position(3:4) = [4.5 4];
 Layout = tiledlayout(Figure, 1, 2, TileSpacing='tight', Padding='tight');
 Axes = gobjects(1, 2);
 for LayerIndex = 1:2

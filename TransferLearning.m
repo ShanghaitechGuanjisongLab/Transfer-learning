@@ -47,7 +47,7 @@ classdef(Abstract)TransferLearning
 		ThinLine=0.5;
 		BarColorDivide=1.5;
 		BarScatterSize=3;
-		OtherScatterSize=5;
+		OtherScatterSize=10;
 	end
 	methods(Static)
 		function MS=MeanSem(Data,ReduceDimension,ConcatDimension)
@@ -62,7 +62,7 @@ classdef(Abstract)TransferLearning
 			% ExportStandardFigure 按统一样式导出 SVG。
 			% 仅用 BarScatterCompare 绘制的纯模拟柱图传入 HatchModelBars=true，直方图不加斜纹。
 			% 所有组（含模拟对照）的柱和对应图例色块都加稀疏斜纹。
-			% 斜纹线宽 0.75 pt，RGB 为各自可见填色的 85%。生理数据的柱和图例保持纯色。
+			% 斜纹线宽 0.75 pt，使用不透明纯黑色。生理数据的柱和图例保持纯色。
 			% 此选项作用于整图的柱，混合模拟与生理柱时不要整图开启。
 			% 模型线图在绘图时给数据点设置 Marker='o'、MarkerFaceColor='none'；
 			% 拟合线不加标记，SEM 阴影和热图色阶不变。
@@ -74,6 +74,13 @@ classdef(Abstract)TransferLearning
 			end
 			TransferLearning.ApplyStandardExportStyle(Fig, Scale);
 			if Options.HatchModelBars
+				drawnow;
+				for ModelAxes = findall(Fig, Type='axes').'
+					if isappdata(ModelAxes, 'ModelCapsizeRetune')
+						RetuneCaps = getappdata(ModelAxes, 'ModelCapsizeRetune');
+						RetuneCaps();
+					end
+				end
 				TransferLearning.Style.AddModelBarHatching(Fig);
 			end
 			SvgPath=TransferLearning.StandardFigureSvgPath(FileName);

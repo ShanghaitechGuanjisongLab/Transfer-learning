@@ -3,8 +3,8 @@
 % AudioLightBaseline 和 THInhibit 沿用 4D 的光水会话纳入规则：首次满分前至少一块。
 % 逐细胞逐块取 cue 后 +1 s 的中位数，再跨块平均；每鼠每层至少一个绝对值不超过 1 的有效细胞。
 %
-% 单个面板，横轴为层，图例为组，不画逐鼠散点，
-% 柱高表示跨鼠均值，误差条表示均值标准误，两组采用独立样本秩和检验。
+% 单个面板，横轴为层，图例为组，散点为逐鼠测量值，
+% 柱高表示跨鼠均值，误差条表示均值标准误，层内组间对比采用混合效应模型和单步 max-T 校正。
 % 语义配色：12 h = Color12h，TH = ColorTH，RGB 原始值除以 255。
 %
 % 输出（SVG）：
@@ -35,15 +35,15 @@ if ~ok1s
 	error('Fig5H:No1s', '无法找到接近 cue 后 1 s 的采样点。');
 end
 
-[sdCtrl23, sdCtrl5] = iCohortData(CtrlDS, idx1s, "Transfer", "Final");
-[sdTH23, sdTH5] = iCohortData(THDS, idx1s, "Transfer", "Final");
+[sdCtrl23, sdCtrl5, ControlIDs] = iCohortData(CtrlDS, idx1s, "Transfer", "Final");
+[sdTH23, sdTH5, InhibitedIDs] = iCohortData(THDS, idx1s, "Transfer", "Final");
 dataCell = {sdCtrl23, sdTH23; sdCtrl5, sdTH5};
 layerLabels = ["MOp2/3", "MOp5"];
-groupKeys = ["Control", "TH"];
 groupLabels = ["Control", "hM4D TH"];
 groupColors = [TransferLearning.Color12h; TransferLearning.ColorTH] / 255;
 
-pLayers = nan(1, 2);
+dataTable = table([sdCtrl23, sdCtrl5].', [sdTH23, sdTH5].', VariableNames=groupLabels, RowNames=layerLabels, DimensionNames={'平行','对照'});
+[pLayers, RawP, Model5H] = TransferLearning.CompareDivergenceByLayer(dataTable, {ControlIDs, InhibitedIDs});
 fprintf('=== 英文图5H：Transfer 光水阶段的分层响应异质性 ===\n');
 for iLayer = 1:2
 	vCtrl = dataCell{iLayer, 1};
@@ -54,10 +54,9 @@ for iLayer = 1:2
 		error('Fig5H:InsufficientData', '%s 数据不足：12 h n=%d，TH n=%d。', ...
 			layerLabels(iLayer), numel(vCtrl), numel(vTH));
 	end
-	pLayers(iLayer) = ranksum(vCtrl, vTH);
 	dataCell{iLayer, 1} = vCtrl;
 	dataCell{iLayer, 2} = vTH;
-	fprintf('%s：%s %.3f ± %.3f（n=%d）| %s %.3f ± %.3f（n=%d）| 秩和检验 p=%.4g\n', ...
+	fprintf('%s：%s %.3f ± %.3f（n=%d）| %s %.3f ± %.3f（n=%d）| max-T p=%.4g\n', ...
 		layerLabels(iLayer), groupLabels(1), mean(vCtrl), iSem(vCtrl), numel(vCtrl), ...
 		groupLabels(2), mean(vTH), iSem(vTH), numel(vTH), pLayers(iLayer));
 end
@@ -65,50 +64,33 @@ end
 %% ---------- 绘图：单面板，横轴为层，图例为组 ----------
 f = figure('Color', 'w', 'Name', 'English Fig5H TH inhibition response heterogeneity by layer');
 f.Units = 'centimeters';
-f.Position(3:4) = [6, 8];
+f.Position(3:4) = [5, 8];
 
-dataTable = cell2table(dataCell, 'VariableNames', cellstr(groupKeys), ...
-	'RowNames', cellstr(layerLabels));
-dataTable.Properties.DimensionNames = cellstr(["Layer", "Group"]);
-compareGroup = iWithinLayerCompareGroup(layerLabels, groupKeys, dataTable.Properties.DimensionNames);
-colorTable = array2table(groupColors, 'VariableNames', {'R', 'G', 'B'}, ...
-	'RowNames', cellstr(groupKeys));
-
-ax = axes(f);
-[~, optional, barHandles, errorBars] = UniExp.BarScatterCompare(dataTable, compareGroup, ...
-	colorTable, ax, UniExp.Flags.IndividualErrorbars, 'AsteriskThreshold', 0.05);
-iStyleBars(ax, barHandles, errorBars, groupColors);
-iOverridePText(optional, pLayers);
+ax = gca;
+[Comparisons, CapsizeRetune, optional] = TransferLearning.PlotDivergenceBarsByLayer(ax, dataTable, groupColors, groupLabels, layerLabels, pLayers(:));
 legendHandle = optional.Legend;
 legendHandle.String = cellstr(groupLabels);
-legendHandle.Location = 'southoutside';
-legendHandle.Orientation="horizontal";
+legendHandle.Location = 'northoutside';
 legendHandle.Box = 'off';
-xlabel(ax, 'Layer');
 ylabel(ax, 'Response heterogeneity');
 title(ax, '💡💧 Transfer');
 box(ax, 'off');
 grid(ax, 'off');
 TransferLearning.ApplyStandardExportStyle(f, 2);
 drawnow;
-plotPosition = ax.Position;
-legendHandle.Units = 'normalized';
-legendPosition = legendHandle.Position;
-legendPosition(1) = (1 - legendPosition(3)) / 2;
-legendHandle.Position = legendPosition;
-drawnow;
-ax.Position = plotPosition;
-iRetunePValueLines(optional);
+MATLAB.Graphics.PLineRetune(Comparisons.PLine, Comparisons.PText);
+CapsizeRetune();
 
 svgPath = TransferLearning.StandardFigureSvgPath('English_Fig5H_THInhibitVsCtrl_HeterogeneityByLayer.svg');
 print(f, svgPath, '-dsvg');
 
 %% ========== 局部函数 ==========
-function [sdL23Vec, sdL5Vec] = iCohortData(DS, idx1s, phaseStart, phaseEnd)
+function [sdL23Vec, sdL5Vec, mice] = iCohortData(DS, idx1s, phaseStart, phaseEnd)
 % 每块内取中位数，再按细胞跨块平均。
 Sess = TransferLearning.DelayComparison.LightSessionTable(DS, "LightWater", phaseStart, phaseEnd);
 Sess = TransferLearning.DelayComparison.ExcludeCeilingSessions(Sess, MinSessions=1);
 if isempty(Sess)
+	mice = strings(0, 1);
 	sdL23Vec = [];
 	sdL5Vec = [];
 	return;
@@ -185,8 +167,6 @@ for iM = 1:nMice
 	end
 end
 
-sdL23Vec = sdL23Vec(isfinite(sdL23Vec));
-sdL5Vec = sdL5Vec(isfinite(sdL5Vec));
 end
 
 function dt = iNormDT(dt)
@@ -208,83 +188,6 @@ T.ZLayer(has) = string(cellMap.ZLayer(loc(has)));
 end
 
 % ---------- 柱状图与显著性样式 ----------
-function compareGroup = iWithinLayerCompareGroup(layerLabels, groupLabels, dimensionNames)
-layerPair = [layerLabels(:), layerLabels(:)];
-groupPair = repmat(groupLabels(1:2), numel(layerLabels), 1);
-GroupPair = table(layerPair, groupPair, 'VariableNames', cellstr(dimensionNames));
-compareGroup = table(GroupPair);
-end
-
-function iOverridePText(optional, pLayers)
-if ~(isfield(optional, 'MultiCompare') && istable(optional.MultiCompare))
-	return;
-end
-mc = optional.MultiCompare;
-if ~ismember('PText', mc.Properties.VariableNames)
-	return;
-end
-for iP = 1:min(height(mc), numel(pLayers))
-	pt = mc.PText(iP);
-	if isgraphics(pt)
-		pt.String = TransferLearning.Style.FormatPValueText(pLayers(iP));
-		pt.Tag = 'PText';
-	end
-end
-end
-
-function iStyleBars(ax, barHandles, errorBars, groupColors)
-for iBar = 1:numel(barHandles)
-	barHandles(iBar).LineStyle = 'none';
-	barHandles(iBar).FaceColor = groupColors(iBar, :);
-	if isprop(barHandles(iBar), 'BaseLine') && isgraphics(barHandles(iBar).BaseLine)
-		barHandles(iBar).BaseLine.Visible = 'off';
-	end
-end
-for iRow = 1:height(errorBars)
-	eBar = errorBars.Object(iRow);
-	if ~isgraphics(eBar)
-		continue;
-	end
-	x = double(eBar.XData(1));
-	bestDist = inf;
-	bestColor = groupColors(1, :);
-	for iBar2 = 1:numel(barHandles)
-		xp = double(barHandles(iBar2).XEndPoints(:));
-		d = min(abs(xp - x));
-		if d < bestDist
-			bestDist = d;
-			bestColor = barHandles(iBar2).FaceColor;
-		end
-	end
-	eBar.Color = bestColor;
-end
-if isprop(ax, 'Toolbar') && ~isempty(ax.Toolbar)
-	ax.Toolbar.Visible = 'off';
-end
-end
-
-function iRetunePValueLines(optional)
-if ~isfield(optional, 'MultiCompare') || ~istable(optional.MultiCompare)
-	return;
-end
-if ~all(ismember({'PLine', 'PText'}, optional.MultiCompare.Properties.VariableNames))
-	return;
-end
-MATLAB.Graphics.PLineRetune(optional.MultiCompare.PLine, optional.MultiCompare.PText);
-for pLine = optional.MultiCompare.PLine(:)'
-	if isgraphics(pLine)
-		pLine.LineWidth = 1;
-		pLine.Tag = 'PLine';
-		setappdata(pLine, 'TransferLearningPreserveLineWidth', true);
-	end
-end
-for pText = optional.MultiCompare.PText(:)'
-	if isgraphics(pText)
-		pText.Tag = 'PText';
-	end
-end
-end
-
 function s = iSem(v)
 v = v(:);
 ok = isfinite(v);

@@ -30,19 +30,19 @@ IndependentValues = {TestRows{2}.PointDelta.'; TestRows{3}.PointDelta.'};
 %% 绘图
 Fig = figure(Name='英文图2C：Learned 训练在三个测试条件下的解码差值', Units='centimeters');
 Fig.Position(3:4) = [5,4];
-Layout = tiledlayout(Fig, 1,2, TileSpacing='tight', Padding='tight');
-%% 
-
-[LeftRetune,Left] = PlotComparison(nexttile(Layout, 1), array2table(PairedValues, VariableNames=TestLabels(1:2)), [1 2], TestColors(1:2, :));
-
-[RightRetune,Right] = PlotComparison(nexttile(Layout, 2), array2table(IndependentValues, RowNames=TestLabels(2:3)), cat(3, [1 2], [1 1]), TestColors(2:3, :));
+Layout = tiledlayout(Fig, 1,2, TileSpacing='tight', Padding='tight'); 
+Axes(1)=nexttile(Layout, 1);
+[LeftRetune,Left] = PlotComparison(Axes(1), array2table(PairedValues, VariableNames=TestLabels(1:2)), [1 2], TestColors(1:2, :));
+Axes(2)=nexttile(Layout, 2);
+[RightRetune,Right] = PlotComparison(Axes(2), array2table(IndependentValues, RowNames=TestLabels(2:3)), cat(3, [1 2], [1 1]), TestColors(2:3, :));
 ylabel(Layout, 'ΔP(cued), ±1 s');
 xlabel(Layout, 'Tested with');
 title(Layout, 'Trained with learned 🔊💧');
 ComparisonFields = {'PValue','PLine','PText'};
 Comparisons = [Left.CompareGroups(:, ComparisonFields); Right.CompareGroups(:, ComparisonFields)];
 
- 
+MATLAB.Graphics.UnifyAxesLims(Axes,@ylim);
+Axes(2).YAxis.Visible=false;
 TransferLearning.ApplyStandardExportStyle(Fig, 1);
 for ComparisonIndex = 1:height(Comparisons)
 	MATLAB.Graphics.PLineRetune(Comparisons.PLine(ComparisonIndex), Comparisons.PText(ComparisonIndex));

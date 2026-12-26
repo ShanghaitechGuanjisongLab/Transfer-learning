@@ -89,7 +89,7 @@ For learning speed (Figs. 1C, 4C, 5F and Supplementary Figs. 1B, D and 4A, B), w
 
 For the first transfer block, we calculated reactivation separately in MOp2/3 and MOp5 (Supplementary Fig. 4A) and pooled cells across layers for divergence (Supplementary Fig. 4B).
 
-For Fig. 5F, G, we used only observed trials. For Fig. 5G, we calculated each mouse’s hit rate in the first light–water transfer block. For recall, we averaged the hit indicator across all scored audio–water recall trials for each mCherry control and each thalamus-inhibited mouse with imaging data.
+For Fig. 5F, G, we used only observed trials. We included behavior-only mCherry controls and pooled thalamus-inhibited mice from the imaging and behavior-only cohorts. For Fig. 5G, we calculated each mouse’s hit rate in the first light–water transfer block. For recall, we calculated the fraction of hits across all scored audio–water recall trials for each mouse with such trials in either group.
 
 # Cortical responses and ensemble reactivation
 
@@ -159,6 +159,8 @@ We tested group differences in block hit rates using linear mixed-effects models
 
 For Fig. 5E, we carried each mouse’s highest observed light–water hit rate forward after its last recorded block only when plotting the group curve. The model used only observed mouse–block hit rates. For Fig. 5E–H, we calculated the standard error of the mean (SEM) by dividing the standard deviation across contributing mice (computed with divisor n) by the square root of n.
 
+For Fig. 5F, we retained all finite learning-speed estimates and used a two-sided Wilcoxon rank-sum test because the distribution was strongly right-skewed. For Fig. 5C and the bottom panel of Fig. 5F, we compared the mean number of blocks to a 50% hit rate using two-sided independent-samples t-tests assuming equal variances.
+
 ## Neural responses and decoding
 
 At 1s after cue onset, we compared learned-active neuron responses between hit and miss trials (Fig. 1G) and between the Transfer and 7d gap cohorts (Fig. 1H) in separate linear mixed-effects models with a random intercept for mouse.
@@ -173,7 +175,9 @@ For Fig. 3C and Supplementary Fig. 4C, we treated blocks as independent observat
 
 For Fig. 3E and each row of Fig. 3I, we fitted separate ANOVA models with stage, layer and their interaction as fixed effects and mouse as a random effect. Within each layer, we retained mice with observations in both stages. A missing pair in one layer did not exclude the mouse from the other layer. MATLAB’s post hoc comparisons treated mouse as a fixed blocking factor. We applied the Tukey–Kramer adjustment across all six pairwise comparisons of the four stage–layer combinations in each model and displayed the two within-layer stage contrasts.
 
-For each row of Fig. 3F and for Fig. 3H, we fitted a separate linear mixed-effects model by restricted maximum likelihood. Fixed effects were layer, cohort and their interaction. A random intercept for mouse accounted for measurements from the same mouse in both layers. We tested the two-sided cohort contrast within each layer and applied single-step max-T adjustment to the two contrasts in each model. For each contrast, the adjusted p value was the probability under the joint null hypothesis that either absolute t statistic would equal or exceed the observed absolute t statistic for that contrast. We approximated the joint null distribution by a bivariate t distribution with the model-estimated contrast correlation and the smaller of the two Satterthwaite degrees of freedom. We evaluated the tail probability by numerical integration.
+We fitted separate linear mixed-effects models by restricted maximum likelihood for each row of Fig. 3F and for Figs. 3H, 5G and 5H. For divergence (Fig. 3F, H) and RH (Fig. 5H), the fixed effects were group, layer and their interaction. For hit rate (Fig. 5G), the fixed effects were group, task (first light–water transfer block or audio–water recall) and their interaction. Each model included a random intercept for mouse and retained available observations from mice with data in only one layer or task.
+
+We tested two-sided group contrasts within each layer or task and applied single-step max-T adjustment to the two contrasts in each model. For each contrast, the adjusted p value was the probability under the joint null hypothesis that either absolute t statistic would equal or exceed the observed absolute t statistic for that contrast. We approximated the joint null distribution by a bivariate t distribution with the model-estimated contrast correlation and the smaller of the two Satterthwaite degrees of freedom. We evaluated the tail probability by numerical integration.
 
 For each row of Fig. 4D, we fitted a separate two-way ANOVA with layer, cohort and their interaction. In Fig. 4H, we analyzed weight variability and RH separately by two-way ANOVA with class, training condition and their interaction. We used Tukey–Kramer adjustment across all pairwise comparisons of factor combinations within each model and displayed cohort comparisons within layers (Fig. 4D) or training conditions within classes (Fig. 4H).
 
