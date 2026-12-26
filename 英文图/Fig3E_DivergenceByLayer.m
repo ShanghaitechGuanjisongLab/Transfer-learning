@@ -1,7 +1,7 @@
-% Fig3F：首个 AudioOnly 与最后一个非 Recall 的 AudioWater 会话分层散度。
+% Fig3E：首个 AudioOnly 与最后一个非 Recall 的 AudioWater 会话分层散度。
 % 两阶段取同鼠交集；每层独立计算 cue+1 s 的逐鼠散度，柱高为均值 ± SEM。
 %
-% 输出：English_Fig3F_DivergenceByLayer.svg。
+% 输出：English_Fig3E_DivergenceByLayer.svg。
 % 保持为脚本，在 MATLAB Editor 中直接 Run/F5。
 
 thisDir = fileparts(mfilename('fullpath'));
@@ -32,7 +32,7 @@ PairedData = permute(cat(3, DivByLayer{1}{:, layerFields}, DivByLayer{2}{:, laye
 assert(all(isfinite(PairedData), 'all'), '存在缺失的阶段或皮层，不能按完全配对分析。');
 %% 
 
-f = figure('Color', 'w', 'Name', 'English Fig3F audio divergence by layer');
+f = figure('Color', 'w', 'Name', 'English Fig3E audio divergence by layer');
 f.Units = 'centimeters';
 f.Position(3:4) = [9, 4];
 ax = gca;
@@ -40,10 +40,9 @@ ax = gca;
 ylabel(ax, 'Divergence');
 
 TransferLearning.ApplyStandardExportStyle(f, 2);
-drawnow;
 MATLAB.Graphics.PLineRetune(Comparisons.PLine, Comparisons.PText);
 CapsizeRetune();
-svgPath = TransferLearning.StandardFigureSvgPath('English_Fig3F_DivergenceByLayer.svg');
+svgPath = TransferLearning.StandardFigureSvgPath('English_Fig3E_DivergenceByLayer.svg');
 print(f, svgPath, '-dsvg');
 
 %% ========== local functions ==========

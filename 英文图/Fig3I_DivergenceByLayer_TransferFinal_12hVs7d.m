@@ -2,7 +2,7 @@
 %
 % 上排 = Transfer 队列，下排 = Gap7d 队列。
 % 横轴 = MOp2/3、MOp5，颜色 = Transfer、Final。
-% 每个阶段取每鼠对应 Phase 的首个 LightWater session，比较同一只鼠的两阶段。
+% 每鼠每阶段仅有一个 LightWater 会话，按鼠号配对比较两阶段。
 % 散度定义、cue+1 s 取值和 Fig3F 一致：
 %   div = sqrt(sum(var(X,[],2)) / sum(mean(X,2).^2))。
 %
@@ -31,9 +31,9 @@ idxT = iFindTimeIndex(1.0);
 plotData = cell(1, numel(datasets));
 MouseIDs = cell(size(plotData));
 for iCohort = 1:numel(datasets)
-	phaseSessions = iPhaseSessions(datasets{iCohort}, "LightWater", stageLabels);
-	transferDiv = iSessionDivergenceByLayer(phaseSessions{1}, "LightWater", idxT);
-	finalDiv = iSessionDivergenceByLayer(phaseSessions{2}, "LightWater", idxT);
+	SessionDiv = iSessionDivergenceByLayer(datasets{iCohort}, "LightWater", stageLabels, idxT);
+	transferDiv = SessionDiv(SessionDiv.Phase == stageLabels(1), :);
+	finalDiv = SessionDiv(SessionDiv.Phase == stageLabels(2), :);
 	[CommonMice, transferRows, finalRows] = intersect(transferDiv.Mouse, finalDiv.Mouse);
 	PairedData = nan(numel(CommonMice), numel(stageLabels), numel(layerLabels));
 
@@ -98,70 +98,45 @@ print(f, svgPath, '-dsvg');
 fprintf('Wrote: %s\n', svgPath);
 
 %% ================= local functions =================
-function phaseSessions = iPhaseSessions(DS, stimName, phases)
-% 每鼠每阶段取首个包含指定刺激的 session。
-T = TransferLearning.DelayComparison.LightSessionTable(DS, stimName, "Transfer", "Final");
-T.Phase = string(T.Phase);
-T.Mouse = string(T.Mouse);
-phaseSessions = cell(1, numel(phases));
-for iPhase = 1:numel(phases)
-	phase = phases(iPhase);
-	rows = T(T.Phase == phase, :);
-	sess = iEmptySessTable(DS);
-	for m = unique(rows.Mouse).'
-		rowM = rows(rows.Mouse == m, :);
-		if isempty(rowM), continue; end
-		sess(end + 1, :) = table(DS, m, min(rowM.DateTime), ...
-			'VariableNames', {'DS', 'Mouse', 'DateTime'}); %#ok<AGROW>
-	end
-	phaseSessions{iPhase} = sess;
+function rows = iSessionDivergenceByLayer(DS, stimName, phases, idxT)
+Query = table(phases(:), repmat(stimName, numel(phases), 1), VariableNames={'Phase','Stimulus'});
+Signals = DS.QueryNTS(Query, UniExp.Flags.ZScore, 1:24, ExtraColumns=["Mouse","DateTime","ZLayer"]);
+StageRows = cell(numel(phases), 1);
+for Stage = 1:numel(phases)
+	StageRows{Stage} = iStageDivergence(Signals{Stage}, phases(Stage), idxT);
 end
+rows = vertcat(StageRows{:});
 end
 
-function rows = iSessionDivergenceByLayer(sessTable, stimName, idxT)
-rows = table(strings(0, 1), nan(0, 1), nan(0, 1), ...
-	'VariableNames', {'Mouse', 'DivL23', 'DivL5'});
-for iSession = 1:height(sessTable)
-	DS = sessTable.DS(iSession);
-	m = sessTable.Mouse(iSession);
-	dt = sessTable.DateTime(iSession);
-	ntsCell = DS.QueryNTS(struct('Stimulus', stimName, 'Mouse', m, 'DateTime', dt), ...
-		UniExp.Flags.ZScore, 1:24);
-	if iscell(ntsCell)
-		nts = ntsCell{1};
-	else
-		nts = ntsCell;
-	end
-	if isempty(nts), continue; end
+function rows = iStageDivergence(Signals, Stage, idxT)
+[Groups, Mouse] = findgroups(string(Signals.Mouse));
+Phase = repmat(Stage, numel(Mouse), 1);
+DivL23 = nan(numel(Mouse), 1);
+DivL5 = nan(numel(Mouse), 1);
+for iSession = 1:numel(Mouse)
+	nts = Signals(Groups == iSession, :);
+	assert(isscalar(unique(nts.DateTime)), 'Fig3I:MultipleSessions', '%s 在 %s 阶段存在多个光水会话。', Mouse(iSession), Stage);
 	trialUIDs = unique(uint64(nts.TrialUID), 'stable');
 	if numel(trialUIDs) < 2, continue; end
-	[CTT, cellUIDs] = iBuildCtt(nts, trialUIDs);
+	[CTT, layers] = iBuildCtt(nts, trialUIDs);
 	if isempty(CTT), continue; end
 	X = CTT(:, :, idxT);
-
-	CellTbl = DS.Cells;
-	CellTbl.CellUID = uint64(CellTbl.CellUID);
-	CellTbl.Mouse = string(CellTbl.Mouse);
-	CellTbl.ZLayer = string(CellTbl.ZLayer);
-	cellMeta = CellTbl(CellTbl.Mouse == m, {'CellUID', 'ZLayer'});
-	[tf, loc] = ismember(cellUIDs, cellMeta.CellUID);
-	layers = strings(numel(cellUIDs), 1);
-	layers(tf) = cellMeta.ZLayer(loc(tf));
 	mask23 = layers == "MOp2/3";
 	mask5 = layers == "MOp5";
-	d23 = NaN;
-	d5 = NaN;
-	if sum(mask23) >= 3, d23 = iDivFromX(X(mask23, :)); end
-	if sum(mask5) >= 3, d5 = iDivFromX(X(mask5, :)); end
-	rows(end + 1, :) = table(string(m), d23, d5, ...
-		'VariableNames', {'Mouse', 'DivL23', 'DivL5'}); %#ok<AGROW>
+	if sum(mask23) >= 3
+		DivL23(iSession) = iDivFromX(X(mask23, :));
+	end
+	if sum(mask5) >= 3
+		DivL5(iSession) = iDivFromX(X(mask5, :));
+	end
 end
+rows = table(Mouse, Phase, DivL23, DivL5);
 end
 
-function [CTT, cellUIDs] = iBuildCtt(nts, trialUIDs)
-allCells = unique(uint64(nts.CellUID));
+function [CTT, layers] = iBuildCtt(nts, trialUIDs)
+[allCells, FirstRows] = unique(uint64(nts.CellUID));
 traces = cell(numel(allCells), 1);
-keepUID = zeros(numel(allCells), 1, 'uint64');
+Keep = false(numel(allCells), 1);
 nKeep = 0;
 for iCell = 1:numel(allCells)
 	cid = allCells(iCell);
@@ -174,15 +149,15 @@ for iCell = 1:numel(allCells)
 	if any(~isfinite(so), 'all'), continue; end
 	nKeep = nKeep + 1;
 	traces{nKeep} = so;
-	keepUID(nKeep) = cid;
+	Keep(iCell) = true;
 end
 if nKeep < 3
 	CTT = [];
-	cellUIDs = uint64([]);
+	layers = strings(0, 1);
 	return;
 end
 traces = traces(1:nKeep);
-cellUIDs = keepUID(1:nKeep);
+layers = string(nts.ZLayer(FirstRows(Keep)));
 nTrial = numel(trialUIDs);
 nTime = size(traces{1}, 2);
 CTT = nan(nKeep, nTrial, nTime);
@@ -199,11 +174,6 @@ if totalSignal > 0
 else
 	div = NaN;
 end
-end
-
-function sess = iEmptySessTable(DS)
-sess = table(repmat(DS, 0, 1), strings(0, 1), NaT(0, 1), ...
-	'VariableNames', {'DS', 'Mouse', 'DateTime'});
 end
 
 function idx = iFindTimeIndex(targetSec)

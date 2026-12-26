@@ -1,5 +1,5 @@
-% 英文图3D：剔除声水Learned活跃细胞前后，Transfer光水散度的逐鼠配对比较。
-% 参照Hit/Miss Reactivation：两tile、逐鼠黑线、彩色散点和PLine配对检验。
+% 英文图3G：剔除声水Learned活跃细胞前后，Transfer光水散度的逐鼠配对比较。
+% 每层用一个 Patch 绘制逐鼠配对线和两组标记。
 ThisDir = fileparts(mfilename('fullpath'));
 if ~exist('TransferLearning', 'class')
 	matlab.project.loadProject(fullfile(ThisDir, '..', 'Transferlearning.prj'));
@@ -22,11 +22,7 @@ assert(isequaln(PValues(:), arrayfun(@(Index)signrank(DataSets{Index,1}, DataSet
 %% 
 
 Figure = figure(Color='w', Name='English Fig3 divergence after active-cell removal', Units='centimeters');
-Figure.Position(3:4) = [8 8];
-Figure.PaperUnits = 'centimeters';
-Figure.PaperPositionMode = 'manual';
-Figure.PaperPosition = [0, 0, 8, 8];
-Figure.PaperSize = [8, 8];
+Figure.Position(3:4) = [4 3];
 Layout = tiledlayout(Figure, 1, 2, TileSpacing='tight', Padding='tight');
 Axes = gobjects(1, 2);
 for LayerIndex = 1:2
@@ -34,13 +30,12 @@ for LayerIndex = 1:2
 	hold(Ax, 'on');
 	Full = DataSets{LayerIndex, 1};
 	Removed = DataSets{LayerIndex, 2};
-	Y = [Full, Removed];
-	PairLines = plot(Ax, Y', '-', LineWidth=1, Color=[0 0 0], HandleVisibility='off');
-	for PairLine = PairLines(:)'
-		setappdata(PairLine, 'TransferLearningPreserveLineWidth', true);
-	end
-	scatter(Ax, ones(size(Full)), Full, 15, Colors(1,:), 'filled', LineWidth=0.2, MarkerEdgeColor=Colors(1,:), HandleVisibility='off');
-	scatter(Ax, 2*ones(size(Removed)), Removed, 15, Colors(2,:), 'filled', LineWidth=0.2, MarkerEdgeColor=Colors(2,:), HandleVisibility='off');
+	PairX = repmat([1; 2; NaN], 1, numel(Full));
+	PairY = [Full, Removed, nan(size(Full))].';
+	PairColors = repmat([Colors; TransferLearning.ColorPairLine], numel(Full), 1);
+	PairPatch = patch(Ax, PairX(:), PairY(:), NaN, FaceColor='none', EdgeColor=TransferLearning.ColorPairLine, LineWidth=TransferLearning.ThinLine, Marker='.', MarkerSize=TransferLearning.OtherScatterSize, MarkerEdgeColor='flat', MarkerFaceColor='flat', HandleVisibility='off');
+	PairPatch.FaceVertexCData = PairColors;
+	setappdata(PairPatch, 'TransferLearningPreserveLineWidth', true);
 	Ax.XTick = [1 2];
 	Ax.XTickLabel = GroupLabels;
 	title(Ax, Layers(LayerIndex));
@@ -50,9 +45,9 @@ for LayerIndex = 1:2
 		Ax.YAxis.Visible=false;
 	end
 	box(Ax, 'off');
-	S = scatter(Ax, [ones(size(Full)); 2*ones(size(Removed))], [Full; Removed], 1, 'k', 'filled', Visible='off', HandleVisibility='off');
 	xlim([0.5,2.5]);
-		Descriptors = table(S, 0, 0, TransferLearning.Style.FormatPValueText(PValues(LayerIndex)), 0, VariableNames={'ObjectA','IndexA','IndexB','Text','ExtraOffset'});
+	[~, PeakIndices] = max(PairY, [], 2, 'linear');
+	Descriptors = table(PairPatch, PeakIndices(1), PeakIndices(2), TransferLearning.Style.FormatPValueText(PValues(LayerIndex)), 0, VariableNames={'ObjectA','IndexA','IndexB','Text','ExtraOffset'});
 	[PLines, PTexts] = MATLAB.Graphics.PLine(Descriptors);
 	for PLine = PLines(:)'
 		PLine.LineWidth = 1;
@@ -61,16 +56,15 @@ for LayerIndex = 1:2
 	for PText = PTexts(:)'
 		PText.Tag = 'PText';
 	end
-	delete(S);
-
 	Axes(LayerIndex) = Ax;
 	fprintf('%s：n=%d，全部=%.6f±%.6f，剔除=%.6f±%.6f，配对signrank p=%.9g。\n', Layers(LayerIndex), numel(Full), mean(Full), std(Full)/sqrt(numel(Full)), mean(Removed), std(Removed)/sqrt(numel(Removed)), PValues(LayerIndex));
 end
 title(Layout,'🔊 active cells');
-TransferLearning.ApplyStandardExportStyle(Figure, 2);
+TransferLearning.ApplyStandardExportStyle(Figure, 1);
 MATLAB.Graphics.UnifyAxesLims(Axes, @xlim, @ylim);
+drawnow;
 for LayerIndex = 1:2
 	MATLAB.Graphics.PLineRetune(findall(Axes(LayerIndex), 'Tag', 'PLine'), findall(Axes(LayerIndex), 'Tag', 'PText'));
 end
-SvgPath = TransferLearning.StandardFigureSvgPath('English_Fig3D_DivergenceWithoutLearnedActive.svg');
+SvgPath = TransferLearning.StandardFigureSvgPath('English_Fig3G_DivergenceWithoutLearnedActive.svg');
 print(Figure, SvgPath, '-dsvg');

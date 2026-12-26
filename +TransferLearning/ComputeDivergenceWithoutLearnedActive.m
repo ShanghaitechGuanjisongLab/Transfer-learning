@@ -11,17 +11,12 @@ Xs = seconds(TransferLearning.Xs);
 [~, IndexOne] = min(abs(Xs - 1));
 BaseMask = Xs >= -3 & Xs < 0;
 Layers = ["MOp2/3"; "MOp5"];
-CellMap = DS.Cells(:, {'CellUID', 'ZLayer'});
-CellMap.CellUID = uint64(CellMap.CellUID);
-CellMap.ZLayer = string(CellMap.ZLayer);
-
-TTransfer = DS.TableQuery(["Mouse", "DateTime", "TrialUID", "TrialIndex"], Phase="Transfer", Stimulus="LightWater");
-TLearned = DS.TableQuery(["Mouse", "DateTime", "TrialUID", "TrialIndex"], Phase="Learned", Stimulus="AudioWater");
-TTransfer.Mouse = string(TTransfer.Mouse);
-TLearned.Mouse = string(TLearned.Mouse);
-TTransfer.DateTime = iNormalizeDateTime(TTransfer.DateTime);
-TLearned.DateTime = iNormalizeDateTime(TLearned.DateTime);
-Mice = intersect(unique(TTransfer.Mouse), unique(TLearned.Mouse));
+Conditions = table(["Transfer"; "Learned"], ["LightWater"; "AudioWater"], VariableNames={'Phase','Stimulus'});
+Signals = DS.QueryNTS(Conditions, UniExp.Flags.ZScore, 1:24, ExtraColumns=["Mouse","DateTime","TrialIndex","ZLayer"]);
+[TransferGroups, TransferMice] = findgroups(string(Signals{1}.Mouse));
+[LearnedGroups, LearnedMice] = findgroups(string(Signals{2}.Mouse));
+[Mice, TransferIndex, LearnedIndex] = intersect(TransferMice, LearnedMice);
+assert(~isempty(Mice), '两个阶段没有共同的成像鼠。');
 Rows = table();
 if options.RandomDraws > 0
 	RandomStream = RandStream('mt19937ar', 'Seed', 0);
@@ -29,20 +24,8 @@ if options.RandomDraws > 0
 end
 for MouseIndex = 1:numel(Mice)
 	Mouse = Mice(MouseIndex);
-	TransferMeta = TTransfer(TTransfer.Mouse == Mouse, :);
-	LearnedMeta = TLearned(TLearned.Mouse == Mouse, :);
-	TransferDate = min(TransferMeta.DateTime);
-	LearnedDate = max(LearnedMeta.DateTime);
-	TransferTrials = unique(uint64(sortrows(TransferMeta(TransferMeta.DateTime == TransferDate, :), 'TrialIndex').TrialUID), 'stable');
-	LearnedTrials = unique(uint64(sortrows(LearnedMeta(LearnedMeta.DateTime == LearnedDate, :), 'TrialIndex').TrialUID), 'stable');
-	if numel(TransferTrials) < 2 || numel(LearnedTrials) < 2
-		continue;
-	end
-	NtsTransfer = iQueryOne(DS, struct('Mouse', Mouse, 'DateTime', TransferDate, 'Stimulus', "LightWater"));
-	NtsLearned = iQueryOne(DS, struct('Mouse', Mouse, 'DateTime', LearnedDate, 'Stimulus', "AudioWater"));
-	if isempty(NtsTransfer) || isempty(NtsLearned)
-		continue;
-	end
+	[NtsTransfer, TransferTrials, TransferDate] = SelectSession(Signals{1}, TransferGroups == TransferIndex(MouseIndex), @min);
+	[NtsLearned, LearnedTrials, LearnedDate] = SelectSession(Signals{2}, LearnedGroups == LearnedIndex(MouseIndex), @max);
 	[CttTransfer, UidTransfer] = iBuildCtt(NtsTransfer, TransferTrials);
 	[CttLearned, UidLearned] = iBuildCtt(NtsLearned, LearnedTrials);
 	if isempty(CttTransfer) || isempty(CttLearned)
@@ -53,9 +36,8 @@ for MouseIndex = 1:numel(Mice)
 	BaseSd = std(LearnedMean(:, BaseMask), 0, 2, 'omitnan');
 	LearnedActive = isfinite(LearnedMean(:, IndexOne)) & isfinite(BaseMu) & isfinite(BaseSd) & (LearnedMean(:, IndexOne) > BaseMu + 3*BaseSd);
 	ActiveUIDs = UidLearned(LearnedActive);
-	[HasLayer, LayerIndices] = ismember(UidTransfer, CellMap.CellUID);
-	TransferLayers = strings(numel(UidTransfer), 1);
-	TransferLayers(HasLayer) = CellMap.ZLayer(LayerIndices(HasLayer));
+	[~, LayerIndices] = ismember(UidTransfer, uint64(NtsTransfer.CellUID));
+	TransferLayers = string(NtsTransfer.ZLayer(LayerIndices));
 	IsActive = ismember(UidTransfer, ActiveUIDs);
 	AtOne = CttTransfer(:, :, IndexOne);
 	for LayerIndex = 1:numel(Layers)
@@ -119,25 +101,18 @@ assignin('base', 'TransferDivergenceActiveRemoval', Result);
 disp(Stats);
 end
 
-function Nts = iQueryOne(DS, Query)
-Raw = DS.QueryNTS(Query, UniExp.Flags.ZScore, 1:24);
-if iscell(Raw)
-	Parts = Raw(~cellfun(@isempty, Raw));
-	if isempty(Parts)
-		Nts = table();
-	else
-		Nts = vertcat(Parts{:});
-	end
-else
-	Nts = Raw;
-end
+function [Nts, TrialUIDs, SessionDate] = SelectSession(Signals, MouseRows, SelectDate)
+SessionDate = SelectDate(Signals.DateTime(MouseRows));
+Nts = Signals(MouseRows & Signals.DateTime == SessionDate, :);
+SessionDate = iNormalizeDateTime(SessionDate);
+[TrialUIDs, FirstRows] = unique(uint64(Nts.TrialUID), 'stable');
+[~, Order] = sort(Nts.TrialIndex(FirstRows));
+TrialUIDs = TrialUIDs(Order);
 end
 
 function [Ctt, CellUIDs] = iBuildCtt(Nts, TrialUIDs)
 Ctt = [];
 CellUIDs = uint64([]);
-Nts = Nts(ismember(uint64(Nts.TrialUID), TrialUIDs), :);
-TrialUIDs = TrialUIDs(ismember(TrialUIDs, unique(uint64(Nts.TrialUID), 'stable')));
 if numel(TrialUIDs) < 2
 	return;
 end

@@ -1,8 +1,8 @@
-% English Fig3G: first-session LightWater divergence in naive and transfer mice.
+% English Fig3F: first-session LightWater divergence in naive and transfer mice.
 % Top: Naive Light vs Transfer. Bottom: Naive Light vs Gap7d.
-% Following Fig3F, use the z-scored response at cue +1 s and plot mean +/- SEM
+% Following Fig3E, use the z-scored response at cue +1 s and plot mean +/- SEM
 % across mice, with within-layer comparisons in the grouped bar chart.
-% Output: English_Fig3G_DivergenceByLayer_NaiveVsTransfer.svg
+% Output: English_Fig3F_DivergenceByLayer_NaiveVsTransfer.svg
 
 thisDir = fileparts(mfilename('fullpath'));
 addpath(fullfile(thisDir, '..'));
@@ -41,7 +41,7 @@ for iStage = 1:numel(stageLabels)
 		LayerValues(iLayer, :) = values.';
 		values = values(isfinite(values));
 		if numel(values) < 2
-			error('Fig3G:InsufficientMice', '%s / %s has fewer than two valid mice.', stageLabels(iStage), layerLabels(iLayer));
+			error('Fig3F:InsufficientMice', '%s / %s has fewer than two valid mice.', stageLabels(iStage), layerLabels(iLayer));
 		end
 		fprintf('%-6s %-8s n=%d, mean=%.4f, SEM=%.4f\n', ...
 			layerLabels(iLayer), stageLabels(iStage), numel(values), mean(values), std(values) / sqrt(numel(values)));
@@ -57,7 +57,7 @@ for iTile = 1:size(plotPairs, 1)
 end
 
 %% 绘图
-f = figure('Color', 'w', 'Name', 'English Fig3G light divergence by layer');
+f = figure('Color', 'w', 'Name', 'English Fig3F light divergence by layer');
 f.Units = 'centimeters';
 f.Position(3:4) = [9, 8];
 %% 
@@ -90,7 +90,7 @@ MATLAB.Graphics.UnifyAxesLims(axAll, @ylim);
 if exist('SkipFigurePrint','var') && SkipFigurePrint
 	return;
 end
-svgPath = TransferLearning.StandardFigureSvgPath('English_Fig3G_DivergenceByLayer_NaiveVsTransfer.svg');
+svgPath = TransferLearning.StandardFigureSvgPath('English_Fig3F_DivergenceByLayer_NaiveVsTransfer.svg');
 print(f, svgPath, '-dsvg');
 fprintf('Wrote: %s\n', svgPath);
 

@@ -1,4 +1,4 @@
-% 英文图3C：Transfer光水散度与重激活率的相关性（全细胞单tile）。
+% 英文图3D：Transfer光水散度与重激活率的相关性（全细胞单tile）。
 
 outDirUNC = fullfile('\\Data-Server-2\个人数据\张天夫', char(datetime('now', 'Format', 'yyyyMM')));
 
@@ -27,11 +27,7 @@ CohortColor = TransferLearning.Color12h / 255;
 
 f = figure('Color', 'w', 'Name', 'English Fig3 transfer divergence vs reactivation');
 f.Units = 'centimeters';
-f.Position(3:4) = [3.5, 4];
-f.PaperUnits = 'centimeters';
-f.PaperPositionMode = 'manual';
-f.PaperPosition = [0, 0, 3.5, 4];
-f.PaperSize = [3.5, 4];
+f.Position(3:4) = [4.5, 4];
 Stats = table("All", nan, nan, nan, 'VariableNames', {'Panel','Rho','PValue','N'});
 
 x = double(M.Divergence);
@@ -63,7 +59,7 @@ Stats.Rho(1) = rho;
 Stats.PValue(1) = p;
 Stats.N(1) = nnz(use);
 
-svgPath = 'English_Fig3C_TransferDivergenceVsReactivation.svg';
+svgPath = 'English_Fig3D_TransferDivergenceVsReactivation.svg';
 title(ax, 'Transfer💡');
 TransferLearning.ApplyStandardExportStyle(f, 1);
 pointHandle.SizeData = 10;
