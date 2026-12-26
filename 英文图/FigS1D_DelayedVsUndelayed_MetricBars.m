@@ -2,7 +2,7 @@
 % Undelayed使用ALPureBehavior纯行为队列；Delayed使用A2L_L_0928。
 % Blocks to 50%由每鼠会话级命中率计算。
 % sigmoid slope采用真正逐trial顺序的无惩罚拟合，排除多实验Stimulus block鼠和完全阶跃鼠。
-% 两项指标均采用非配对ranksum检验。
+% 两项指标均采用双侧独立样本 t 检验。
 %
 % 输出（SVG）：
 %   English_FigS1D_DelayedVsUndelayed_MetricBars_BlocksTo50AndSlope.svg
@@ -90,21 +90,8 @@ end
 V = cell(1, 2);
 V{1} = {perMouse.BlocksToHalf(perMouse.Group == cohorts(1)), perMouse.BlocksToHalf(perMouse.Group == cohorts(2))};
 V{2} = {slope.Slope(slope.Group == cohorts(1)), slope.Slope(slope.Group == cohorts(2))};
-metricTag = ["BlocksTo50", "SigmoidSlope"];
 %% 
 metricYlab = ["Blocks to 50%", "Learning speed"];
-Pm = nan(1, 2);
-fprintf('\n=== Blocks to 50%%与sigmoid slope（Undelayed vs Delayed）===\n');
-for m = 1:2
-	a = V{m}{1};
-	b = V{m}{2};
-	a = a(isfinite(a));
-	b = b(isfinite(b));
-	Pm(m) = TransferLearning.BehaviorSessions.iRanksumSafe(a, b);
-	fprintf('%-14s Undelayed %.3f ± %.3f (n=%d) | Delayed %.3f ± %.3f (n=%d) | ranksum p = %.4g %s\n', ...
-		metricTag(m), mean(a), iSEM(a), numel(a), mean(b), iSEM(b), numel(b), Pm(m), ...
-		TransferLearning.Style.FormatPValueText(Pm(m)));
-end
 %% 
 
 barScale = 2;
@@ -116,59 +103,23 @@ fb.Units = 'centimeters';
 fb.Position(3:4) = [barWcm barHcm] * barScale;
 Layout = tiledlayout(fb, 2, 1, TileSpacing="tight", Padding="tight");
 axT = nexttile(Layout, 1);
-[TopPLine, TopPText] = iBarPair(axT, V{1}{1}, V{1}{2}, barFill, lineColor, barLabel, Pm(1), metricYlab(1));
-axT.XTickLabel = [];
+[TopComparison, TopCaps] = TransferLearning.Style.PlotBehaviorBarPair(axT, V{1}, barFill, {}, metricYlab(1), lineColor);
 axB = nexttile(Layout, 2);
-[BottomPLine, BottomPText] = iBarPair(axB, V{2}{1}, V{2}{2}, barFill, lineColor, barLabel, Pm(2), metricYlab(2));
+[BottomComparison, BottomCaps] = TransferLearning.Style.PlotBehaviorBarPair(axB, V{2}, barFill, barLabel, metricYlab(2), lineColor);
+set(findall(axB, 'Type', 'bar'), BaseValue=0, ShowBaseLine='on');
+Pm = [TopComparison.PValue, BottomComparison.PValue];
 title(Layout,'💡');
 TransferLearning.ApplyStandardExportStyle(fb, barScale);
-MATLAB.Graphics.PLineRetune(TopPLine, TopPText);
-MATLAB.Graphics.PLineRetune(BottomPLine, BottomPText);
+drawnow;
+MATLAB.Graphics.PLineRetune(TopComparison.PLine, TopComparison.PText);
+MATLAB.Graphics.PLineRetune(BottomComparison.PLine, BottomComparison.PText);
+TopCaps();
+BottomCaps();
 svgPath = TransferLearning.StandardFigureSvgPath('English_FigS1D_DelayedVsUndelayed_MetricBars_BlocksTo50AndSlope.svg');
 print(fb, svgPath, '-dsvg');
 fprintf('Wrote: %s\n', svgPath);
 
 %% ================= 局部函数 =================
-function [PLine, PText] = iBarPair(ax, va, vb, fills, edgeCol, grpLabels, pVal, ylab)
-hold(ax, 'on');
-y = [mean(va), mean(vb)];
-e = [iSEM(va), iSEM(vb)];
-bar(ax, 1, y(1), 0.5, 'FaceColor', fills(1, :), 'EdgeColor', 'none', 'LineWidth', 0.5);
-h2 = bar(ax, 2, y(2), 0.5, 'FaceColor', fills(2, :), 'EdgeColor', edgeCol, 'LineWidth', 1);
-try
-	h2.LineStyle = '--';
-catch
-end
-setappdata(ax, 'BarPairData', struct('y', y, 'e', e, 'cols', [edgeCol; edgeCol]));
-ax.XTick = 1:2;
-ax.XTickLabel = cellstr(grpLabels);
-ax.FontSize = 6;
-ax.LineWidth = 0.5;
-ylabel(ax, ylab);
-iDrawErrorBars(ax, y, e, [edgeCol; edgeCol], 0.16);
-EB = errorbar(ax, 1:2, y, [0 0], e, 'LineStyle', 'none', 'Color', 'none', 'CapSize', 0.01);
-D = table(repmat(EB, 1, 1), repmat(EB, 1, 1), 1, 2, ...
-	TransferLearning.Style.FormatPValueText(pVal), ...
-	'VariableNames', ["ObjectA", "ObjectB", "IndexA", "IndexB", "Text"]);
-[PLine,PText]=MATLAB.Graphics.PLine(D);
-PLine.Tag="PLine";
-PText.Tag="PText";
-box(ax, 'off');
-end
-
-function iDrawErrorBars(ax, y, e, cols, capHalf, lw)
-if nargin < 6
-	lw = 1;
-end
-for k = 1:2
-	yTopBar = y(k) + e(k);
-	plot(ax, [k k k], [y(k) yTopBar yTopBar], '-', 'Color', cols(k, :), ...
-		'LineWidth', lw, 'Tag', 'barWhisker');
-	plot(ax, [k - capHalf, k, k + capHalf], [yTopBar yTopBar yTopBar], '-', ...
-		'Color', cols(k, :), 'LineWidth', lw, 'Tag', 'barCap');
-end
-end
-
 function half = iBlocksToHalf(x, y)
 x = double(x(:));
 y = double(y(:));

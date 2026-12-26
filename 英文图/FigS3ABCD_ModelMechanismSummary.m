@@ -163,10 +163,6 @@ unitTable = Data.UnitTable;
 fig = figure('Color', 'w', 'Name', 'English FigS3ABCD model mechanism summary');
 fig.Units = 'centimeters';
 fig.Position(3:4) = [5, 22.2];
-fig.PaperUnits = 'centimeters';
-fig.PaperPositionMode = 'manual';
-fig.PaperPosition = [0, 0, 5, 22.2];
-fig.PaperSize = [5, 22.2];
 
 layout = tiledlayout(fig, 4, 1, 'TileSpacing', 'tight', 'Padding', 'tight');
 
@@ -229,7 +225,7 @@ axes(ax);
 MATLAB.Graphics.MultiShadowedLines(yCells, semCells, X=xCells, EdgeColors=palette);
 for conditionIndex = 1:numel(yCells)
 	line(ax, xCells{conditionIndex}, yCells{conditionIndex}, ...
-		'LineStyle', 'none', 'Marker', 'o', 'MarkerFaceColor', 'none', ...
+		'LineStyle', 'none', 'Marker', '.', 'MarkerFaceColor', 'none', ...
 		'MarkerEdgeColor', palette(conditionIndex, :), 'MarkerSize', 3, 'HandleVisibility', 'off');
 end
 iStyleLineTile(ax, titleText, yLabelText, showXLabel, xLimitMax, yLimitMax);

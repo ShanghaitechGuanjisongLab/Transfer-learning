@@ -159,7 +159,7 @@ We tested group differences in block hit rates using linear mixed-effects models
 
 For Fig. 5E, we carried each mouse’s highest observed light–water hit rate forward after its last recorded block only when plotting the group curve. The model used only observed mouse–block hit rates. For Fig. 5E–H, we calculated the standard error of the mean (SEM) by dividing the standard deviation across contributing mice (computed with divisor n) by the square root of n.
 
-For Fig. 5F, we retained all finite learning-speed estimates and used a two-sided Wilcoxon rank-sum test because the distribution was strongly right-skewed. For Fig. 5C and the bottom panel of Fig. 5F, we compared the mean number of blocks to a 50% hit rate using two-sided independent-samples t-tests assuming equal variances.
+For Fig. 5F, we retained all finite learning-speed estimates and used a two-sided Wilcoxon rank-sum test because the distribution was strongly right-skewed. For Fig. 5C and the bottom panel of Fig. 5F, we compared the mean number of blocks to a 50% hit rate using two-sided independent-samples t-tests assuming equal variances. We used the same tests for first-block hit rate (Supplementary Fig. 1C, inset, and 1F), blocks to a 50% hit rate (Supplementary Fig. 1D, F) and learning speed (Supplementary Fig. 1D).
 
 ## Neural responses and decoding
 
