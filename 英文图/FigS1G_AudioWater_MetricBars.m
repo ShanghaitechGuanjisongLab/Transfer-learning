@@ -1,11 +1,11 @@
-% FigS1F：Undelayed光→声声水Naive/Transfer首block和Blocks to 50%柱图。
+% FigS1G：Undelayed光→声声水Naive/Transfer首block和Blocks to 50%柱图。
 % Naive来自AudioLightBaseline和ALPureBehavior的Naive→Learned声水阶段；
 % Transfer来自LightAudioBaseline和LAPureBehavior的Transfer→Final声水阶段。
 % 仅使用AudioWater回合；每个Mouse×DateTime先计算命中率，再计算逐鼠指标。
 % 两项指标均采用双侧独立样本 t 检验。
 %
 % 输出（SVG）：
-%   English_FigS1F_AudioWater_MetricBars_FirstBlockAndBlocksTo50.svg
+%   English_FigS1G_AudioWater_MetricBars_FirstBlockAndBlocksTo50.svg
 
 thisDir = fileparts(mfilename('fullpath'));
 if ~exist('UniExp.DataSet', 'class') || isempty(which('TransferLearning.DelayComparison.LightSessionTable'))
@@ -21,7 +21,7 @@ sessionParts = {
 	iAudioSessions(TransferLearning.LAPureBehavior(), "LAPureBehavior", "Transfer", "Final", "Transfer", false)
 };
 allSessions = vertcat(sessionParts{:});
-if isempty(allSessions), error('FigS1F:EmptyData', '没有有效的声水学习会话。'); end
+if isempty(allSessions), error('FigS1G:EmptyData', '没有有效的声水学习会话。'); end
 allSessions = TransferLearning.DelayComparison.AddBlockIndex(allSessions);
 % Audio-water Transfer is a separate experiment from the 12 h light-water cohort.
 groupColor = [TransferLearning.ColorNaiveAudio; TransferLearning.ColorSpare(1, :)] / 255;
@@ -57,27 +57,28 @@ metricYlab = ["First block hit rate", "Blocks to 50%"];
 barScale = 2;
 barWcm = 2.0;
 barHcm = 3.75;
-fb = figure('Color', 'w', 'Name', 'FigS1F AudioWater metric bars first block over blocks to 50');
+fb = figure('Color', 'w', 'Name', 'FigS1G AudioWater metric bars first block over blocks to 50');
 fb.Units = 'centimeters';
 fb.Position(3:4) = [barWcm barHcm] * barScale;
 Layout = tiledlayout(fb, 2, 1, TileSpacing="tight", Padding="tight");
 axT = nexttile(Layout, 1);
 [TopComparison, TopCaps] = TransferLearning.Style.PlotBehaviorBarPair(axT, V{1}, groupColor, {}, metricYlab(1));
+Ax=gca;
+Ax.YTick(yticks>1.1)=[];
 axB = nexttile(Layout, 2);
 [BottomComparison, BottomCaps] = TransferLearning.Style.PlotBehaviorBarPair(axB, V{2}, groupColor, cohorts, metricYlab(2));
 Pm = [TopComparison.PValue, BottomComparison.PValue];
-title(Layout,'🔊');
+title(Layout,'🔊💧');
 TransferLearning.ApplyStandardExportStyle(fb, barScale);
-drawnow;
 MATLAB.Graphics.PLineRetune(TopComparison.PLine, TopComparison.PText);
 MATLAB.Graphics.PLineRetune(BottomComparison.PLine, BottomComparison.PText);
 TopCaps();
 BottomCaps();
-svgPath = TransferLearning.StandardFigureSvgPath('English_FigS1F_AudioWater_MetricBars_FirstBlockAndBlocksTo50.svg');
+svgPath = TransferLearning.StandardFigureSvgPath('English_FigS1G_AudioWater_MetricBars_FirstBlockAndBlocksTo50.svg');
 print(fb, svgPath, '-dsvg');
 fprintf('Wrote: %s\n', svgPath);
 
-assignin('base', 'FigS1F_AudioWaterData', struct('Sessions', allSessions, 'V', {V}, 'P', Pm, 'PerMouse', perMouse));
+assignin('base', 'FigS1G_AudioWaterData', struct('Sessions', allSessions, 'V', {V}, 'P', Pm, 'PerMouse', perMouse));
 
 %% ================= 局部函数 =================
 function sessions = iAudioSessions(DS, source, startPhase, endPhase, group, imagingCohort)

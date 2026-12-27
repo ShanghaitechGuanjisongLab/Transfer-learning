@@ -33,7 +33,7 @@ PFirstSeven = TransferLearning.Style.TwoWayAnovaGroupPValue(AnovaData(AnovaData.
 FitSets = {SigmoidStats.FitA, SigmoidStats.FitB};
 FitX = linspace(0, BlockCount+1, 200)';
 Figure = figure(Color='w', Units='centimeters');
-Figure.Position(3:4) = [8 8];
+Figure.Position(3:4) = [7 8];
 Ax = gca;
 hold(Ax, 'on');
 LegendLines = gobjects(2, 1);
@@ -57,4 +57,5 @@ box(Ax, 'off');
 legend(Ax, LegendLines, GroupNames, Location='southeast', Box='off');
 Stats = struct('Mean', Mean, 'SEM', Sem, 'Sigmoid', SigmoidStats, 'GroupPFirstSeven', PFirstSeven, 'GroupPAll', PAll, 'PerformanceA', PerformanceA, 'PerformanceB', PerformanceB);
 fprintf('模型曲线%s/%s：前七block组效应p=%.9g，完整曲线p=%.9g。\n', GroupNames(1), GroupNames(2), PFirstSeven, PAll);
+Ax.YTick(yticks>1.1)=[];
 end

@@ -33,6 +33,7 @@ Fig.Position(3:4) = [5,4];
 Layout = tiledlayout(Fig, 1,2, TileSpacing='tight', Padding='tight'); 
 Axes(1)=nexttile(Layout, 1);
 [LeftRetune,Left] = PlotComparison(Axes(1), array2table(PairedValues, VariableNames=TestLabels(1:2)), [1 2], TestColors(1:2, :));
+Axes(1).YTick(yticks>1.1)=[];
 Axes(2)=nexttile(Layout, 2);
 [RightRetune,Right] = PlotComparison(Axes(2), array2table(IndependentValues, RowNames=TestLabels(2:3)), cat(3, [1 2], [1 1]), TestColors(2:3, :));
 ylabel(Layout, 'ΔP(cued), ±1 s');

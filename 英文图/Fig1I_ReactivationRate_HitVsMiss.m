@@ -36,9 +36,8 @@ nCells = sum(learnedActiveCells(mask), 'omitnan');
 f = figure('Color','w', 'Name','English Fig1I Reactivation Hit vs Miss');
 f.Units = 'centimeters';
 f.Position(3:4) = [4,6];   % 30 × 40 mm（与 Fig1J/1K 一致）
-f.PaperUnits = 'centimeters';
-ax = gca;   % 显式取当前轴（旧版依赖工作区残留的 ax，单独运行会报错）
 hold on;
+ax = gca;   % 显式取当前轴（旧版依赖工作区残留的 ax，单独运行会报错）
 
 p = NaN;
 if nnz(mask) >= 4
@@ -48,14 +47,11 @@ end
 Y = [hit(mask), miss(mask)];
 hitColor = TransferLearning.ColorHit / 255;
 missColor = TransferLearning.ColorMiss / 255;
-% 灰色配对连线；Line无CData，Hit/Miss逐点颜色由scatter单独设置。
-pairLines = plot(ax, [1 2], Y', '-', 'LineWidth', 1, 'Color', [0.55 0.55 0.55]);
-for pairLine = pairLines(:)'
-	setappdata(pairLine, 'TransferLearningPreserveLineWidth', true);
-end
-PointHandle = scatter(ax, [ones(size(Y, 1), 1); 2 * ones(size(Y, 1), 1)], Y(:), 40, ...
-	[repmat(hitColor, size(Y, 1), 1); repmat(missColor, size(Y, 1), 1)], 'o', 'filled', ...
-	'MarkerEdgeColor', 'none', 'HandleVisibility', 'off');
+PairX = repmat([1; 2; NaN], 1, size(Y, 1));
+PairY = [Y, nan(size(Y, 1), 1)].';
+PairPatch = patch(ax, PairX(:), PairY(:), NaN, FaceColor='none', EdgeColor=TransferLearning.ColorPairLine, LineWidth=TransferLearning.ThinLine, Marker='.', MarkerSize=TransferLearning.OtherScatterSize*2, MarkerEdgeColor='flat', MarkerFaceColor='flat', HandleVisibility='off');
+PairPatch.FaceVertexCData = repmat([hitColor; missColor; TransferLearning.ColorPairLine], size(Y, 1), 1);
+setappdata(PairPatch, 'TransferLearningPreserveLineWidth', true);
 % 轴样式：L 形、朝外刻度、无上/右框（与 Fig1K 一致）
 box off;
 ylabel(ax, 'Reactivation');
@@ -64,8 +60,8 @@ ttl = title( '💡💧Transfer');
 % p-value line with asterisk (paired signrank) via MATLAB.Graphics.PLine
 if isfinite(p)
 	pText = TransferLearning.Style.FormatPValueText(p);
-	Descriptors = table(PointHandle, 0, 0, pText, 0, ...
-		'VariableNames', {'ObjectA','IndexA','IndexB','Text','ExtraOffset'});
+	[~, PeakIndices] = max(PairY, [], 2, 'linear');
+	Descriptors = table(PairPatch, PeakIndices(1), PeakIndices(2), pText, 0, VariableNames={'ObjectA','IndexA','IndexB','Text','ExtraOffset'});
 	[pLines, pTexts] = MATLAB.Graphics.PLine(Descriptors);
 	for pl = pLines(:)'
 		pl.LineWidth = 1;

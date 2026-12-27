@@ -1,5 +1,5 @@
 % FigS1C：延迟与无延迟声→光迁移的学习曲线及首block插图。
-% Undelayed使用ALPureBehavior纯行为队列；Delayed使用A2L_L_0928。
+% Undelayed合并ALPureBehavior和AudioLightBaseline；Delayed使用DelayedBehaviorTransfer队列。
 % 曲线为前6个block的跨鼠均值±SEM；组效应采用含小鼠随机截距的LMM。
 % 首块插图显示逐鼠命中率，采用双侧独立样本 t 检验。
 %
@@ -110,7 +110,7 @@ text(ax, (1 + maxBlock) / 2, yPLine + 0.01, ...
 
 lg = legend(ax, hl, cellstr(cohorts), 'Location', 'southeastoutside', 'NumColumns', 1);
 lg.Box = 'off';
-title('💡');
+title('💡💧');
 TransferLearning.ApplyStandardExportStyle(f, figScale);
 set(findall(f, 'Type', 'line', '-regexp', 'Tag', '^errBar'), 'LineWidth', 0.5 * figScale);
 svgPath = TransferLearning.StandardFigureSvgPath('English_FigS1C_DelayedVsUndelayed_LightWaterLearningCurve.svg');
@@ -124,7 +124,7 @@ insetScale = 2;
 insetWcm = 2;
 insetHcm = 2;
 %% 
-fIn = figure('Color', 'none', 'Name', 'FigS1C first block inset');
+fIn = figure('Name', 'FigS1C first block inset');
 fIn.Units = 'centimeters';
 fIn.Position(3:4) = [insetWcm insetHcm] * insetScale;
 axIn = gca;
@@ -132,7 +132,6 @@ axIn = gca;
 pFirst = FirstComparison.PValue;
 axIn.Color = 'none';
 TransferLearning.ApplyStandardExportStyle(fIn, insetScale);
-drawnow;
 MATLAB.Graphics.PLineRetune(FirstComparison.PLine, FirstComparison.PText);
 FirstCaps();
 svgPath = TransferLearning.StandardFigureSvgPath('English_FigS1C_DelayedVsUndelayed_FirstBlock_Inset.svg');

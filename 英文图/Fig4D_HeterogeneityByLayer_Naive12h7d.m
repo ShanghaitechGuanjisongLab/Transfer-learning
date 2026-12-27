@@ -2,8 +2,8 @@
 % 样式参考 Fig5H，使用上下两个二维分组表比较 Naive 与 Transfer、Naive 与 Gap 7d。
 % 使用达标前的光水成像会话计算逐鼠逐层 RH，仅剩一个会话的鼠也纳入。
 %
-% 每个二维表的行是层，列是两个队列；每个 tile 显示逐鼠散点、均值柱和误差棒。
-% Each panel uses a full two-way ANOVA (layer x cohort) and Tukey-Kramer comparisons.
+% 每个二维表的行是层，列是两个队列；每格按鼠号对齐，每个 tile 显示逐鼠散点、均值柱和误差棒。
+% Each panel uses a linear mixed-effects model with a random intercept for mouse and single-step max-T comparisons.
 % Colors are semantic constants ColorNaiveLight/Color12h/Color7d (RGB 0-255, scaled to [0,1]).
 %
 % Output: English_Fig4D_HeterogeneityByLayer_Naive12h7d.svg
@@ -47,16 +47,6 @@ for iL = 1:numel(layers)
 	end
 end
 
-% 二维表每行对应一个层，每列对应一个队列，每格存储逐鼠 RH 向量。
-dataCell = cell(numel(layers), numel(cohorts));
-for iL = 1:numel(layers)
-	for iG = 1:numel(cohorts)
-		dataCell{iL, iG} = H.SD(H.Layer == layers(iL) & H.Group == cohorts(iG));
-	end
-end
-dataTable = cell2table(dataCell, 'VariableNames', cellstr(cohorts), 'RowNames', cellstr(layers));
-dataTable.Properties.DimensionNames = {'Layer', 'Cohort'};
-
 colors = [TransferLearning.ColorNaiveLight; TransferLearning.Color12h; TransferLearning.Color7d] / 255;
 
 fprintf('=== Response heterogeneity by layer: Naive / 12 h / 7 d ===\n');
@@ -75,60 +65,36 @@ layout = tiledlayout(f, 2, 1, 'TileSpacing', 'tight', 'Padding', 'tight');
 plotPairs = [1, 2; 1, 3];
 displayLabels = ["Naive", "Transfer", "Gap 7d"];
 axAll = gobjects(size(plotPairs, 1), 1);
-barsByTile = cell(size(axAll));
-errorsByTile = cell(size(axAll));
 comparisonsByTile = cell(size(axAll));
-dataByTile = cell(size(axAll));
+retuneByTile = cell(size(axAll));
 
 for iTile = 1:size(plotPairs, 1)
 	pair = plotPairs(iTile, :);
 	pairKeys = cohorts(pair);
 	pairColors = colors(pair, :);
-	pairData = dataCell(:, pair);
-	pairTable = dataTable(:, cellstr(pairKeys));
-	groupPair = table([layers(:), layers(:)], repmat(pairKeys, numel(layers), 1), ...
-		'VariableNames', pairTable.Properties.DimensionNames);
-	compareGroup = table(groupPair, 'VariableNames', {'GroupPair'});
-	colorTable = array2table(pairColors, 'VariableNames', {'R', 'G', 'B'}, 'RowNames', cellstr(pairKeys));
-	ax = nexttile(layout);
-	hold(ax, 'on');
-	[~, optional, barHandles, errorBars] = UniExp.BarScatterCompare(pairTable, compareGroup, ...
-		colorTable, ax, UniExp.Flags.IndividualErrorbars, AsteriskThreshold=0.05);
-	TransferLearning.Style.SetBarPValues(optional);
-	legendHandle = optional.Legend;
-	legendHandle.AutoUpdate = 'off';
-	legendHandle.String = cellstr(displayLabels(pair));
-	legendHandle.Location = 'eastoutside';
-	legendHandle.Box = 'off';
-	for iBar = 1:numel(barHandles)
-		barHandles(iBar).LineStyle = 'none';
-		barHandles(iBar).FaceColor = pairColors(iBar, :);
-		barHandles(iBar).BaseLine.Visible = 'off';
-		centers = barHandles(iBar).XEndPoints;
-		barWidth = barHandles(iBar).BarWidth * barHandles(iBar).GroupWidth / numel(barHandles);
+	pairData = cell(1, 2);
+	pairIDs = cell(1, 2);
+	for iGroup = 1:2
+		subset = H(H.Group == pairKeys(iGroup), :);
+		mice = unique(string(subset.Mouse), 'stable');
+		matrix = nan(numel(layers), numel(mice));
 		for iLayer = 1:numel(layers)
-			values = pairData{iLayer, iBar};
-			jitter = barWidth * 0.22 * linspace(-1, 1, numel(values));
-			scatter(ax, centers(iLayer) + jitter(:), values, 12, 'o', ...
-				'MarkerFaceColor', 'w', 'MarkerEdgeColor', 0.65 * pairColors(iBar, :), ...
-				'LineWidth', 0.5, 'HandleVisibility', 'off');
-			errorBar = errorBars.Object(iLayer + (iBar - 1) * numel(layers));
-			errorBar.Color = pairColors(iBar, :);
+			layerRows = find(subset.Layer == layers(iLayer));
+			[found, location] = ismember(mice, string(subset.Mouse(layerRows)));
+			matrix(iLayer, found) = subset.SD(layerRows(location(found)));
 		end
+		pairData{iGroup} = matrix;
+		pairIDs{iGroup} = mice;
 	end
+	pairTable = table(pairData{:}, VariableNames=pairKeys, RowNames=layers, DimensionNames={'平行','对照'});
+	[pairP, pairRaw] = TransferLearning.CompareDivergenceByLayer(pairTable, pairIDs);
+	ax = nexttile(layout);
+	[comparisonsByTile{iTile}, retuneByTile{iTile}] = TransferLearning.PlotDivergenceBarsByLayer(ax, pairTable, pairColors, displayLabels(pair), layers, pairP);
 	if iTile == 1
 		xticklabels(ax, {});
-	else
-		xticklabels(ax, layers);
 	end
-	box(ax, 'off');
-	grid(ax, 'off');
 	axAll(iTile) = ax;
-	barsByTile{iTile} = barHandles;
-	errorsByTile{iTile} = errorBars.Object;
-	comparisonsByTile{iTile} = optional.MultiCompare;
-	dataByTile{iTile} = pairData;
-	disp(optional.MultiCompare(:, {'Layer', 'Cohort', 'PValue'}));
+	disp(table(layers(:), pairRaw(:), pairP(:), VariableNames={'Layer','RawP','AdjustedP'}));
 end
 
 ylabel(layout, 'Response heterogeneity');
@@ -137,21 +103,9 @@ TransferLearning.ApplyStandardExportStyle(f, 2);
 MATLAB.Graphics.UnifyAxesLims(axAll, @xlim, @ylim);
 drawnow;
 for iTile = 1:numel(axAll)
-	ax = axAll(iTile);
-	axisUnits = ax.Units;
-	ax.Units = 'points';
-	axisWidth = ax.Position(3);
-	ax.Units = axisUnits;
-	barHandles = barsByTile{iTile};
-	capSize = axisWidth * barHandles(1).BarWidth * barHandles(1).GroupWidth / ...
-		(2 * diff(xlim(ax)) * numel(barHandles));
-	set(errorsByTile{iTile}, 'CapSize', capSize);
 	comparisons = comparisonsByTile{iTile};
 	MATLAB.Graphics.PLineRetune(comparisons.PLine, comparisons.PText);
-	set(comparisons.PLine, 'LineWidth', 1, 'Tag', 'PLine');
-	set(comparisons.PText, 'Tag', 'PText');
-	iMovePValueAnnotationsUp(ax, comparisons, dataByTile{iTile}, layers);
-	ax.YLimMode = 'auto';
+	retuneByTile{iTile}();
 end
 MATLAB.Graphics.UnifyAxesLims(axAll, @ylim);
 svgPath = TransferLearning.StandardFigureSvgPath('English_Fig4D_HeterogeneityByLayer_Naive12h7d.svg');
@@ -162,28 +116,4 @@ fprintf('Wrote: %s\n', svgPath);
 function T = iCohortRH(DataSet, Sessions, Cohort)
 T = TransferLearning.Metrics.ResponseHeterogeneity(DataSet, Sessions, "LightWater", MinCells=1);
 T.Group = repmat(Cohort, height(T), 1);
-end
-
-function iMovePValueAnnotationsUp(ax, comparisons, pairData, layerLabels)
-if ~istable(comparisons) || ~all(ismember({'Layer', 'PLine', 'PText'}, comparisons.Properties.VariableNames))
-	return;
-end
-yRange = diff(ax.YLim);
-for iComparison = 1:height(comparisons)
-	pLine = comparisons.PLine(iComparison);
-	pText = comparisons.PText(iComparison);
-	if ~isgraphics(pLine) || ~isgraphics(pText), continue; end
-	layerName = string(comparisons.Layer(iComparison, 1));
-	iLayer = find(layerLabels == layerName, 1);
-	if isempty(iLayer), continue; end
-	values = [pairData{iLayer, 1}(:); pairData{iLayer, 2}(:)];
-	maxValue = max(values, [], 'omitnan');
-	currentY = mean(double(pLine.YData(:)), 'omitnan');
-	targetY = maxValue + 0.08 * yRange;
-	delta = max(0.06 * yRange, targetY - currentY);
-	pLine.YData = pLine.YData + delta;
-	textPosition = pText.Position;
-	textPosition(2) = textPosition(2) + delta;
-	pText.Position = textPosition;
-end
 end

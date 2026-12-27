@@ -1,11 +1,11 @@
-% FigS1E：Undelayed光→声声水Naive/Transfer学习曲线。
+% FigS1F：Undelayed光→声声水Naive/Transfer学习曲线。
 % Naive来自AudioLightBaseline和ALPureBehavior的Naive→Learned声水阶段；
 % Transfer来自LightAudioBaseline和LAPureBehavior的Transfer→Final声水阶段。
 % 仅使用AudioWater回合；每个Mouse×DateTime先计算命中率，再跨鼠汇总。
 % 显示前7个block的跨鼠均值±SEM；组效应采用含小鼠随机截距的LMM。
 %
 % 输出（SVG）：
-%   English_FigS1E_AudioWater_NaiveVsTransfer_LearningCurve.svg
+%   English_FigS1F_AudioWater_NaiveVsTransfer_LearningCurve.svg
 
 thisDir = fileparts(mfilename('fullpath'));
 if ~exist('UniExp.DataSet', 'class')
@@ -21,7 +21,7 @@ sessionParts = {
 	iAudioSessions(TransferLearning.LAPureBehavior(), "LAPureBehavior", "Transfer", "Final", "Transfer", false)
 };
 allSessions = vertcat(sessionParts{:});
-if isempty(allSessions), error('FigS1E:EmptyData', '没有有效的声水学习会话。'); end
+if isempty(allSessions), error('FigS1F:EmptyData', '没有有效的声水学习会话。'); end
 allSessions = TransferLearning.DelayComparison.AddBlockIndex(allSessions);
 % Audio-water Transfer is a separate experiment from the 12 h light-water cohort.
 groupColor = [TransferLearning.ColorNaiveAudio; TransferLearning.ColorSpare(1, :)] / 255;
@@ -63,19 +63,16 @@ fprintf('LMM Group p：block 1-%d = %.4g；全部 block = %.4g\n', maxBlock, pGr
 figScale = 2;
 figWmm = 35;
 figHmm = 40;
-f = figure('Color', 'w', 'Name', 'FigS1E AudioWater learning curve (blocks 1-7)');
+f = figure('Color', 'w', 'Name', 'FigS1F AudioWater learning curve (blocks 1-7)');
 f.Units = 'centimeters';
 f.Position(3:4) = [figWmm, figHmm] / 10 * figScale;
 hold on;
 ax=gca;
 
-markerSize = 6;
 hPt = gobjects(2, 1);
 for k = 1:2
-	plot(ax, X{k}, MU{k}, '-', 'Color', groupColor(k, :), 'LineWidth', 1, 'Tag', 'connLine');
+	hPt(k) = plot(ax, X{k}, MU{k}, '-', Color=groupColor(k, :), LineWidth=1, Tag='connLine', Marker='.', MarkerSize=TransferLearning.OtherScatterSize*figScale, MarkerFaceColor=groupColor(k, :), MarkerEdgeColor='none', DisplayName=cohorts(k));
 	iErrorBarCurve(ax, X{k}, MU{k}, SEM{k}, groupColor(k, :), figWmm);
-	hPt(k) = plot(ax, X{k}, MU{k}, 'o', 'LineStyle', 'none', 'Tag', 'dataPt', ...
-		'MarkerSize', markerSize, 'MarkerFaceColor', groupColor(k, :), 'MarkerEdgeColor', 'none');
 end
 
 xlabel(ax, 'Block');
@@ -96,13 +93,13 @@ end
 
 lg = legend(ax, hPt, cellstr(cohorts), 'Location', 'southeast', 'NumColumns', 1);
 lg.Box = 'off';
-title('🔊');
+title('🔊💧');
 TransferLearning.ApplyStandardExportStyle(f, figScale);
 set(findall(f, 'Type', 'line', '-regexp', 'Tag', '^errBar'), 'LineWidth', 0.5 * figScale);
 ax.YLim(1)=0;
 ax.XTick(ax.XTick<1)=[];
 ax.YTick(ax.YTick>1.1)=[];
-svgPath = TransferLearning.StandardFigureSvgPath('English_FigS1E_AudioWater_NaiveVsTransfer_LearningCurve.svg');
+svgPath = TransferLearning.StandardFigureSvgPath('English_FigS1F_AudioWater_NaiveVsTransfer_LearningCurve.svg');
 print(f, svgPath, '-dsvg');
 
 %% ================= 局部函数 =================
