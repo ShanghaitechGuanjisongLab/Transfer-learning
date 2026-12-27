@@ -63,7 +63,7 @@ axTop = nexttile(layout, 1);
 [TopComparison, TopCaps] = iBarPair(axTop, V{3}, pairCols, gLabel, 'Learning speed', SlopeP);
 axBot = nexttile(layout, 2);
 [BottomComparison, BottomCaps] = iBarPair(axBot, V{2}, pairCols, gLabel, 'Blocks to 50%');
-fprintf('学习速度：秩和 p=%.9g；达到 50%% 的块数：独立样本 t 检验 p=%.9g。\n', TopComparison.PValue, BottomComparison.PValue);
+fprintf('学习速度：秩和 p=%.9g；达到 50%% 的块数：独立样本 t 检验 p=%.9g。\n', SlopeP, BottomComparison.PValue);
 %两组名只在下面那张图出现，上面那张去掉 x 轴刻度标签
 axTop.XTickLabel = [];
 TransferLearning.ApplyStandardExportStyle(f, figScale);
@@ -91,7 +91,6 @@ box(ax, 'off');
 legend(ax, 'off');
 Comparisons = Optional.CompareGroups;
 if nargin == 6
-	Comparisons.PValue = ManualP;
 	Comparisons.PText.String = TransferLearning.Style.FormatPValueText(ManualP);
 end
 end

@@ -101,7 +101,6 @@ ylabel(layout, 'Response heterogeneity');
 title(layout, '💡💧');
 TransferLearning.ApplyStandardExportStyle(f, 2);
 MATLAB.Graphics.UnifyAxesLims(axAll, @xlim, @ylim);
-drawnow;
 for iTile = 1:numel(axAll)
 	comparisons = comparisonsByTile{iTile};
 	MATLAB.Graphics.PLineRetune(comparisons.PLine, comparisons.PText);

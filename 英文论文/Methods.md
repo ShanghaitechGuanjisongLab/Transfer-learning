@@ -159,9 +159,9 @@ We tested group differences in block hit rates using linear mixed-effects models
 
 For Fig. 5E, we carried each mouse’s highest observed light–water hit rate forward after its last recorded block only when plotting the group curve. The model used only observed mouse–block hit rates. For Fig. 5E–H, we calculated the standard error of the mean (SEM) by dividing the standard deviation across contributing mice (computed with divisor n) by the square root of n.
 
-For Fig. 5F, we retained all finite learning-speed estimates and used a two-sided Wilcoxon rank-sum test because the distribution was strongly right-skewed. For Fig. 5C and the bottom panel of Fig. 5F, we compared the mean number of blocks to a 50% hit rate using two-sided independent-samples t-tests assuming equal variances. We used the same tests for first-block hit rate (Supplementary Fig. 1C and 1E insets, and 1G), blocks to a 50% hit rate (Supplementary Fig. 1D, G) and learning speed (Supplementary Fig. 1D).
+When nearly all misses precede the first hit, unpenalized logistic regression can yield very large positive slope estimates even after cases of complete separation are excluded. The resulting long right tail and marked departure from normality make normality-based inference unreliable in small samples. We therefore compared learning speeds between groups using two-sided Wilcoxon rank-sum tests (Figs. 1C and 5F; Supplementary Fig. 1D). We did not adjust the three pairwise learning-speed comparisons in Fig. 1C for multiple testing. For Fig. 5F, we retained all finite slope estimates.
 
-For Fig. 1C, we analyzed first-block hit rate by one-way ANOVA with Tukey–Kramer adjustment for all three pairwise cohort comparisons. We compared learning speeds using two-sided Wilcoxon rank-sum tests without adjustment for multiple comparisons.
+For Fig. 1C, we analyzed first-block hit rate by one-way ANOVA with Tukey–Kramer adjustment for all three pairwise cohort comparisons. We used two-sided independent-samples t-tests assuming equal variances to compare first-block hit rates (Supplementary Fig. 1C and 1E insets and 1G) and the number of blocks required to reach a 50% hit rate (Figs. 5C and 5F; Supplementary Fig. 1D and 1G).
 
 ## Neural responses and decoding
 

@@ -50,7 +50,6 @@ ax = gca;
 ylabel(ax, 'Divergence');
 
 TransferLearning.ApplyStandardExportStyle(f, 2);
-drawnow;
 MATLAB.Graphics.PLineRetune(Comparisons.PLine, Comparisons.PText);
 CapsizeRetune();
 svgPath = TransferLearning.StandardFigureSvgPath('English_Fig3H_DivergenceByLayer_12hVs7d.svg');

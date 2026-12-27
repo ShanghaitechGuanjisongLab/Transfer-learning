@@ -22,7 +22,7 @@ Stats = table();
 %%
 
 Figure = figure(Color='w', Name='English Fig1C', Units='centimeters');
-Figure.Position(3:4) = [10, 8];
+Figure.Position(3:4) = [10, 7.8];
 Layout = tiledlayout(Figure, 1, 2, TileSpacing='compact', Padding='compact');
 ComparisonsByTile = cell(1, numel(MetricNames));
 RetuneByTile = cell(1, numel(MetricNames));
@@ -51,7 +51,7 @@ for MetricIndex = 1:numel(MetricNames)
 		Stats = [Stats; table(MetricNames(MetricIndex), GroupLabels(Pair(1)), GroupLabels(Pair(2)), numel(DataCell{Pair(1)}), numel(DataCell{Pair(2)}), PValues(PairIndex), VariableNames={'Metric', 'GroupA', 'GroupB', 'NA', 'NB', 'PValue'})]; %#ok<AGROW>
 	end
 	for GroupIndex = 1:numel(GroupNames)
-		set(Bars(GroupIndex), FaceColor=Colors(GroupIndex,:), EdgeColor='none', BarWidth=0.5);
+		set(Bars(GroupIndex), FaceColor=Colors(GroupIndex,:), EdgeColor='none');
 		Bars(GroupIndex).BaseLine.Visible = 'off';
 		ErrorBars(GroupIndex).Color = Colors(GroupIndex,:);
 		set(ScatterHandles(GroupIndex), Marker='.', MarkerEdgeColor=Colors(GroupIndex,:));
@@ -68,7 +68,6 @@ for MetricIndex = 1:numel(MetricNames)
 	end
 end
 TransferLearning.ApplyStandardExportStyle(Figure, 2);
-drawnow;
 for MetricIndex = 1:numel(MetricNames)
 	Comparisons = ComparisonsByTile{MetricIndex};
 	MATLAB.Graphics.PLineRetune(Comparisons.PLine, Comparisons.PText);

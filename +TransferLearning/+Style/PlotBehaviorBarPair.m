@@ -7,7 +7,7 @@ ShowScatter = true;
 [Bars, Errors, RetuneCaps, Optional] = UniExp.BarScatterCompare2(Data, Ax, ShowScatter, CompareGroups=CompareGroups, ObjectIndependence=ObjectIndependence, PAnnotationRanges=Ranges);
 set(Optional.ScatterLines, Marker='.');
 for Index = 1:2
-	set(Bars(Index), FaceColor=Colors(Index,:), EdgeColor='none', BarWidth=0.5);
+	set(Bars(Index), FaceColor=Colors(Index,:), EdgeColor='none');
 	Bars(Index).BaseLine.Visible = 'off';
 	Errors(Index).Color = Colors(Index,:);
 end

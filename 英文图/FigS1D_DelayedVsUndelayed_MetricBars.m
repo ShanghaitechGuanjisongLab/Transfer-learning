@@ -2,7 +2,7 @@
 % Undelayed合并ALPureBehavior和AudioLightBaseline；Delayed使用DelayedBehaviorTransfer队列。
 % Blocks to 50%由每鼠会话级命中率计算。
 % sigmoid slope采用真正逐trial顺序的无惩罚拟合，排除多实验Stimulus block鼠和完全阶跃鼠。
-% 两项指标均采用双侧独立样本 t 检验。
+% Blocks to 50%采用双侧独立样本 t 检验；learning speed采用双侧秩和检验。
 %
 % 输出（SVG）：
 %   English_FigS1D_DelayedVsUndelayed_MetricBars_BlocksTo50AndSlope.svg
@@ -106,6 +106,9 @@ axT = nexttile(Layout, 1);
 [TopComparison, TopCaps] = TransferLearning.Style.PlotBehaviorBarPair(axT, V{1}, barFill, {}, metricYlab(1), lineColor);
 axB = nexttile(Layout, 2);
 [BottomComparison, BottomCaps] = TransferLearning.Style.PlotBehaviorBarPair(axB, V{2}, barFill, barLabel, metricYlab(2), lineColor);
+SlopeP = TransferLearning.BehaviorSessions.iRanksumSafe(V{2}{1}, V{2}{2});
+BottomComparison.PText.String = TransferLearning.Style.FormatPValueText(SlopeP);
+fprintf('Blocks to 50%% 等方差独立样本 t 检验 p=%.7g；Learning speed 双侧秩和检验 p=%.7g。\n',TopComparison.PValue,SlopeP);
 set(findall(axB, 'Type', 'bar'), BaseValue=0, ShowBaseLine='on');
 Pm = [TopComparison.PValue, BottomComparison.PValue];
 title(Layout,'💡💧');

@@ -24,7 +24,6 @@ Optional.Legend.Box = 'off';
 xticks(Ax, 1:LayerCount);
 xticklabels(Ax, LayerLabels);
 box(Ax, 'off');
-grid(Ax, 'off');
 Comparisons = Optional.CompareGroups;
 if nargin == 6 && ~isempty(ManualP)
 	assert(~ismember('PValue', Comparisons.Properties.VariableNames) && numel(ManualP) == LayerCount && all(isfinite(ManualP(:))), '手动检验仅适用于每层一个有效 P 值的占位符。');
