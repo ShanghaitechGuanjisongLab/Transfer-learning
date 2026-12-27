@@ -71,7 +71,6 @@ Ax = gca;
 [Comparison, RetuneCaps] = TransferLearning.Style.PlotBehaviorBarPair(Ax, FirstValues, Colors, {}, 'First block hit rate');
 Ax.Color = 'none';
 TransferLearning.ApplyStandardExportStyle(Figure, InsetScale);
-drawnow;
 MATLAB.Graphics.PLineRetune(Comparison.PLine, Comparison.PText);
 RetuneCaps();
 end

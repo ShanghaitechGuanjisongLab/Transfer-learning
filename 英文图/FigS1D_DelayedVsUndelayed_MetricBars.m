@@ -113,7 +113,6 @@ set(findall(axB, 'Type', 'bar'), BaseValue=0, ShowBaseLine='on');
 Pm = [TopComparison.PValue, BottomComparison.PValue];
 title(Layout,'💡💧');
 TransferLearning.ApplyStandardExportStyle(fb, barScale);
-drawnow;
 MATLAB.Graphics.PLineRetune(TopComparison.PLine, TopComparison.PText);
 MATLAB.Graphics.PLineRetune(BottomComparison.PLine, BottomComparison.PText);
 TopCaps();
