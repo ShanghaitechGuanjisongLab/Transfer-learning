@@ -18,11 +18,14 @@ MetricTags = ["FirstBlockHitRate", "LearningSpeed"];
 MetricValues = {double(Summ.FirstPerf), double(Slope.Slope)};
 MetricGroups = {string(Summ.Group), string(Slope.Group)};
 PairIndices = [1, 2; 2, 3; 1, 3];
-Figures = gobjects(1, numel(MetricNames));
 Stats = table();
-SvgPaths = strings(1, numel(MetricNames));
 %%
 
+Figure = figure(Color='w', Name='English Fig1C', Units='centimeters');
+Figure.Position(3:4) = [10, 8];
+Layout = tiledlayout(Figure, 1, 2, TileSpacing='compact', Padding='compact');
+ComparisonsByTile = cell(1, numel(MetricNames));
+RetuneByTile = cell(1, numel(MetricNames));
 ShowScatter = true;
 ObjectIndependence = table([true; true; true], RowNames={'Bars','ErrorBars','ScatterLines'}, VariableNames={'Compare'});
 CompareGroups = table(PairIndices, VariableNames={'GroupPair'});
@@ -34,10 +37,7 @@ for MetricIndex = 1:numel(MetricNames)
 		DataCell{GroupIndex} = reshape(Values(isfinite(Values)), 1, []);
 	end
 
-	Figure = figure(Color='w', Name="English Fig1C " + MetricTags(MetricIndex), Units='centimeters');
-	Figure.Position(3:4) = [5, 8];
-	Figures(MetricIndex) = Figure;
-	Ax = gca;
+	Ax = nexttile(Layout, MetricIndex);
 	[Bars, ErrorBars, RetuneCaps, Optional] = UniExp.BarScatterCompare2(DataCell, Ax, ShowScatter, CompareGroups=CompareGroups, ObjectIndependence=ObjectIndependence, PAnnotationRanges=PAnnotationRanges);
 	ScatterHandles = Optional.ScatterLines(:);
 	Comparisons = Optional.CompareGroups;
@@ -61,13 +61,19 @@ for MetricIndex = 1:numel(MetricNames)
 	ylabel(Ax, MetricNames(MetricIndex));
 	box(Ax, 'off');
 	legend(Ax, 'off');
-	TransferLearning.ApplyStandardExportStyle(Figure, 2);
-	drawnow;
-	MATLAB.Graphics.PLineRetune(Comparisons.PLine, Comparisons.PText);
-	RetuneCaps();
+	ComparisonsByTile{MetricIndex} = Comparisons;
+	RetuneByTile{MetricIndex} = RetuneCaps;
 	if MetricTags(MetricIndex) == "FirstBlockHitRate"
-		Ax.YTick(Ax.YTick > 1.1) = [];
+		HitRateAx = Ax;
 	end
-	SvgPaths(MetricIndex) = TransferLearning.StandardFigureSvgPath("English_Fig1C_" + MetricTags(MetricIndex) + ".svg");
-	print(Figure, SvgPaths(MetricIndex), '-dsvg');
 end
+TransferLearning.ApplyStandardExportStyle(Figure, 2);
+drawnow;
+for MetricIndex = 1:numel(MetricNames)
+	Comparisons = ComparisonsByTile{MetricIndex};
+	MATLAB.Graphics.PLineRetune(Comparisons.PLine, Comparisons.PText);
+	RetuneByTile{MetricIndex}();
+end
+HitRateAx.YTick(HitRateAx.YTick > 1.1) = [];
+SvgPath = TransferLearning.StandardFigureSvgPath('English_Fig1C_FirstBlockHitRateAndLearningSpeed.svg');
+print(Figure, SvgPath, '-dsvg');
