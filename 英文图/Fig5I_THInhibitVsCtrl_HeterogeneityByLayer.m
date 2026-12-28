@@ -1,4 +1,4 @@
-% 英文图5H：TH 抑制组与 12 h 对照组的分层响应异质性比较。
+% 英文图5I：TH 抑制组与 12 h 对照组的分层响应异质性比较。
 %
 % AudioLightBaseline 和 THInhibit 沿用 4D 的光水会话纳入规则：首次满分前至少一块。
 % 逐细胞逐块取 cue 后 +1 s 的中位数，再跨块平均；每鼠每层至少一个绝对值不超过 1 的有效细胞。
@@ -8,7 +8,7 @@
 % 语义配色：12 h = Color12h，TH = ColorTH，RGB 原始值除以 255。
 %
 % 输出（SVG）：
-%   - English_Fig5H_THInhibitVsCtrl_HeterogeneityByLayer.svg
+%   - English_Fig5I_THInhibitVsCtrl_HeterogeneityByLayer.svg
 %
 % 执行要求：
 % - 保持脚本形式，不得改为函数。
@@ -32,7 +32,7 @@ else
 end
 [idx1s, ok1s] = iFindTimeIndex(xsSec, 1, 0.25);
 if ~ok1s
-	error('Fig5H:No1s', '无法找到接近 cue 后 1 s 的采样点。');
+		error('Fig5I:No1s', '无法找到接近 cue 后 1 s 的采样点。');
 end
 
 [sdCtrl23, sdCtrl5, ControlIDs] = iCohortData(CtrlDS, idx1s, "Transfer", "Final");
@@ -51,7 +51,7 @@ for iLayer = 1:2
 	vCtrl = vCtrl(isfinite(vCtrl));
 	vTH = vTH(isfinite(vTH));
 	if numel(vCtrl) < 2 || numel(vTH) < 2
-		error('Fig5H:InsufficientData', '%s 数据不足：12 h n=%d，TH n=%d。', ...
+		error('Fig5I:InsufficientData', '%s 数据不足：12 h n=%d，TH n=%d。', ...
 			layerLabels(iLayer), numel(vCtrl), numel(vTH));
 	end
 	dataCell{iLayer, 1} = vCtrl;
@@ -62,7 +62,7 @@ for iLayer = 1:2
 end
 
 %% ---------- 绘图：单面板，横轴为层，图例为组 ----------
-f = figure('Color', 'w', 'Name', 'English Fig5H TH inhibition response heterogeneity by layer');
+f = figure('Color', 'w', 'Name', 'English Fig5I TH inhibition response heterogeneity by layer');
 f.Units = 'centimeters';
 f.Position(3:4) = [5, 8];
 
@@ -81,7 +81,7 @@ drawnow;
 MATLAB.Graphics.PLineRetune(Comparisons.PLine, Comparisons.PText);
 CapsizeRetune();
 
-svgPath = TransferLearning.StandardFigureSvgPath('English_Fig5H_THInhibitVsCtrl_HeterogeneityByLayer.svg');
+svgPath = TransferLearning.StandardFigureSvgPath('English_Fig5I_THInhibitVsCtrl_HeterogeneityByLayer.svg');
 print(f, svgPath, '-dsvg');
 
 %% ========== 局部函数 ==========

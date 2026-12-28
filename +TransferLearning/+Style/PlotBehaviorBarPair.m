@@ -10,6 +10,7 @@ for Index = 1:2
 	set(Bars(Index), FaceColor=Colors(Index,:), EdgeColor='none');
 	Bars(Index).BaseLine.Visible = 'off';
 	Errors(Index).Color = Colors(Index,:);
+	set(Optional.ScatterLines(Index), Marker='.', MarkerEdgeColor=Colors(Index,:) / TransferLearning.BarColorDivide);
 end
 if nargin == 6
 	set(Bars(2), EdgeColor=DelayedEdge, LineStyle='--');

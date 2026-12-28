@@ -52,7 +52,7 @@ p = NaN;
 if nnz(mask) >= 4 && std(x(mask)) > 0 && std(y(mask)) > 0
 	[rho, p] = corr(x(mask), y(mask), 'type','Spearman');
 end
-fprintf('Spearman ρ = %.4f (n = %d)\n', rho, nnz(mask));
+fprintf('R = %.4f (n = %d)\n', rho, nnz(mask));
 
 colData = TransferLearning.Color12h / 255;
 colFit  = [0.62 0.62 0.62];      % 淡灰色拟合线
@@ -83,7 +83,7 @@ title(ax, 'Transfer', 'Color', colData);
 if isfinite(p) && isfinite(rho)
 	star = '';
 	if p < 0.05, star = ' *'; end
-	labelStr = {sprintf('\\rho = %.2f%s', rho, star), ...
+	labelStr = {sprintf('R = %.2f%s', rho, star), ...
 		char(TransferLearning.Style.FormatPValueText(p))};
 	text(ax, 0.04, 0.96, labelStr, 'Units', 'normalized', ...
 		'Color', [0.1 0.1 0.1], 'HorizontalAlignment', 'left', 'VerticalAlignment', 'top');

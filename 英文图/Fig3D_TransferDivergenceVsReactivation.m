@@ -53,11 +53,12 @@ ax = gca;
 xlabel(ax, 'Divergence');
 ylabel(ax, 'Reactivation');
 box(ax, 'off');
-iText(ax, 1, 1, iPLabel(p), 'Units', 'normalized', 'HorizontalAlignment', 'right', 'VerticalAlignment', 'top');
+iText(ax, 1, 1, {sprintf('R = %.2f', rho), iPLabel(p)}, 'Units', 'normalized', 'HorizontalAlignment', 'right', 'VerticalAlignment', 'top');
 
 Stats.Rho(1) = rho;
 Stats.PValue(1) = p;
 Stats.N(1) = nnz(use);
+fprintf('R = %.4f, p = %.4g (n = %d)\n', rho, p, nnz(use));
 
 svgPath = 'English_Fig3D_TransferDivergenceVsReactivation.svg';
 title(ax, 'Transfer💡');

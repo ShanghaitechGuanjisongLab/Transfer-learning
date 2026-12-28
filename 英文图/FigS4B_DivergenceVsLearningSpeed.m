@@ -31,7 +31,7 @@ fprintf('FigS4B：12 h 队列 %d 只鼠（散度 × 学习速度）\n', sum(isfi
 PanelColor = TransferLearning.Color12h / 255;
 Fig = iPanelFigure('English FigS4B divergence vs learning speed', 3.0, 4.0);
 [St, PointHandle] = iPanel1K(x, y, PanelColor, '💡12h', 'Divergence');
-fprintf('  n = %d, ρ = %+.3f, p = %.4g\n', St.N, St.Rho, St.PValue);
+fprintf('  n = %d, R = %+.3f, p = %.4g\n', St.N, St.Rho, St.PValue);
 
 TransferLearning.ApplyStandardExportStyle(Fig, 1);
 PointHandle.SizeData = 10;
@@ -49,7 +49,7 @@ y(has) = double(Sg.Slope(loc(has)));
 end
 
 function [st, PointHandle] = iPanel1K(x, y, col, ttl, xlab)
-%与 Fig1K 完全一致的单面板散点样式：实心圆点 + 淡灰拟合线 + 左上角 ρ/p + 彩色粗标题
+%与 Fig1K 完全一致的单面板散点样式：实心圆点 + 淡灰拟合线 + 左上角 R/p + 彩色粗标题
 x = double(x(:)); y = double(y(:));
 ok = isfinite(x) & isfinite(y);
 x = x(ok); y = y(ok);
@@ -75,7 +75,7 @@ title(ttl);
 if isfinite(rho)
 	star = '';
 	if pv < 0.05, star = ' *'; end
-	labelStr = {sprintf('\\rho = %.2f%s', rho, star), ...
+	labelStr = {sprintf('R = %.2f%s', rho, star), ...
 		char(TransferLearning.Style.FormatPValueText(pv))};
 	text(0.96, 0.96, labelStr, 'Units', 'normalized', 'FontSize', 6, ...
 		'Color', [0.1 0.1 0.1], 'HorizontalAlignment', 'right', 'VerticalAlignment', 'top');

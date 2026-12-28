@@ -54,7 +54,7 @@ for MetricIndex = 1:numel(MetricNames)
 		set(Bars(GroupIndex), FaceColor=Colors(GroupIndex,:), EdgeColor='none');
 		Bars(GroupIndex).BaseLine.Visible = 'off';
 		ErrorBars(GroupIndex).Color = Colors(GroupIndex,:);
-		set(ScatterHandles(GroupIndex), Marker='.', MarkerEdgeColor=Colors(GroupIndex,:));
+		set(ScatterHandles(GroupIndex), Marker='.', MarkerEdgeColor=Colors(GroupIndex,:) / TransferLearning.BarColorDivide);
 	end
 	Ax.XTick = 1:numel(GroupLabels);
 	Ax.XTickLabel = cellstr(GroupLabels);

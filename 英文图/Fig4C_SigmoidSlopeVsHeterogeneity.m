@@ -70,6 +70,7 @@ for iL = 1:numel(layers)
 		'VariableNames', {'Layer','TransferN','SpearmanRho','SpearmanP'})]; %#ok<AGROW>
 
 	pLabel = char(TransferLearning.Style.FormatPValueText(p));
+	statLabel = {sprintf('R = %.2f', rho), pLabel};
 
 	ax = nexttile(tl, iL);
 	hold(ax, 'on');
@@ -89,12 +90,12 @@ for iL = 1:numel(layers)
 	end
 	title(ax, layerLabel);
 	% 标注放左上角（同 Fig4D）：右 panel 的 axes 右边缘几乎贴到画布，右上角标注会越界被裁
-	text(ax, 0.03, 0.97, pLabel, 'Units', 'normalized', 'HorizontalAlignment', 'left', 'VerticalAlignment', 'top');
+	text(ax, 0.03, 0.97, statLabel, 'Units', 'normalized', 'HorizontalAlignment', 'left', 'VerticalAlignment', 'top');
 	axAll(iL) = ax;
 
 	fprintf('\n=== Fig4C %s ===\n', layerLabel);
 	fprintf('Transfer mice: %d\n', nnz(maskT));
-	fprintf('Spearman ρ=%.3f, p=%.4g\n', rho, p);
+	fprintf('R=%.3f, p=%.4g\n', rho, p);
 end
 
 title(tl,'💡');

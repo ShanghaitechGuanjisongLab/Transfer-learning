@@ -46,7 +46,7 @@ for LayerIndex = 1:2
 	Axes(LayerIndex) = Ax;
 	Stats = [Stats; table("12 h", LayerNames(LayerIndex), St.N, St.Rho, St.PValue, ...
 		'VariableNames', {'Group', 'Layers', 'N', 'Rho', 'PValue'})]; %#ok<AGROW>
-	fprintf('%s：n = %d, ρ = %+.3f, p = %.4g\n', LayerNames(LayerIndex), St.N, St.Rho, St.PValue);
+	fprintf('%s：n = %d, R = %+.3f, p = %.4g\n', LayerNames(LayerIndex), St.N, St.Rho, St.PValue);
 end
 xlabel(Layout, 'Reactivation');
 ylabel(Layout, 'Learning speed');
@@ -91,7 +91,7 @@ else
 end
 Ax.Box = 'off';
 title(Ax, LayerName);
-text(Ax, 0.96, 0.96, sprintf('ρ = %.2f\n%s', Rho, iPLabel(PValue)), Units='normalized', ...
+text(Ax, 0.96, 0.96, sprintf('R = %.2f\n%s', Rho, iPLabel(PValue)), Units='normalized', ...
 	HorizontalAlignment='right', VerticalAlignment='top');
 St = struct('N', N, 'Rho', Rho, 'PValue', PValue);
 end

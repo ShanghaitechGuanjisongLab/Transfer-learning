@@ -87,6 +87,9 @@ PPaired = Comparisons.PValue;
 fprintf('2D逐鼠绝对cue系数：base %.6f ± %.6f，cued %.6f ± %.6f，n=%d，配对t检验p=%.9g。\n', mean(PerMouseBase), std(PerMouseBase) / sqrt(numel(PerMouseBase)), mean(PerMouseCued), std(PerMouseCued) / sqrt(numel(PerMouseCued)), numel(PerMouseBase), PPaired);
 ylabel(AxInset, 'Mean |w|');
 BarColors = [ColorBase; ColorCued];
+for GroupIndex = 1:size(BarColors, 1)
+	set(Optional.ScatterLines(GroupIndex), MarkerEdgeColor=BarColors(GroupIndex, :) / TransferLearning.BarColorDivide);
+end
 if isscalar(Bars)
 	Bars.FaceColor = 'flat';
 	Bars.CData = BarColors;

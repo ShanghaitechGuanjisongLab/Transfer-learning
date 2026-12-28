@@ -75,7 +75,9 @@ Within each recording, custom MATLAB software estimated translational offsets by
 
 To identify and inhibit neurons recruited during the learned auditory task, we used Fos-CreER mice expressing the Cre-dependent inhibitory receptor hM4D(Gi) fused to mCherry in bilateral MOp. After auditory criterion, the experimental group continued auditory training at 12 h intervals during the tamoxifen tagging period. Controls were tagged in the home cage. Visual transfer began eight days after the first tamoxifen administration. Clozapine N-oxide (CNO) was given intraperitoneally at approximately 1.8㎍/g body weight, 1 h before transfer training.
 
-For regional inhibition, hM4D(Gi)–mCherry was expressed bilaterally in the posterior thalamus, centered on the posterior complex (PO). Mice in the inhibition group received CNO 1 h before each visual transfer block. Behavioral controls (Fig. 5E–G) received the mCherry-only control virus in the posterior thalamus and were injected with CNO. For MOp calcium imaging (Fig. 5H), we compared thalamus-inhibited mice with a separate group from the standard Transfer cohort. These imaging controls received neither the mCherry control virus nor CNO.
+For regional inhibition, hM4D(Gi)–mCherry was expressed bilaterally in the posterior thalamus, centered on the posterior complex (PO). Mice in the inhibition group received CNO 1 h before each visual transfer block. Behavioral controls (Fig. 5F–H) received the mCherry-only control virus in the posterior thalamus and were injected with CNO. For MOp calcium imaging (Fig. 5I), we compared thalamus-inhibited mice with a separate group from the standard Transfer cohort. These imaging controls received neither the mCherry control virus nor CNO.
+
+For the cFos lick control (Fig. 5D), we measured the fraction of trials with at least one lick during the 2 s after water delivery in each mouse's last LightWater block. We compared mouse-level fractions between the standard Transfer cohort (11 mice) and the MOp cFos-inhibited cohort (3 mice) using the automatic two-group test in BarScatterCompare2. The mouse was the unit of analysis.
 
 After the light–water transfer phase, mice underwent audio–water recall training. The recall training followed the same procedure as the preceding audio–water task. This training was used to assess performance in the audio–water task.
 
@@ -89,7 +91,7 @@ For learning speed (Figs. 1C, 4C, 5F and Supplementary Figs. 1B, D and 4A, B), w
 
 For the first transfer block, we calculated reactivation separately in MOp2/3 and MOp5 (Supplementary Fig. 4A) and pooled cells across layers for divergence (Supplementary Fig. 4B).
 
-For Fig. 5F, G, we used only observed trials. We included behavior-only mCherry controls and pooled thalamus-inhibited mice from the imaging and behavior-only cohorts. For Fig. 5G, we calculated each mouse’s hit rate in the first light–water transfer block. For recall, we calculated the fraction of hits across all scored audio–water recall trials for each mouse with such trials in either group.
+For Fig. 5G, H, we used only observed trials. We included behavior-only mCherry controls and pooled thalamus-inhibited mice from the imaging and behavior-only cohorts. For Fig. 5H, we calculated each mouse's hit rate in the first light–water transfer block. For recall, we calculated the fraction of hits across all scored audio–water recall trials for each mouse with such trials in either group.
 
 # Cortical responses and ensemble reactivation
 
@@ -113,7 +115,7 @@ For Fig. 3C, we analyzed available imaging blocks from the first naïve light–
 
 Response heterogeneity (RH) quantified dispersion across cells within a mouse and layer. For Figs. 4C and 4D, we used available visual training blocks before the first perfect-hit block; mice that never reached criterion contributed all available blocks. We pooled each cell’s trials across eligible blocks, took its median response at 1s, retained finite cell medians between −1 and +1, and calculated their sample standard deviation within each mouse and layer.
 
-For Fig. 5H, a mouse contributed to a layer if it had at least one eligible light–water block and one eligible cell in that layer; cell medians were calculated within each block and then averaged across eligible blocks before applying the same cell range and RH calculation.
+For Fig. 5I, a mouse contributed to a layer if it had at least one eligible light–water block and one eligible cell in that layer; cell medians were calculated within each block and then averaged across eligible blocks before applying the same cell range and RH calculation.
 
 # Cue-state decoding
 
@@ -153,15 +155,15 @@ For the connection-specific analysis in Supplementary Fig.3, each network contri
 
 ## Learning curves and behavioral measures
 
-For Fig. 1B, we fitted group sigmoid curves by least squares to the observed hit rates of individual mice in blocks 1–7. For simulated Cue B learning (Figs. 4F and 5J), we fitted group sigmoid curves by least squares with the upper asymptote fixed at one. These group curves are distinct from the trial-level fits used to estimate individual learning speed.
+For Fig. 1B, we fitted group sigmoid curves by least squares to the observed hit rates of individual mice in blocks 1–7. For simulated Cue B learning (Figs. 4F and 5K), we fitted group sigmoid curves by least squares with the upper asymptote fixed at one. These group curves are distinct from the trial-level fits used to estimate individual learning speed.
 
-We tested group differences in block hit rates using linear mixed-effects models with block and group as fixed effects and a random intercept for each mouse or simulated network. We analyzed blocks 1–7 in Figs. 4F, 5B, 5E and 5J and Supplementary Fig. 1F, and blocks 1–6 in Supplementary Fig. 1C, E. The group effect tested differences in hit rate, not in fitted sigmoid slopes.
+We tested group differences in block hit rates using linear mixed-effects models with block and group as fixed effects and a random intercept for each mouse or simulated network. We analyzed blocks 1–7 in Figs. 4F, 5B, 5F and 5K and Supplementary Fig. 1F, and blocks 1–6 in Supplementary Fig. 1C, E. The group effect tested differences in hit rate, not in fitted sigmoid slopes.
 
-For Fig. 5E, we carried each mouse’s highest observed light–water hit rate forward after its last recorded block only when plotting the group curve. The model used only observed mouse–block hit rates. For Fig. 5E–H, we calculated the standard error of the mean (SEM) by dividing the standard deviation across contributing mice (computed with divisor n) by the square root of n.
+For Fig. 5F, we carried each mouse’s highest observed light–water hit rate forward after its last recorded block only when plotting the group curve. The model used only observed mouse–block hit rates. For Fig. 5F–I, we calculated the standard error of the mean (SEM) by dividing the standard deviation across contributing mice (computed with divisor n) by the square root of n.
 
-When nearly all misses precede the first hit, logistic regression can yield very large positive slope estimates. The resulting long right tail and marked departure from normality make normality-based inference unreliable in small samples. We therefore compared learning speeds between groups using two-sided Wilcoxon rank-sum tests (Figs. 1C and 5F; Supplementary Fig. 1D).
+When nearly all misses precede the first hit, logistic regression can yield very large positive slope estimates. The resulting long right tail and marked departure from normality make normality-based inference unreliable in small samples. We therefore compared learning speeds between groups using two-sided Wilcoxon rank-sum tests (Figs. 1C and 5G; Supplementary Fig. 1D).
 
-For Fig. 1C, we analyzed first-block hit rate by one-way ANOVA with Tukey–Kramer adjustment for all three pairwise cohort comparisons. We used two-sided independent-samples t-tests assuming equal variances to compare first-block hit rates (Supplementary Fig. 1C and 1E insets and 1G) and the number of blocks required to reach a 50% hit rate (Figs. 5C and 5F; Supplementary Fig. 1D and 1G).
+For Fig. 1C, we analyzed first-block hit rate by one-way ANOVA with Tukey–Kramer adjustment for all three pairwise cohort comparisons. We used two-sided independent-samples t-tests assuming equal variances to compare first-block hit rates (Supplementary Fig. 1C and 1E insets and 1G) and the number of blocks required to reach a 50% hit rate (Figs. 5C and 5G; Supplementary Fig. 1D and 1G).
 
 ## Neural responses and decoding
 
@@ -175,11 +177,11 @@ For the direct comparison between decoders in the learned audio–water block (F
 
 ## Divergence and response heterogeneity
 
-For Fig. 3C and Supplementary Fig. 4C, we treated blocks as independent observations for two-sided Spearman rank correlations and ordinary least-squares regressions of divergence on hit rate. We analyzed each cohort separately in Fig. 3C and pooled the auditory learning blocks across cohorts in Supplementary Fig. 4C. We estimated pointwise 95% confidence intervals for the fitted mean over the observed hit-rate range.
+For Fig. 3C and Supplementary Fig. 4C, we treated blocks as independent observations for two-sided Spearman rank correlations and ordinary least-squares regressions of divergence on hit rate. We analyzed each cohort separately in Fig. 3C and pooled the auditory learning blocks across cohorts in Supplementary Fig. 4C. We estimated pointwise 95% confidence intervals for the fitted mean over the observed hit-rate range. Throughout the Results and figure captions, we report the rank-correlation coefficient as R. Here, R denotes Spearman's rank correlation coefficient, conventionally written as ρ.
 
 For Fig. 3E and each row of Fig. 3I, we fitted separate ANOVA models with stage, layer and their interaction as fixed effects and mouse as a random effect. Within each layer, we retained mice with observations in both stages. A missing pair in one layer did not exclude the mouse from the other layer. Post hoc comparisons treated mouse as a fixed blocking factor. We applied the Tukey–Kramer adjustment across all six pairwise comparisons of the four stage–layer combinations in each model and displayed the two within-layer stage contrasts.
 
-We fitted separate linear mixed-effects models by restricted maximum likelihood for each comparison row in Figs. 3F and 4D and for each of Figs. 3H, 5G and 5H. For divergence (Figs. 3F, H) and RH (Figs. 4D, 5H), the fixed effects were group, layer and their interaction. For hit rate (Fig. 5G), the fixed effects were group, task (first light–water transfer block or audio–water recall) and their interaction. Each model included a random intercept for mouse and retained available observations from mice with data in only one layer or task.
+We fitted separate linear mixed-effects models by restricted maximum likelihood for each comparison row in Figs. 3F and 4D and for each of Figs. 3H, 5H and 5I. For divergence (Figs. 3F, H) and RH (Figs. 4D, 5I), the fixed effects were group, layer and their interaction. For hit rate (Fig. 5H), the fixed effects were group, task (first light–water transfer block or audio–water recall) and their interaction. Each model included a random intercept for mouse and retained available observations from mice with data in only one layer or task.
 
 We tested two-sided group contrasts within each layer or task and applied single-step max-T adjustment to the two contrasts in each model. For each contrast, the adjusted p value was the probability under the joint null hypothesis that either absolute t statistic would equal or exceed the observed absolute t statistic for that contrast. We approximated the joint null distribution by a bivariate t distribution with the model-estimated contrast correlation and the smaller of the two Satterthwaite degrees of freedom. We evaluated the tail probability by numerical integration.
 

@@ -69,7 +69,7 @@ Sess = TransferLearning.BehaviorSessions.iAddSessionIndex(Sess);
 grpOrder = ["Control", "MOp"];      % 数据里的组名
 
 % --- 4) 配色（柱用浅色）
-barColor = [[140, 140, 140] / 255; TransferLearning.ColorcFos / 255];
+barColor = [TransferLearning.Color7d / 255; TransferLearning.ColorcFos / 255];
 
 % --- 5) 逐鼠指标：Blocks to half
 PerMouse = TransferLearning.Metrics.PerMouseSessionSummary(Sess);   % FirstPerf | BlocksToHalf
@@ -93,6 +93,9 @@ PAnnotationRanges = table([0.001;0.05;1], ["p<0.001";missing;"n.s."], VariableNa
 ShowScatter = true;
 [bars, errorBars, CapsizeRetune, optional] = UniExp.BarScatterCompare2(DataCell, gca, ShowScatter, CompareGroups=CompareGroups, ObjectIndependence=ObjectIndependence, PAnnotationRanges=PAnnotationRanges);
 set(optional.ScatterLines, Marker='.');
+for groupIndex = 1:size(barColor, 1)
+	set(optional.ScatterLines(groupIndex), MarkerEdgeColor=barColor(groupIndex, :) / TransferLearning.BarColorDivide);
+end
 pHalf = optional.CompareGroups.PValue;
 fprintf('达到 50%% 命中率的块数：对照 n=%d，抑制 n=%d，独立样本 t 检验 p=%.6g。\n', numel(vHalf{1}), numel(vHalf{2}), pHalf);
 if isscalar(bars)
@@ -116,7 +119,6 @@ xticklabels(["Control","cFos inhibition"]);
 ylabel('Blocks to 50%');
 box off;
 TransferLearning.ApplyStandardExportStyle(fb, barScale);
-drawnow;
 MATLAB.Graphics.PLineRetune(optional.CompareGroups.PLine, optional.CompareGroups.PText);
 CapsizeRetune();
 svgBar = TransferLearning.StandardFigureSvgPath(outName);

@@ -1,4 +1,4 @@
-% 英文图5F：TH 抑制组与 THControl 行为对照组的学习速度和达标块数
+% 英文图5G：TH 抑制组与 THControl 行为对照组的学习速度和达标块数
 %
 % 上排为学习速度，下排为达标块数，散点表示单鼠。
 %
@@ -11,7 +11,7 @@
 %
 % 配色：Control = Color12h #FAB387，TH = ColorTH #CBA6F7
 %
-% 输出（SVG）：English_Fig5F_THInhibit_MetricBars_SlopeAndBlocksTo50.svg
+% 输出（SVG）：English_Fig5G_THInhibit_MetricBars_SlopeAndBlocksTo50.svg
 
 %% ---------- 数据 ----------
 trialTable = TransferLearning.BuildTHInhibitComparisonTrials();
@@ -49,13 +49,13 @@ V{3} = {PM.Slope(PM.Group == gName(1)), PM.Slope(PM.Group == gName(2))};
 SlopeP = TransferLearning.BehaviorSessions.iRanksumSafe(V{3}{1}, V{3}{2});
 
 %% ---------- 画图：学习速度与达标块数 ----------
-%上 = Sigmoid slope，下 = Blocks to 50%；First block 见图 5G 左侧
+%上 = Sigmoid slope，下 = Blocks to 50%；First block 见图 5H 左侧
 pairCols = [TransferLearning.Color12h; TransferLearning.ColorTH] / 255;   %#FAB387 / #CBA6F7
 figScale = 2;
 figW = 2;   %cm，排版宽度（最终约 45 mm）
 figH = 4.0;   %cm，排版高度（最终 40 mm）
 
-f = figure('Color', 'w', 'Name', 'Fig5F TH metric bars slope over blocks-to-50');
+f = figure('Color', 'w', 'Name', 'Fig5G TH metric bars slope over blocks-to-50');
 f.Units = 'centimeters';
 f.Position(3:4) = [figW figH] * figScale;
 layout = tiledlayout(f, 2, 1, 'TileSpacing', 'tight', 'Padding', 'tight');
@@ -71,7 +71,7 @@ MATLAB.Graphics.PLineRetune(TopComparison.PLine, TopComparison.PText);
 MATLAB.Graphics.PLineRetune(BottomComparison.PLine, BottomComparison.PText);
 TopCaps();
 BottomCaps();
-svgPath = TransferLearning.StandardFigureSvgPath('English_Fig5F_THInhibit_MetricBars_SlopeAndBlocksTo50.svg');
+svgPath = TransferLearning.StandardFigureSvgPath('English_Fig5G_THInhibit_MetricBars_SlopeAndBlocksTo50.svg');
 print(f, svgPath, '-dsvg');
 
 %% ================= 局部函数 =================
@@ -83,6 +83,9 @@ PAnnotationRanges = table([0.001;0.05;1], ["p<0.001";missing;"n.s."], VariableNa
 ShowScatter = true;
 [Bars, ErrorBars, CapsizeRetune, Optional] = UniExp.BarScatterCompare2(DataCell, ax, ShowScatter, CompareGroups=CompareGroups, ObjectIndependence=ObjectIndependence, PAnnotationRanges=PAnnotationRanges);
 set(Optional.ScatterLines, Marker='.');
+for GroupIndex = 1:size(cols, 1)
+	set(Optional.ScatterLines(GroupIndex), MarkerEdgeColor=cols(GroupIndex, :) / TransferLearning.BarColorDivide);
+end
 StyleBars(Bars, ErrorBars, cols);
 ax.XTick = 1:2;
 ax.XTickLabel = cellstr(grpLabels);

@@ -34,7 +34,7 @@ for TileIndex = 1:numel(Cohorts)
 	grid(Ax, 'off');
 	iPlotTile(Ax, FitModel.Variables, NewX, Trend, CI);
 	title(Ax, "💡 " + Cohort);
-	text(Ax, 0.98, 0.98, {sprintf('ρ = %.2f', Stat.SpearmanRho), char(TransferLearning.Style.FormatPValueText(Stat.SpearmanP))}, Units='normalized', HorizontalAlignment='right', VerticalAlignment='top');
+	text(Ax, 0.98, 0.98, {sprintf('R = %.2f', Stat.SpearmanRho), char(TransferLearning.Style.FormatPValueText(Stat.SpearmanP))}, Units='normalized', HorizontalAlignment='right', VerticalAlignment='top');
 end
 xlabel(Layout, 'Hit rate');
 ylabel(Layout, 'Divergence');

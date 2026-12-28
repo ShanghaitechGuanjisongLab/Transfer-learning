@@ -11,6 +11,8 @@ MATLAB有时会自动旋转较长的xticklabels，这是符合审美的，不要
 tiledlayout BarScatterCompare 图导出时，要先ApplyStandardExportStyle，然后PLineRetune，再print；这是因为先创建的tile中的P直线可能会在布局自动变化后变得不适应最终布局，所以需要最后再调一次。
 此处没有提到的其它样式规范，参考工作区中类似目的的其它脚本的做法，不要按自己习惯来。
 不要把图号写在图里
+BarScatterCompare2+ShowScatter模式的图，散点颜色应设为Bar颜色除以TransferLearning.BarColorDivide。
+工具箱库函数有bug应停下来写一个复现脚本并汇报，不要试图绕过
 # tiledlayout
 不要重复相同的xylabel：如果所有的x或ylabel都一样，则应只在Layout级别放置单个label。
 只有单个tile时，不准使用tiledlayout，也不准单独创建axes，直接调用画图命令就行。

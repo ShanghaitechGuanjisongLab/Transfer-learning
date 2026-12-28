@@ -12,6 +12,7 @@ for BarIndex = 1:numel(Bars)
 	Bars(BarIndex).FaceColor = Colors(BarIndex, :);
 	Bars(BarIndex).BaseLine.Visible = 'off';
 	set(ErrorBars(BarIndex, :), Color=Colors(BarIndex, :));
+	set(Optional.ScatterLines(BarIndex), Marker='.', MarkerEdgeColor=Colors(BarIndex, :) / TransferLearning.BarColorDivide);
 end
 if isfield(Optional, 'Legend')
 	Optional.Legend.String = cellstr(GroupLabels);

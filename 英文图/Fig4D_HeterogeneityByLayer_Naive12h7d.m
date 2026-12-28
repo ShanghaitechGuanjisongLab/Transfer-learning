@@ -1,5 +1,5 @@
 % English Fig4D: response heterogeneity across Naive / Transfer / Gap 7d cohorts, split by cortical layer.
-% 样式参考 Fig5H，使用上下两个二维分组表比较 Naive 与 Transfer、Naive 与 Gap 7d。
+% 样式参考 Fig5I，使用上下两个二维分组表比较 Naive 与 Transfer、Naive 与 Gap 7d。
 % 使用达标前的光水成像会话计算逐鼠逐层 RH，仅剩一个会话的鼠也纳入。
 %
 % 每个二维表的行是层，列是两个队列；每格按鼠号对齐，每个 tile 显示逐鼠散点、均值柱和误差棒。

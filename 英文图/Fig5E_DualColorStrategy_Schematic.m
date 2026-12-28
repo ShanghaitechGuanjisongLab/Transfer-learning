@@ -1,5 +1,5 @@
-% Fig5D_DualColorStrategy_Schematic.m
-% Fig5D 示意：MOp 注射 AAV-hSyn-GCaMP6f（绿色）用于双光子成像，
+% Fig5E_DualColorStrategy_Schematic.m
+% Fig5E 示意：MOp 注射 AAV-hSyn-GCaMP6f（绿色）用于双光子成像，
 % 同侧丘脑注射 AAV-hSyn-hM4D(Gi)-mCherry（红色）用于化学遗传抑制；
 % 恢复后在声-水训练中成像，光-水转移时腹腔注射 CNO 抑制丘脑输入。
 % 画风同 Fig5A_cFosTRAP_Schematic（参考 202612\范文示意图素材.svg）。
@@ -73,9 +73,9 @@ Lines(end+1) = iArrow(Col2(2), 240, Col3(1) - 4, 240);
 
 Lines(end+1) = '</svg>';
 
-SvgPath = TransferLearning.StandardFigureSvgPath('English_Fig5D_DualColorStrategy_Schematic.svg');
+SvgPath = TransferLearning.StandardFigureSvgPath('English_Fig5E_DualColorStrategy_Schematic.svg');
 FileID = fopen(SvgPath, 'w', 'n', 'UTF-8');
-assert(FileID >= 0, '无法写入 Fig5D 示意图 SVG。');
+assert(FileID >= 0, '无法写入 Fig5E 示意图 SVG。');
 FileCleanup = onCleanup(@()fclose(FileID));
 fprintf(FileID, '%s\n', Lines);
 clear FileCleanup;

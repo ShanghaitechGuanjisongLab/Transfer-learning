@@ -1,10 +1,10 @@
-% 英文图5E：TH 抑制组与 THControl 行为对照组的光水学习曲线（前 7 个 block）
+% 英文图5F：TH 抑制组与 THControl 行为对照组的光水学习曲线（前 7 个 block）
 %
 % 版式照 英文图/Fig_ThreeCohorts_LearningCurve.m / Fig2H_cFos_First7CurveAndMetricBars.m：
 %   逐鼠逐 block 命中率 → 组均值 ± SEM，实心点 + 手绘对称误差棒 + 连线（不画拟合、不加阴影带），
 %   只展示 1–7 个 block；显著性用一条横线跨越 1–7，星号居中放在横线上方。
 %
-% 数据口径与图 5F 和图 5G 首块一致：
+% 数据口径与图 5G 和图 5H 首块一致：
 %   Control = THControl 中全部 8 只行为对照鼠
 %   TH   = BuildTHInhibitTrialTable()（成像鼠）+ BuildPOBehaviorTrialTable()（纯行为鼠）
 %   统计 = TransferLearning.Style.TwoWayAnovaGroupPValue（LMM: Response ~ Block + Group + (1|Mouse)），
@@ -12,7 +12,7 @@
 %
 % 配色：Control = Color12h，TH = ColorTH
 %
-% 输出（SVG）：English_Fig5E_THInhibit_LearningCurve_First7.svg（90×80 mm → 排版 45×40 mm、6 pt）
+% 输出（SVG）：English_Fig5F_THInhibit_LearningCurve_First7.svg（90×80 mm → 排版 45×40 mm、6 pt）
 
 %% ---------- 数据 ----------
 trialTable = TransferLearning.BuildTHInhibitComparisonTrials();
@@ -45,7 +45,7 @@ fprintf('组效应（LMM: Performance ~ Block + Group + (1|Mouse)，block 1-%d�
 figScale = 2;          %导出倍率：90×80 mm、12 pt → 排版缩 1/2 得 45×40 mm、6 pt
 figWmm = 45;
 figHmm = 40;
-f = figure('Color', 'w', 'Name', 'Fig5E TH learning curve (blocks 1-7)');
+f = figure('Color', 'w', 'Name', 'Fig5F TH learning curve (blocks 1-7)');
 f.Units = 'centimeters';
 f.Position(3:4) = [figWmm, figHmm] / 10 * figScale;
 hold on;
@@ -89,7 +89,7 @@ ax.YLim(1)=0;
 %先上标准样式（线宽统一成 1 pt），再单独把误差棒调细到 0.5 pt
 TransferLearning.ApplyStandardExportStyle(f, figScale);
 set(findall(f, 'Type', 'line', '-regexp', 'Tag', '^errBar'), 'LineWidth', 0.5 * figScale);
-svgPath = TransferLearning.StandardFigureSvgPath('English_Fig5E_THInhibit_LearningCurve_First7.svg');
+svgPath = TransferLearning.StandardFigureSvgPath('English_Fig5F_THInhibit_LearningCurve_First7.svg');
 print(f, svgPath, '-dsvg');
 
 %% ================= 局部函数 =================

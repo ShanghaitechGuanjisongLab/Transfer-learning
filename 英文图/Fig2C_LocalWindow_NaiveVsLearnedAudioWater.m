@@ -59,6 +59,9 @@ ObjectIndependence = table(true, RowNames={'ErrorBars'}, VariableNames={'Compare
 ShowScatter = true;
 [Bars, ErrorBars, CapsizeRetune,Optional] = UniExp.BarScatterCompare2(Values, Ax, ShowScatter, UniExp.Flags.LineType_Patch, CompareGroups=CompareGroups, ObjectIndependence=ObjectIndependence, LowerthanThreshold=0.001);
 set(Optional.ScatterLines, Marker='.');
+for GroupIndex = 1:size(Colors, 1)
+	set(Optional.ScatterLines(GroupIndex), MarkerEdgeColor=Colors(GroupIndex, :) / TransferLearning.BarColorDivide);
+end
 StyleBars(Bars, ErrorBars, Colors);
 box(Ax, 'off');
 end
