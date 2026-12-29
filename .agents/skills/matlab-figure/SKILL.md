@@ -12,10 +12,13 @@ tiledlayout BarScatterCompare 图导出时，要先ApplyStandardExportStyle，�
 此处没有提到的其它样式规范，参考工作区中类似目的的其它脚本的做法，不要按自己习惯来。
 不要把图号写在图里
 BarScatterCompare2+ShowScatter模式的图，散点颜色应设为Bar颜色除以TransferLearning.BarColorDivide。
-工具箱库函数有bug应停下来写一个复现脚本并汇报，不要试图绕过
+ylabel不能超过50个字符，只允许用单行文本
+禁止使用drawnow
+手动画P值线必须用MATLAB.Graphics.PLine，不准用plot/text等内置方法
 # tiledlayout
 不要重复相同的xylabel：如果所有的x或ylabel都一样，则应只在Layout级别放置单个label。
 只有单个tile时，不准使用tiledlayout，也不准单独创建axes，直接调用画图命令就行。
+TileSpacing和Padding必须设为tight
 # 导出
 不要同时使用ApplyStandardExportStyle和ExportStandardFigure，因为ExportStandardFigure实际上就是ApplyStandardExportStyle并导出图像。ApplyStandardExportStyle通常是为了在应用标准格式后、导出图像之前增加更多自定义调整，那之后应该直接用MATLAB内置函数（如print）出图。
 但是，也不要在ApplyStandardExportStyle之后不做任何修改就直接导出，这种情况应合并为直接使用ExportStandardFigure。

@@ -1,4 +1,4 @@
-% English Fig5C（cFos 抑制 vs Control）：Blocks to 50% 柱图
+% 英文图5C：达到半数命中的块数（上）与末块给水后2秒内舔水概率（下）
 %   逐鼠散点、SEM 和双侧独立样本 t 检验。
 %
 % 配色（最新 Catppuccin）：
@@ -78,20 +78,23 @@ for g = 1:numel(grpOrder)
 	vHalf{g} = double(PerMouse.BlocksToHalf(PerMouse.Group == grpOrder(g)));
 	vHalf{g} = vHalf{g}(isfinite(vHalf{g}));
 end
-%% ================= 出图：Blocks to 50% =================
+LickResult = TransferLearning.Metrics.CFosLickEventSummary();
+%% ================= 出图 =================
 outName = 'English_Fig5C_cFos_BlocksTo50.svg';
 barScale = 2;
-barWcm = 2;
-barHcm = 4.0;
+barWcm = 2.5;
+barHcm = 4;
 fb = figure('Color', 'w', 'Name', outName);
 fb.Units = 'centimeters';
 fb.Position(3:4) = [barWcm barHcm] * barScale;
+Layout = tiledlayout(fb, 2, 1, TileSpacing='tight', Padding='tight');
+TopAx = nexttile(Layout, 1);
 DataCell = {vHalf{1}(:).'; vHalf{2}(:).'};
-CompareGroups = table([1 2], VariableNames={'GroupPair'});
-ObjectIndependence = table(true, RowNames={'ErrorBars'}, VariableNames={'Compare'});
-PAnnotationRanges = table([0.001;0.05;1], ["p<0.001";missing;"n.s."], VariableNames={'UpperBound','Annotation'});
+ObjectIndependence = table([true; true], RowNames={'ErrorBars','ScatterLines'}, VariableNames={'Compare'});
 ShowScatter = true;
-[bars, errorBars, CapsizeRetune, optional] = UniExp.BarScatterCompare2(DataCell, gca, ShowScatter, CompareGroups=CompareGroups, ObjectIndependence=ObjectIndependence, PAnnotationRanges=PAnnotationRanges);
+CompareGroups = table([1 2], VariableNames={'GroupPair'});
+PAnnotationRanges = table([0.001; 0.05; 1], ["p<0.001"; missing; "n.s."], VariableNames={'UpperBound','Annotation'});
+[bars, errorBars, CapsizeRetune, optional] = UniExp.BarScatterCompare2(DataCell, TopAx, ShowScatter, CompareGroups=CompareGroups, ObjectIndependence=ObjectIndependence, PAnnotationRanges=PAnnotationRanges);
 set(optional.ScatterLines, Marker='.');
 for groupIndex = 1:size(barColor, 1)
 	set(optional.ScatterLines(groupIndex), MarkerEdgeColor=barColor(groupIndex, :) / TransferLearning.BarColorDivide);
@@ -118,8 +121,14 @@ xticks(1:2);
 xticklabels(["Control","cFos inhibition"]);
 ylabel('Blocks to 50%');
 box off;
+BottomAx = nexttile(Layout, 2);
+[LickComparison, LickCaps] = TransferLearning.Style.PlotCFosLickWindowRates(BottomAx, LickResult.MouseSummary);
+disp(LickResult.MouseSummary);
 TransferLearning.ApplyStandardExportStyle(fb, barScale);
 MATLAB.Graphics.PLineRetune(optional.CompareGroups.PLine, optional.CompareGroups.PText);
+MATLAB.Graphics.PLineRetune(LickComparison.PLine, LickComparison.PText);
 CapsizeRetune();
+LickCaps();
+BottomAx.YTick(yticks>1.1)=[];
 svgBar = TransferLearning.StandardFigureSvgPath(outName);
 print(fb, svgBar, '-dsvg');

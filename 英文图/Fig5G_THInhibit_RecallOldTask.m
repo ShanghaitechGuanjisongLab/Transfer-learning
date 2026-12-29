@@ -1,9 +1,9 @@
-% Fig5H: First light-water block and audio-water recall hit rates.
+% Fig5G: First light-water block and audio-water recall hit rates.
 %
-% First block uses the same light-water learning cohorts as Fig5G.
+% First block uses the same light-water learning cohorts as Fig5F.
 % 回忆比较使用 THControl 与 THInhibit 的 Recall 阶段 AudioWater 试次。
 %
-% Output: English_Fig5H_THInhibit_RecallOldTask.svg
+% Output: English_Fig5G_THInhibit_RecallOldTask.svg
 
 thisDir = fileparts(mfilename('fullpath'));
 if ~exist('UniExp.DataSet', 'class')
@@ -50,7 +50,7 @@ HitRates = table(AlignedRates{:}, VariableNames=groupLabels, RowNames=metricLabe
 [PValues, RawP, Model5G] = TransferLearning.CompareDivergenceByLayer(HitRates, MouseIDs);
 for metricIndex = 1:numel(metricLabels)
 	[controlRates, inhibitedRates] = values{metricIndex, :};
-	fprintf('\n=== Fig5H %s hit rate ===\n', metricLabels(metricIndex));
+	fprintf('\n=== Fig5G %s hit rate ===\n', metricLabels(metricIndex));
 	fprintf('%s n=%d mean=%.3f +/- %.3f | %s n=%d mean=%.3f +/- %.3f | max-T p = %.4g\n', ...
 		groupLabels(1), numel(controlRates), mean(controlRates), iSEM(controlRates), ...
 		groupLabels(2), numel(inhibitedRates), mean(inhibitedRates), iSEM(inhibitedRates), PValues(metricIndex));
@@ -58,7 +58,7 @@ end
 
 %% 
 
-figureHandle = figure(Color='w', Name='Fig5H first block and recall hit rates', Units='centimeters');
+figureHandle = figure(Color='w', Name='Fig5G first block and recall hit rates', Units='centimeters');
 figureHandle.Position(3:4) = [5, 8];
 [comparisons, CapsizeRetune, comparisonOptions] = TransferLearning.PlotDivergenceBarsByLayer(gca, HitRates, groupColors, groupLabels, metricLabels, PValues);
 LegendHandle = comparisonOptions.Legend;
@@ -73,7 +73,7 @@ TransferLearning.ApplyStandardExportStyle(figureHandle, 2);
 drawnow;
 MATLAB.Graphics.PLineRetune(comparisons.PLine, comparisons.PText);
 CapsizeRetune();
-svgPath = TransferLearning.StandardFigureSvgPath('English_Fig5H_THInhibit_RecallOldTask.svg');
+svgPath = TransferLearning.StandardFigureSvgPath('English_Fig5G_THInhibit_RecallOldTask.svg');
 print(figureHandle, svgPath, '-dsvg');
 fprintf('Wrote: %s\n', svgPath);
 
