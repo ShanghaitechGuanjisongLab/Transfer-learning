@@ -4,6 +4,7 @@ arguments
 	options.YLabel {mustBeTextScalar} = ""
 	options.ColorbarLabel {mustBeTextScalar} = "ΔF"
 	options.FigureName {mustBeTextScalar} = "Model first formal unit decision heatmap"
+	options.HighResponseColor (1, 3) double = TransferLearning.ColorNaiveAudio / 255
 end
 
 if isfield(HeatmapData, 'ConditionData')
@@ -62,7 +63,7 @@ layout = tiledlayout(fig, 1, size(laneData, 3), 'TileSpacing', 'tight', 'Padding
 	CLim=colorLimits, ...
 	Layout=layout, ...
 	ImagescStyle={'XData', [HeatmapData.Iterations(1), HeatmapData.Iterations(end)]}, ...
-	LMHColor=[TransferLearning.ColorMiss/255; 1,1,1; TransferLearning.ColorNaiveAudio/255]);
+	LMHColor=[TransferLearning.ColorMiss/255; 1,1,1; options.HighResponseColor]);
 
 xlabel(layout, 'Recurrent iterations', 'FontSize', 12);
 if strlength(string(options.YLabel)) == 0

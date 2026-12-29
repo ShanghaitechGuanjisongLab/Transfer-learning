@@ -1,4 +1,4 @@
-% English Fig4D: response heterogeneity across Naive / Transfer / Gap 7d cohorts, split by cortical layer.
+% English Fig4E: response heterogeneity across Naive / Transfer / Gap 7d cohorts, split by cortical layer.
 % 样式参考 Fig5I，使用上下两个二维分组表比较 Naive 与 Transfer、Naive 与 Gap 7d。
 % 使用达标前的光水成像会话计算逐鼠逐层 RH，仅剩一个会话的鼠也纳入。
 %
@@ -6,7 +6,7 @@
 % Each panel uses a linear mixed-effects model with a random intercept for mouse and single-step max-T comparisons.
 % Colors are semantic constants ColorNaiveLight/Color12h/Color7d (RGB 0-255, scaled to [0,1]).
 %
-% Output: English_Fig4D_HeterogeneityByLayer_Naive12h7d.svg
+% Output: English_Fig4E_HeterogeneityByLayer_Naive12h7d.svg
 %
 % Keep this as a script. Run/F5 in MATLAB Editor.
 
@@ -39,10 +39,10 @@ for iL = 1:numel(layers)
 		use = H.Group == cohorts(iG) & H.Layer == layers(iL);
 		n = sum(use);
 		if n < 2
-			error('Fig4D:InsufficientData', '%s / %s has only %d valid mice.', layers(iL), cohorts(iG), n);
+			error('Fig4E:InsufficientData', '%s / %s has only %d valid mice.', layers(iL), cohorts(iG), n);
 		end
 		if numel(unique(H.Mouse(use))) ~= n
-			error('Fig4D:DuplicateMouseRow', '%s / %s contains duplicate mouse rows.', layers(iL), cohorts(iG));
+			error('Fig4E:DuplicateMouseRow', '%s / %s contains duplicate mouse rows.', layers(iL), cohorts(iG));
 		end
 	end
 end
@@ -58,10 +58,11 @@ for iL = 1:numel(layers)
 end
 %% Plot
 
-f = figure('Color', 'w', 'Name', 'English Fig4D heterogeneity by layer Naive Transfer Gap7d');
+f = figure('Color', 'w', 'Name', 'English Fig4E heterogeneity by layer Naive Transfer Gap7d');
 f.Units = 'centimeters';
-f.Position(3:4) = [9, 8];
-layout = tiledlayout(f, 2, 1, 'TileSpacing', 'tight', 'Padding', 'tight');
+CanvasSizeMm = [100, 70];
+f.Position(3:4) = CanvasSizeMm / 10;
+layout = tiledlayout(f, 2, 1, 'TileSpacing', 'tight', 'Padding', 'compact');
 plotPairs = [1, 2; 1, 3];
 displayLabels = ["Naive", "Transfer", "Gap 7d"];
 axAll = gobjects(size(plotPairs, 1), 1);
@@ -107,8 +108,7 @@ for iTile = 1:numel(axAll)
 	retuneByTile{iTile}();
 end
 MATLAB.Graphics.UnifyAxesLims(axAll, @ylim);
-svgPath = TransferLearning.StandardFigureSvgPath('English_Fig4D_HeterogeneityByLayer_Naive12h7d.svg');
-print(f, svgPath, '-dsvg');
+svgPath = TransferLearning.Style.PrintSizedSvg(f, 'English_Fig4E_HeterogeneityByLayer_Naive12h7d.svg', CanvasSizeMm);
 fprintf('Wrote: %s\n', svgPath);
 
 %% ========== local functions ==========

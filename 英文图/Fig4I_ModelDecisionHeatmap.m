@@ -1,6 +1,6 @@
-% 英文图4G：RNN模拟Naive CueA、Naive CueB、Transfer CueB的L5响应热图。
+% 英文图4I：RNN模拟Naive CueA、Naive CueB、Transfer CueB的L5响应热图。
 
-svgName = 'English_Fig4G_ModelFirstFormalUnitDecisionHeatmap.svg';
+svgName = 'English_Fig4I_ModelFirstFormalUnitDecisionHeatmap.svg';
 if ~exist('TransferLearning', 'class')
 	thisFile = mfilename('fullpath');
 	thisDir = fileparts(thisFile);
@@ -32,14 +32,24 @@ else
 	save(CacheFile, 'HeatmapData', 'RunInfo', 'Params', '-v7.3');
 end
 %% 
-[fig, PlotData] = TransferLearning.PlotModelFirstFormalUnitDecisionHeatmap(HeatmapData,YLabel=sprintf('L5 cells'),ColorbarLabel="Response",FigureName="Model first formal unit L5 response heatmap");
+[fig, PlotData] = TransferLearning.PlotModelFirstFormalUnitDecisionHeatmap(HeatmapData, ...
+	YLabel="L5 cells", ColorbarLabel="Response", FigureName="Model first formal unit L5 response heatmap", ...
+	HighResponseColor=[1, 0, 0]);
+CanvasSizeMm = [50, 35];
+fig.Position(3:4) = CanvasSizeMm / 10;
 layout = PlotData.Axes(1).Parent;
-xlabel(layout, 'Time', 'FontSize', 12);
+xlabel(layout, 'Time');
 for axisIndex = 1:numel(PlotData.Axes)
 	ax = PlotData.Axes(axisIndex);
 	ax.XTick = [0, 1];
+	ax.XTickLabel = {'0', '1'};
+	ax.XTickLabelRotation = 0;
+	ax.Title.String = strrep(ax.Title.String, ' Cue', ' ');
 end
-svgPath = TransferLearning.ExportStandardFigure(fig, 2, svgName);
+TransferLearning.ApplyStandardExportStyle(fig, 1);
+colorbarHandle = findall(fig, 'Type', 'colorbar');
+colorbarHandle.Ticks = [0, 0.2, 0.4, 0.6, 0.8, 1];
+svgPath = TransferLearning.Style.PrintSizedSvg(fig, svgName, CanvasSizeMm);
 
 function HeatmapData = iBuildThreeColumnFullCellHeatmapData(PretrainFullCellHeatmapData, FormalFullCellHeatmapData)
 HeatmapData = FormalFullCellHeatmapData;
@@ -70,12 +80,12 @@ function [HeatmapData, RunInfo] = iBuildTransferPretrainCueAHeatmapData(Params, 
 transferRows = FormalRunInfo(string(FormalRunInfo.Condition) == "Transfer", :);
 transferRows = sortrows(transferRows, 'Mouse');
 if height(transferRows) ~= Params.NumMice
-	error('Fig4G:TransferHeatmapSeedCountMismatch', 'Expected %d Transfer heatmap seed rows, got %d.', Params.NumMice, height(transferRows));
+	error('Fig4I:TransferHeatmapSeedCountMismatch', 'Expected %d Transfer heatmap seed rows, got %d.', Params.NumMice, height(transferRows));
 end
 
 condRow = Cond(Cond.Name == "Transfer", :);
 if height(condRow) ~= 1
-	error('Fig4G:MissingTransferCondition', 'Expected exactly one Transfer condition row.');
+	error('Fig4I:MissingTransferCondition', 'Expected exactly one Transfer condition row.');
 end
 
 seedValues = double(transferRows.Seed);
@@ -241,7 +251,7 @@ end
 
 function HeatmapData = iKeepFirstTwoTimePoints(HeatmapData)
 if numel(HeatmapData.Iterations) < 2
-	error('Fig4G:InsufficientIterations', 'Expected at least two iterations for display.');
+	error('Fig4I:InsufficientIterations', 'Expected at least two iterations for display.');
 end
 
 for conditionIndex = 1:numel(HeatmapData.ConditionData)

@@ -1,4 +1,4 @@
-% 英文图4C：Transfer响应异质性与真正逐trial顺序Sigmoid学习斜率的相关性。
+% 英文图4D：Transfer响应异质性与真正逐trial顺序Sigmoid学习斜率的相关性。
 % 斜率为无惩罚、无平滑的二项logit MLE；自变量为累计trial序号/每block trial数。
 % 排除LightWater/AudioWater混合鼠和完全阶跃鼠；异质性仍按MOp2/3与MOp5分层。
 
@@ -26,7 +26,7 @@ trialTable.Source = repmat("AudioLightBaseline",height(trialTable),1);
 if ~isempty(excludedMice)
 	disp(excludedMice);
 end
-assignin('base','Fig4C_ContinuousTrialSlopes',sigmoidFitTable);
+assignin('base','Fig4D_ContinuousTrialSlopes',sigmoidFitTable);
 
 layers = ["MOp2/3"; "MOp5"];
 layerLabels = ["L2/3"; "L5"];
@@ -44,7 +44,8 @@ heterogeneityTable = heterogeneityTable(ismember(string(heterogeneityTable.Layer
 
 f = figure;
 f.Units = 'centimeters';
-f.Position(3:4) = [3.5,4];
+CanvasSizeMm = [50, 35];
+f.Position(3:4) = CanvasSizeMm / 10;
 
 tl = tiledlayout(f, 1, 2, 'TileSpacing', 'tight', 'Padding', 'tight');
 xlabel(tl, 'Response heterogeneity');
@@ -70,7 +71,7 @@ for iL = 1:numel(layers)
 		'VariableNames', {'Layer','TransferN','SpearmanRho','SpearmanP'})]; %#ok<AGROW>
 
 	pLabel = char(TransferLearning.Style.FormatPValueText(p));
-	statLabel = {sprintf('R = %.2f', rho), pLabel};
+	statLabel = {pLabel, sprintf('ρ = %.2f', rho)};
 
 	ax = nexttile(tl, iL);
 	hold(ax, 'on');
@@ -89,11 +90,11 @@ for iL = 1:numel(layers)
 		plot(ax, xFitLine, polyval(fitP, xFitLine), '-', 'Color', colorFit);
 	end
 	title(ax, layerLabel);
-	% 标注放左上角（同 Fig4D）：右 panel 的 axes 右边缘几乎贴到画布，右上角标注会越界被裁
+	% 标注放左上角：右 panel 的 axes 右边缘几乎贴到画布，右上角标注会越界被裁
 	text(ax, 0.03, 0.97, statLabel, 'Units', 'normalized', 'HorizontalAlignment', 'left', 'VerticalAlignment', 'top');
 	axAll(iL) = ax;
 
-	fprintf('\n=== Fig4C %s ===\n', layerLabel);
+	fprintf('\n=== Fig4D %s ===\n', layerLabel);
 	fprintf('Transfer mice: %d\n', nnz(maskT));
 	fprintf('R=%.3f, p=%.4g\n', rho, p);
 end
@@ -104,5 +105,4 @@ TransferLearning.ApplyStandardExportStyle(f, 1);
 for pointHandle = pointHandles(:).'
 	pointHandle.SizeData = 10;  % Half-scale visual size of Fig1K/Fig1I points.
 end
-svgPath = TransferLearning.StandardFigureSvgPath('English_Fig4C_SigmoidSlopeVsHeterogeneity.svg');
-print(f, svgPath, '-dsvg');
+svgPath = TransferLearning.Style.PrintSizedSvg(f, 'English_Fig4D_SigmoidSlopeVsHeterogeneity.svg', CanvasSizeMm);

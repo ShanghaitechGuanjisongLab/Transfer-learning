@@ -53,7 +53,7 @@ Lines(end+1) = iTxt(85, 248, 'MOp', 16, Gray, 'normal', 'middle');
 Lines(end+1) = iTxt(145, 248, 'MOp', 16, Gray, 'normal', 'middle');
 Lines(end+1) = iTxt(115, 286, 'AAV hSyn-DIO-', 18, Ink, 'normal', 'middle');
 Lines(end+1) = iTxt(115, 312, 'hM4D(Gi)-mCherry', 18, Ink, 'normal', 'middle');
-Lines(end+1) = iTxt(115, 346, 'cFos-CreER mice', 18, Ink, 'normal', 'middle');
+Lines(end+1) = iTxt(115, 346, 'Fos-CreER mice', 18, Ink, 'normal', 'middle');
 
 % ---------- 阶段 2：TM 标记 ----------
 Lines(end+1) = iBoxRect(Col2, Row1, BoxFill);

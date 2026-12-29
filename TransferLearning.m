@@ -71,6 +71,12 @@ classdef(Abstract)TransferLearning
 				Scale (1,1) double {mustBePositive}
 				FileName {mustBeTextScalar}
 				Options.HatchModelBars (1,1) logical = false
+				Options.CanvasSizeCm (1,2) double {mustBePositive, mustBeFinite}
+			end
+			HasCanvasSize = isfield(Options, 'CanvasSizeCm');
+			if HasCanvasSize
+				Fig.Units = 'centimeters';
+				Fig.Position(3:4) = Options.CanvasSizeCm;
 			end
 			TransferLearning.ApplyStandardExportStyle(Fig, Scale);
 			if Options.HatchModelBars
@@ -83,7 +89,11 @@ classdef(Abstract)TransferLearning
 				TransferLearning.Style.AddModelBarHatching(Fig);
 			end
 			SvgPath=TransferLearning.StandardFigureSvgPath(FileName);
-			print(Fig, SvgPath, '-dsvg');
+			if HasCanvasSize
+				TransferLearning.Style.PrintSizedSvg(Fig, SvgPath, Options.CanvasSizeCm);
+			else
+				print(Fig, SvgPath, '-dsvg');
+			end
 		end
 		function ApplyStandardExportStyle(Fig, Scale)
 			arguments

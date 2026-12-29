@@ -1,6 +1,6 @@
 % FigS1B：逐 trial 二值结果与无惩罚 sigmoid 拟合示例。
 % 示例鼠来自正式分析的保留样本；自变量为累计有效 trial 序号除以每 block trial 数。
-% 与 Fig4C、Fig5G 相同，使用二项 logit 极大似然，下限固定为0、上限为1。
+% 与 Fig4C、Fig4D、Fig5G 相同，使用二项 logit 极大似然，下限固定为0、上限为1。
 thisDir = fileparts(mfilename('fullpath'));
 if ~exist('UniExp.DataSet', 'class')
 	prjFile = fullfile(thisDir, '..', 'Transferlearning.prj');

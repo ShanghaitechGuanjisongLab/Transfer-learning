@@ -13,7 +13,7 @@ if ~exist('UniExp.DataSet', 'class')
 end
 
 datasets = {TransferLearning.ImagingData(TransferLearning.AudioLightBaseline()), TransferLearning.Vacation7()};
-cohorts = ["Transfer", "Gap7d"];
+cohorts = ["Transfer", "Gap 7d"];
 xs = TransferLearning.Xs;
 if isduration(xs)
 	xsSec = seconds(xs);
@@ -120,7 +120,7 @@ fprintf('  LMM（鼠随机截距，作图标注）：p = %.4g\n', p12v7);
 fprintf('  逐鼠（n=%d vs %d 鼠，秩和）：p = %.4g\n', numel(mPerMouse{1}), numel(mPerMouse{2}), pMouse12v7);
 fprintf('  细胞层面（n=%d vs %d 细胞，伪重复，仅参照）：p = %.4g\n', numel(a12), numel(a7), pCell12v7);
 %% 绘图
-Figure = figure(Color='w', Name='English Fig1H Transfer vs Gap7d learned active transfer mean lines', Units='centimeters');
+Figure = figure(Color='w', Name='English Fig1H Transfer vs Gap 7d learned active transfer mean lines', Units='centimeters');
 Figure.Position(3:4) = [10.5, 6];
 lineColors = [TransferLearning.Color12h; TransferLearning.Color7d] / 255;
 Patches = MATLAB.Graphics.MultiShadowedLines(Y, E, 0.2, X=repmat(xsPlot(:), 1, 2), EdgeColors=lineColors);

@@ -65,7 +65,7 @@ Results = multcompare(Stats, Dimension=[1 2], CriticalValueType='tukey-kramer', 
 Indices = (1:height(dataTable)).';
 [Found, Rows] = ismember([Indices, Indices + height(dataTable)], Results(:,1:2), 'rows');
 assert(all(Found), '缺少类别内比较。');
-[barHandles, optional] = TransferLearning.Style.PlotModelGroupBars(ax, dataTable, groupColors, Results(Rows,6), 0.5);
+[barHandles, optional] = TransferLearning.Style.PlotModelGroupBars(ax, dataTable, groupColors, Results(Rows,6));
 
 xlabel(ax, xLabelText);
 ylabel(ax, yLabelText);
