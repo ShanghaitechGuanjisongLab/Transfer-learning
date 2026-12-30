@@ -81,7 +81,7 @@ firstValues{2} = firstValues{2}(isfinite(firstValues{2}));
 figScale = 2;
 figWmm = 50;
 figHmm = 40;
-f = figure('Color', 'w', 'Name', 'FigS1C delayed vs undelayed light-water learning curve');
+f = figure('Color', 'w', 'Name', [TransferLearning.FigureId(mfilename), ' delayed vs undelayed light-water learning curve']);
 f.Units = 'centimeters';
 f.Position(3:4) = [figWmm, figHmm] / 10 * figScale;
 hold on;
@@ -113,7 +113,7 @@ lg.Box = 'off';
 title('💡💧');
 TransferLearning.ApplyStandardExportStyle(f, figScale);
 set(findall(f, 'Type', 'line', '-regexp', 'Tag', '^errBar'), 'LineWidth', 0.5 * figScale);
-svgPath = TransferLearning.StandardFigureSvgPath('English_FigS1C_DelayedVsUndelayed_LightWaterLearningCurve.svg');
+svgPath = TransferLearning.StandardFigureSvgPath(['English_', TransferLearning.FigureId(mfilename), '_DelayedVsUndelayed_LightWaterLearningCurve.svg']);
 ax.YLim(1)=0;
 ax.YLim(2)=yPLine + 0.16;   % 顶部留白，避免与灯泡标题重叠
 ax.YTick(ax.YTick>1.1)=[];
@@ -124,7 +124,7 @@ insetScale = 2;
 insetWcm = 2;
 insetHcm = 2;
 %% 
-fIn = figure('Name', 'FigS1C first block inset');
+fIn = figure('Name', [TransferLearning.FigureId(mfilename), ' first block inset']);
 fIn.Units = 'centimeters';
 fIn.Position(3:4) = [insetWcm insetHcm] * insetScale;
 axIn = gca;
@@ -134,7 +134,7 @@ axIn.Color = 'none';
 TransferLearning.ApplyStandardExportStyle(fIn, insetScale);
 MATLAB.Graphics.PLineRetune(FirstComparison.PLine, FirstComparison.PText);
 FirstCaps();
-svgPath = TransferLearning.StandardFigureSvgPath('English_FigS1C_DelayedVsUndelayed_FirstBlock_Inset.svg');
+svgPath = TransferLearning.StandardFigureSvgPath(['English_', TransferLearning.FigureId(mfilename), '_DelayedVsUndelayed_FirstBlock_Inset.svg']);
 exportgraphics(fIn, svgPath, 'ContentType', 'vector', 'BackgroundColor', 'none');
 fprintf('\nWrote: %s\n', svgPath);
 

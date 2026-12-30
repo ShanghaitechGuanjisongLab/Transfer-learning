@@ -25,12 +25,12 @@ kSigma = 3;
 
 [idx1s, ok1s] = iFindTimeIndex(xsSec, 1, 0.25);
 if ~ok1s
-	error('Fig1P:No1s', 'Cannot find sample close to 1s.');
+	error([TransferLearning.FigureId(mfilename), ':No1s'], 'Cannot find sample close to 1s.');
 end
 plotIdx = find(xMask);
 pos1s = find(plotIdx == idx1s, 1);
 if isempty(pos1s)
-	error('Fig1G:No1sInWindow', 'cue+1 s 不在绘图窗口内。');
+	error([TransferLearning.FigureId(mfilename), ':No1sInWindow'], 'cue+1 s 不在绘图窗口内。');
 end
 
 qLearnedAudio = struct('Phase', 'Learned', 'Stimulus', 'AudioWater');
@@ -108,12 +108,12 @@ TL = table(Zall(okL), categorical(Ball(okL)), categorical(Mall(okL)), ...
 lmeG = fitlme(TL, 'Z ~ Behavior + (1|Mouse)');
 pHitMiss = anova(lmeG, 'DFMethod', 'satterthwaite').pValue(2);
 
-fprintf('Fig1G cue+%.3f s：Hit vs Miss\n', xsPlot(pos1s));
+fprintf([TransferLearning.FigureId(mfilename), ' cue+%.3f s：Hit vs Miss\n'], xsPlot(pos1s));
 fprintf('  LMM（鼠随机截距，作图标注）：p = %.4g\n', pHitMiss);
 fprintf('  逐鼠（n=%d 鼠，配对 signrank）：p = %.4g\n', nnz(okM), pMouse);
 fprintf('  细胞层面（n=%d 细胞，伪重复，仅参照）：p = %.4g\n', nnz(okPair), pCell);
 %% 绘图
-Figure = figure(Color='w', Name='English Fig1G Learned Transfer Hit Miss mean lines', Units='centimeters');
+Figure = figure(Color='w', Name=['English ', TransferLearning.FigureId(mfilename), ' Learned Transfer Hit Miss mean lines'], Units='centimeters');
 Figure.Position(3:4) = [8.7, 5.8];
 lineColors = [TransferLearning.ColorLearned; TransferLearning.ColorHit; TransferLearning.ColorMiss] / 255;
 Patches = MATLAB.Graphics.MultiShadowedLines(Y, E, 0.2, X=repmat(xsPlot(:), 1, 3), EdgeColors=lineColors);
@@ -142,7 +142,7 @@ L.Position(1:2)=[0.8,0.05];
 box off;
 SB=MATLAB.Graphics.ScaleBar([-1,1,0.5,0.5],Ax,XUnit='s',YUnit='z');
 
-svgPath = TransferLearning.ExportStandardFigure(Figure, 3, 'English_Fig1G_Learned_TransferHitMiss_MeanLines.svg');
+svgPath = TransferLearning.ExportStandardFigure(Figure, 3, ['English_', TransferLearning.FigureId(mfilename), '_Learned_TransferHitMiss_MeanLines.svg']);
 fprintf('Wrote: %s\n', svgPath);
 
 function X = iGetNtats3D(S)
@@ -165,7 +165,7 @@ if isnumeric(nt) && ndims(nt) == 3
 	X = nt;
 	return;
 end
-	error('Fig1P:BadNTATS', 'Unsupported NTATS container type: %s', class(nt));
+	error([TransferLearning.FigureId(mfilename), ':BadNTATS'], 'Unsupported NTATS container type: %s', class(nt));
 end
 
 function [idx, ok] = iFindTimeIndex(xsSec, tSec, tolSec)

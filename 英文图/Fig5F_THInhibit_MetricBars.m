@@ -55,7 +55,7 @@ figScale = 2;
 figW = 2;   %cm，排版宽度（最终约 45 mm）
 figH = 4.0;   %cm，排版高度（最终 40 mm）
 
-f = figure('Color', 'w', 'Name', 'Fig5F TH metric bars slope over blocks-to-50');
+f = figure('Color', 'w', 'Name', [TransferLearning.FigureId(mfilename), ' TH metric bars slope over blocks-to-50']);
 f.Units = 'centimeters';
 f.Position(3:4) = [figW figH] * figScale;
 layout = tiledlayout(f, 2, 1, 'TileSpacing', 'tight', 'Padding', 'tight');
@@ -71,7 +71,7 @@ MATLAB.Graphics.PLineRetune(TopComparison.PLine, TopComparison.PText);
 MATLAB.Graphics.PLineRetune(BottomComparison.PLine, BottomComparison.PText);
 TopCaps();
 BottomCaps();
-svgPath = TransferLearning.StandardFigureSvgPath('English_Fig5F_THInhibit_MetricBars_SlopeAndBlocksTo50.svg');
+svgPath = TransferLearning.StandardFigureSvgPath(['English_', TransferLearning.FigureId(mfilename), '_THInhibit_MetricBars_SlopeAndBlocksTo50.svg']);
 print(f, svgPath, '-dsvg');
 
 %% ================= 局部函数 =================

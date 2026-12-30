@@ -32,7 +32,7 @@ else
 end
 [idx1s, ok1s] = iFindTimeIndex(xsSec, 1, 0.25);
 if ~ok1s
-		error('Fig5H:No1s', '无法找到接近 cue 后 1 s 的采样点。');
+		error([TransferLearning.FigureId(mfilename), ':No1s'], '无法找到接近 cue 后 1 s 的采样点。');
 end
 
 [sdCtrl23, sdCtrl5, ControlIDs] = iCohortData(CtrlDS, idx1s, "Transfer", "Final");
@@ -44,14 +44,14 @@ groupColors = [TransferLearning.Color12h; TransferLearning.ColorTH] / 255;
 
 dataTable = table([sdCtrl23, sdCtrl5].', [sdTH23, sdTH5].', VariableNames=groupLabels, RowNames=layerLabels, DimensionNames={'平行','对照'});
 [pLayers, RawP, Model5H] = TransferLearning.CompareDivergenceByLayer(dataTable, {ControlIDs, InhibitedIDs});
-fprintf('=== 英文图5H：Transfer 光水阶段的分层响应异质性 ===\n');
+fprintf(['=== 英文图', erase(TransferLearning.FigureId(mfilename), 'Fig'), '：Transfer 光水阶段的分层响应异质性 ===\n']);
 for iLayer = 1:2
 	vCtrl = dataCell{iLayer, 1};
 	vTH = dataCell{iLayer, 2};
 	vCtrl = vCtrl(isfinite(vCtrl));
 	vTH = vTH(isfinite(vTH));
 	if numel(vCtrl) < 2 || numel(vTH) < 2
-		error('Fig5H:InsufficientData', '%s 数据不足：12 h n=%d，TH n=%d。', ...
+		error([TransferLearning.FigureId(mfilename), ':InsufficientData'], '%s 数据不足：12 h n=%d，TH n=%d。', ...
 			layerLabels(iLayer), numel(vCtrl), numel(vTH));
 	end
 	dataCell{iLayer, 1} = vCtrl;
@@ -62,7 +62,7 @@ for iLayer = 1:2
 end
 
 %% ---------- 绘图：单面板，横轴为层，图例为组 ----------
-f = figure('Color', 'w', 'Name', 'English Fig5H TH inhibition response heterogeneity by layer');
+f = figure('Color', 'w', 'Name', ['English ', TransferLearning.FigureId(mfilename), ' TH inhibition response heterogeneity by layer']);
 f.Units = 'centimeters';
 f.Position(3:4) = [5, 8];
 
@@ -81,7 +81,7 @@ drawnow;
 MATLAB.Graphics.PLineRetune(Comparisons.PLine, Comparisons.PText);
 CapsizeRetune();
 
-svgPath = TransferLearning.StandardFigureSvgPath('English_Fig5H_THInhibitVsCtrl_HeterogeneityByLayer.svg');
+svgPath = TransferLearning.StandardFigureSvgPath(['English_', TransferLearning.FigureId(mfilename), '_THInhibitVsCtrl_HeterogeneityByLayer.svg']);
 print(f, svgPath, '-dsvg');
 
 %% ========== 局部函数 ==========

@@ -6,14 +6,14 @@ end
 
 [~, TrialTable, Slopes] = TransferLearning.Metrics.Fig1BehaviorTrialData();
 Candidates = Slopes(Slopes.Group == "Naive" & isfinite(Slopes.Slope) & isfinite(Slopes.Midpoint), :);
-assert(~isempty(Candidates), 'Fig4C:MissingExample', 'No valid Naive learning-speed fit.');
+assert(~isempty(Candidates), [TransferLearning.FigureId(mfilename), ':MissingExample'], 'No valid Naive learning-speed fit.');
 [~, ExampleIndex] = min(abs(Candidates.Slope - median(Candidates.Slope)));
 Example = Candidates(ExampleIndex, :);
 
 Use = string(TrialTable.Group) == Example.Group & string(TrialTable.Mouse) == Example.Mouse & ...
 	string(TrialTable.Stimulus) == "LightWater" & isfinite(TrialTable.Behavior);
 ExampleTrials = sortrows(TrialTable(Use, :), {'DateTime', 'BlockUID', 'TrialIndex'});
-assert(height(ExampleTrials) == Example.NTrials, 'Fig4C:TrialCountMismatch', ...
+assert(height(ExampleTrials) == Example.NTrials, [TransferLearning.FigureId(mfilename), ':TrialCountMismatch'], ...
 	'Trial count for %s does not match the official fit.', Example.Mouse);
 TrialX = (1:height(ExampleTrials))' / median(groupcounts(ExampleTrials.DateTime));
 BlockGroup = findgroups(ExampleTrials.DateTime);
@@ -52,7 +52,7 @@ TransferLearning.ApplyStandardExportStyle(Figure, 1);
 BlockPoints.SizeData = 2.5^2;
 BlockPoints.LineWidth = 0.5;
 TangentPoint.MarkerSize = 0.9 * TangentPoint.MarkerSize;
-SvgPath = TransferLearning.Style.PrintSizedSvg(Figure, 'English_Fig4C_LearningSpeedExamples.svg', CanvasSizeMm);
+SvgPath = TransferLearning.Style.PrintSizedSvg(Figure, ['English_', TransferLearning.FigureId(mfilename), '_LearningSpeedExamples.svg'], CanvasSizeMm);
 fprintf('Naive: %s, %d blocks, K = %.6g, midpoint slope = %.6g\n', ...
 	Example.Mouse, Example.NBlocks, K, TangentSlope);
 fprintf('Wrote: %s\n', SvgPath);

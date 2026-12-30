@@ -45,7 +45,7 @@ ColorBase = TransferLearning.ColorMiss / 255;
 ColorCued = TransferLearning.ColorHit / 255;
 
 %% 主图
-Fig = figure('Color', 'w', 'Name', '英文图2D：base/cued绝对cue权重分布');
+Fig = figure('Color', 'w', 'Name', ['英文图', erase(TransferLearning.FigureId(mfilename), 'Fig'), '：base/cued绝对cue权重分布']);
 Fig.Units = 'centimeters';
 Fig.Position(3:4) = [9, 8];
 Fig.PaperUnits = 'centimeters';
@@ -68,8 +68,8 @@ legend(AxMain, 'Location', 'northeast', 'Box', 'off');
 if isprop(AxMain, 'Toolbar') && ~isempty(AxMain.Toolbar)
 	AxMain.Toolbar.Visible = 'off';
 end
-SvgPath = TransferLearning.ExportStandardFigure(Fig, 2, 'English_Fig2D_WeightDistribution.svg');
-fprintf('2D细胞：总计%d，base %d，cued %d，未加权零系数%d。\n', TotalCells, numel(WBase), numel(WCued), NZero);
+SvgPath = TransferLearning.ExportStandardFigure(Fig, 2, ['English_', TransferLearning.FigureId(mfilename), '_WeightDistribution.svg']);
+fprintf([TransferLearning.FigureId(mfilename), '细胞：总计%d，base %d，cued %d，未加权零系数%d。\n'], TotalCells, numel(WBase), numel(WCued), NZero);
 
 %% 插图
 FigInset = figure;
@@ -84,7 +84,7 @@ ShowScatter = true;
 set(Optional.ScatterLines, Marker='.');
 Comparisons = Optional.CompareGroups;
 PPaired = Comparisons.PValue;
-fprintf('2D逐鼠绝对cue系数：base %.6f ± %.6f，cued %.6f ± %.6f，n=%d，配对t检验p=%.9g。\n', mean(PerMouseBase), std(PerMouseBase) / sqrt(numel(PerMouseBase)), mean(PerMouseCued), std(PerMouseCued) / sqrt(numel(PerMouseCued)), numel(PerMouseBase), PPaired);
+fprintf([TransferLearning.FigureId(mfilename), '逐鼠绝对cue系数：base %.6f ± %.6f，cued %.6f ± %.6f，n=%d，配对t检验p=%.9g。\n'], mean(PerMouseBase), std(PerMouseBase) / sqrt(numel(PerMouseBase)), mean(PerMouseCued), std(PerMouseCued) / sqrt(numel(PerMouseCued)), numel(PerMouseBase), PPaired);
 ylabel(AxInset, 'Mean |w|');
 BarColors = [ColorBase; ColorCued];
 for GroupIndex = 1:size(BarColors, 1)
@@ -109,5 +109,5 @@ TransferLearning.ApplyStandardExportStyle(FigInset, 2);
 drawnow;
 MATLAB.Graphics.PLineRetune(Comparisons.PLine, Comparisons.PText);
 CapsizeRetune();
-SvgInset = TransferLearning.StandardFigureSvgPath('English_Fig2D_PerMouseMeanWeight_Inset.svg');
+SvgInset = TransferLearning.StandardFigureSvgPath(['English_', TransferLearning.FigureId(mfilename), '_PerMouseMeanWeight_Inset.svg']);
 exportgraphics(FigInset, SvgInset, ContentType='vector', BackgroundColor='none');

@@ -25,7 +25,7 @@ fprintf('延迟光水学习：初学与迁移各块有效鼠数为 %s，组效�
 FigS1E_Figure = PlotDelayedLearning(FigS1E_Data);
 %% 
 if ~exist('SkipFigurePrint', 'var') || ~isequal(SkipFigurePrint, true)
-	FigS1E_SvgPath = TransferLearning.ExportStandardFigure(FigS1E_Figure, 2, 'English_FigS1E_Delayed_LightWaterLearningCurve.svg');
+	FigS1E_SvgPath = TransferLearning.ExportStandardFigure(FigS1E_Figure, 2, ['English_', TransferLearning.FigureId(mfilename), '_Delayed_LightWaterLearningCurve.svg']);
 	fprintf('已导出：%s\n', FigS1E_SvgPath);
 end
 
@@ -34,13 +34,13 @@ end
 FigS1E_Data.PFirst = FirstComparison.PValue;
 fprintf('延迟光水首块命中率：Naive %.3f±%.3f (n=%d) | Transfer %.3f±%.3f (n=%d) | t检验 p=%.9g。\n', mean(FirstValues{1}), std(FirstValues{1}, 1) / sqrt(numel(FirstValues{1})), numel(FirstValues{1}), mean(FirstValues{2}), std(FirstValues{2}, 1) / sqrt(numel(FirstValues{2})), numel(FirstValues{2}), FigS1E_Data.PFirst);
 if ~exist('SkipFigurePrint', 'var') || ~isequal(SkipFigurePrint, true)
-	FigS1E_InsetSvgPath = TransferLearning.StandardFigureSvgPath('English_FigS1E_Delayed_FirstBlock_Inset.svg');
+	FigS1E_InsetSvgPath = TransferLearning.StandardFigureSvgPath(['English_', TransferLearning.FigureId(mfilename), '_Delayed_FirstBlock_Inset.svg']);
 	exportgraphics(FigS1E_InsetFigure, FigS1E_InsetSvgPath, ContentType='vector', BackgroundColor='none');
 	fprintf('已导出：%s\n', FigS1E_InsetSvgPath);
 end
 
 function Figure = PlotDelayedLearning(Data)
-Figure = figure(Color='w', Name='FigS1E 延迟光水学习', Units='centimeters');
+Figure = figure(Color='w', Name=[TransferLearning.FigureId(mfilename), ' 延迟光水学习'], Units='centimeters');
 Figure.Position(3:4) = [10 8];
 Colors = [TransferLearning.ColorNaiveLight; TransferLearning.Color12h] / 255;
 hold on;
@@ -64,7 +64,7 @@ end
 
 function [Figure, Comparison] = PlotFirstBlockInset(FirstValues)
 InsetScale = 2;
-Figure = figure(Color='none', Name='FigS1E 首块命中率插图', Units='centimeters');
+Figure = figure(Color='none', Name=[TransferLearning.FigureId(mfilename), ' 首块命中率插图'], Units='centimeters');
 Figure.Position(3:4) = [2 2] * InsetScale;
 Colors = [TransferLearning.ColorNaiveLight; TransferLearning.Color12h] / 255;
 Ax = gca;

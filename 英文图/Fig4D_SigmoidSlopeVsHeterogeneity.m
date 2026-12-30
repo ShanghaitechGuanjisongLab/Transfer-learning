@@ -94,7 +94,7 @@ for iL = 1:numel(layers)
 	text(ax, 0.03, 0.97, statLabel, 'Units', 'normalized', 'HorizontalAlignment', 'left', 'VerticalAlignment', 'top');
 	axAll(iL) = ax;
 
-	fprintf('\n=== Fig4D %s ===\n', layerLabel);
+	fprintf(['\n=== ', TransferLearning.FigureId(mfilename), ' %s ===\n'], layerLabel);
 	fprintf('Transfer mice: %d\n', nnz(maskT));
 	fprintf('R=%.3f, p=%.4g\n', rho, p);
 end
@@ -105,4 +105,4 @@ TransferLearning.ApplyStandardExportStyle(f, 1);
 for pointHandle = pointHandles(:).'
 	pointHandle.SizeData = 10;  % Half-scale visual size of Fig1K/Fig1I points.
 end
-svgPath = TransferLearning.Style.PrintSizedSvg(f, 'English_Fig4D_SigmoidSlopeVsHeterogeneity.svg', CanvasSizeMm);
+svgPath = TransferLearning.Style.PrintSizedSvg(f, ['English_', TransferLearning.FigureId(mfilename), '_SigmoidSlopeVsHeterogeneity.svg'], CanvasSizeMm);

@@ -21,8 +21,8 @@ PValues = Result.Stats.PValueSignrank(StatIndices);
 assert(isequaln(PValues(:), arrayfun(@(Index)signrank(DataSets{Index,1}, DataSets{Index,2}), 1:2)'), '图中配对检验与汇总不一致。');
 %% 
 
-Figure = figure(Color='w', Name='English Fig3 divergence after active-cell removal', Units='centimeters');
-Figure.Position(3:4) = [4.5 4];
+Figure = figure(Color='w', Name=['English ', TransferLearning.FigureId(mfilename), ' divergence after active-cell removal'], Units='centimeters');
+Figure.Position(3:4) = [4.5 3.5];
 Layout = tiledlayout(Figure, 1, 2, TileSpacing='tight', Padding='tight');
 Axes = gobjects(1, 2);
 for LayerIndex = 1:2
@@ -62,9 +62,8 @@ end
 title(Layout,'🔊 active cells');
 TransferLearning.ApplyStandardExportStyle(Figure, 1);
 MATLAB.Graphics.UnifyAxesLims(Axes, @xlim, @ylim);
-drawnow;
 for LayerIndex = 1:2
 	MATLAB.Graphics.PLineRetune(findall(Axes(LayerIndex), 'Tag', 'PLine'), findall(Axes(LayerIndex), 'Tag', 'PText'));
 end
-SvgPath = TransferLearning.StandardFigureSvgPath('English_Fig3G_DivergenceWithoutLearnedActive.svg');
+SvgPath = TransferLearning.StandardFigureSvgPath(['English_', TransferLearning.FigureId(mfilename), '_DivergenceWithoutLearnedActive.svg']);
 print(Figure, SvgPath, '-dsvg');

@@ -10,7 +10,7 @@ Cond = Fig5556Data.Cond;
 MechanismData = iBuildMechanismData(Params, Cond, Fig5556Data.ConditionNames, Fig5556Data.ConditionSeedValues);
 %% 
 [fig, Stats] = iPlotFigS3ABCD(MechanismData);
-svgName = 'English_FigS3ABCD_ModelMechanismSummary.svg';
+svgName = ['English_', TransferLearning.FigureId(mfilename), '_ModelMechanismSummary.svg'];
 svgPath = TransferLearning.ExportStandardFigure(fig, 2, svgName, HatchModelBars=true);
 fprintf('Wrote: %s\n', svgPath);
 
@@ -21,7 +21,7 @@ TransferSeedValues = conditionSeedValues(:, conditionNames == "Transfer");
 naiveCond = Cond(Cond.Name == "Naive", :);
 TransferCond = Cond(Cond.Name == "Transfer", :);
 if height(naiveCond) ~= 1 || height(TransferCond) ~= 1
-	error('FigS3ABCD:MissingCondition', 'Expected one Naive and one Transfer condition row.');
+	error([TransferLearning.FigureId(mfilename), ':MissingCondition'], 'Expected one Naive and one Transfer condition row.');
 end
 
 iPrepareParallelWorkers();
@@ -47,7 +47,7 @@ Mouse = TransferLearning.THModel.DrawMouse(Params);
 if doPretrain
 	[Mouse, pretrainResult] = TransferLearning.THModel.SimulatePretraining(Mouse, Params, condRow);
 	if ~pretrainResult.Reached
-		error('FigS3ABCD:PretrainDidNotReach', 'Mouse %d did not reach pretraining ceiling.', mouseIndex);
+		error([TransferLearning.FigureId(mfilename), ':PretrainDidNotReach'], 'Mouse %d did not reach pretraining ceiling.', mouseIndex);
 	end
 end
 
@@ -160,7 +160,7 @@ compareGroup = table([1 2], 'VariableNames', {'GroupPair'});
 preFormalTable = Data.PreFormalTable;
 unitTable = Data.UnitTable;
 
-fig = figure('Color', 'w', 'Name', 'English FigS3ABCD model mechanism summary');
+fig = figure('Color', 'w', 'Name', ['English ', TransferLearning.FigureId(mfilename), ' model mechanism summary']);
 fig.Units = 'centimeters';
 fig.Position(3:4) = [5, 22.2];
 
@@ -403,7 +403,7 @@ end
 end
 
 function iPrintBarStats(labelText, stats, pValue)
-fprintf('\n=== FigS3ABCD %s ===\n', labelText);
+fprintf(['\n=== ', TransferLearning.FigureId(mfilename), ' %s ===\n'], labelText);
 for rowIndex = 1:height(stats)
 	fprintf('%s: %.6g ± %.6g (n=%d)\n', stats.Condition(rowIndex), stats.Mean(rowIndex), stats.Sem(rowIndex), stats.N(rowIndex));
 end
@@ -411,7 +411,7 @@ fprintf('ranksum p = %.6g\n', pValue);
 end
 
 function iPrintLineStats(labelText, stats)
-fprintf('\n=== FigS3ABCD %s ===\n', labelText);
+fprintf(['\n=== ', TransferLearning.FigureId(mfilename), ' %s ===\n'], labelText);
 for rowIndex = 1:height(stats)
 	fprintf('unit %d: Naive %.6g ± %.6g (n=%d), Transfer %.6g ± %.6g (n=%d), diff %.6g, p %.6g\n', ...
 		stats.Unit(rowIndex), stats.NaiveMean(rowIndex), stats.NaiveSem(rowIndex), stats.NaiveN(rowIndex), ...

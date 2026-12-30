@@ -27,12 +27,12 @@ baseMask = (xsSec >= -3) & (xsSec < 0);
 kSigma = 3;
 [idx1s, ok1s] = iFindTimeIndex(xsSec, 1, 0.25);
 if ~ok1s
-	error('Fig1H:No1s', '找不到接近cue+1 s的采样点。');
+	error([TransferLearning.FigureId(mfilename), ':No1s'], '找不到接近cue+1 s的采样点。');
 end
 plotIdx = find(xMask);
 pos1s = find(plotIdx == idx1s, 1);
 if isempty(pos1s)
-	error('Fig1H:No1sInWindow', 'cue+1 s 不在绘图窗口内。');
+	error([TransferLearning.FigureId(mfilename), ':No1sInWindow'], 'cue+1 s 不在绘图窗口内。');
 end
 
 qLearnedAudio = struct('Phase', 'Learned', 'Stimulus', 'AudioWater');
@@ -51,7 +51,7 @@ for cohortIndex = 1:numel(datasets)
 	S = UniExp.NtatsCellStrip(G);
 	X = iGetNtats3D(S);
 	if isempty(X) || size(X, 2) ~= numel(xsSec) || size(X, 3) ~= 2
-		error('Fig1H:InvalidSignals', '%s的Learned/Transfer配准数据为空或维度不匹配。', cohorts(cohortIndex));
+		error([TransferLearning.FigureId(mfilename), ':InvalidSignals'], '%s的Learned/Transfer配准数据为空或维度不匹配。', cohorts(cohortIndex));
 	end
 	XLearned = X(:, :, 1);
 	baseMu = mean(XLearned(:, baseMask), 2, 'omitnan');
@@ -59,7 +59,7 @@ for cohortIndex = 1:numel(datasets)
 	v1 = XLearned(:, idx1s);
 	activeMask = isfinite(v1) & isfinite(baseMu) & isfinite(baseSd) & (v1 > (baseMu + kSigma * baseSd));
 	if ~any(activeMask)
-		error('Fig1H:NoActiveCells', '%s中没有符合声水Learned活跃标准的配准细胞。', cohorts(cohortIndex));
+		error([TransferLearning.FigureId(mfilename), ':NoActiveCells'], '%s中没有符合声水Learned活跃标准的配准细胞。', cohorts(cohortIndex));
 	end
 	panelNames = ["Learned"; "Transfer"];
 	sampleMasks = false(size(X, 1), 2);
@@ -115,12 +115,12 @@ TL = table(Zall(okL), categorical(Coh(okL)), categorical(Mall(okL)), ...
 lmeH = fitlme(TL, 'Z ~ Cohort + (1|Mouse)');
 p12v7 = anova(lmeH, 'DFMethod', 'satterthwaite').pValue(2);
 
-fprintf('Fig1H cue+%.3f s：12 h vs 7 d\n', xsPlot(pos1s));
+fprintf([TransferLearning.FigureId(mfilename), ' cue+%.3f s：12 h vs 7 d\n'], xsPlot(pos1s));
 fprintf('  LMM（鼠随机截距，作图标注）：p = %.4g\n', p12v7);
 fprintf('  逐鼠（n=%d vs %d 鼠，秩和）：p = %.4g\n', numel(mPerMouse{1}), numel(mPerMouse{2}), pMouse12v7);
 fprintf('  细胞层面（n=%d vs %d 细胞，伪重复，仅参照）：p = %.4g\n', numel(a12), numel(a7), pCell12v7);
 %% 绘图
-Figure = figure(Color='w', Name='English Fig1H Transfer vs Gap 7d learned active transfer mean lines', Units='centimeters');
+Figure = figure(Color='w', Name=['English ', TransferLearning.FigureId(mfilename), ' Transfer vs Gap 7d learned active transfer mean lines'], Units='centimeters');
 Figure.Position(3:4) = [10.5, 6];
 lineColors = [TransferLearning.Color12h; TransferLearning.Color7d] / 255;
 Patches = MATLAB.Graphics.MultiShadowedLines(Y, E, 0.2, X=repmat(xsPlot(:), 1, 2), EdgeColors=lineColors);
@@ -148,9 +148,9 @@ Legend.Position(1:2) = [0.7, 0.1];
 box off;
 ScaleBar = MATLAB.Graphics.ScaleBar([-1, 0.5, 0.5, 0.5], Ax, XUnit='s', YUnit='z');
 
-svgPath = TransferLearning.ExportStandardFigure(Figure, 3, 'English_Fig1H_12hVs7d_LearnedActive_TransferMeanLines.svg');
+svgPath = TransferLearning.ExportStandardFigure(Figure, 3, ['English_', TransferLearning.FigureId(mfilename), '_12hVs7d_LearnedActive_TransferMeanLines.svg']);
 fprintf('Wrote: %s\n', svgPath);
-fprintf('\n=== Fig1H：迁移光水全部回合，不区分hit/miss ===\n');
+fprintf(['\n=== ', TransferLearning.FigureId(mfilename), '：迁移光水全部回合，不区分hit/miss ===\n']);
 disp(sampleCounts);
 
 function X = iGetNtats3D(S)
@@ -173,7 +173,7 @@ if isnumeric(nt) && ndims(nt) == 3
 	X = nt;
 	return;
 end
-error('Fig1H:BadNTATS', '不支持的NTATS容器类型：%s。', class(nt));
+error([TransferLearning.FigureId(mfilename), ':BadNTATS'], '不支持的NTATS容器类型：%s。', class(nt));
 end
 
 function [idx, ok] = iFindTimeIndex(xsSec, tSec, tolSec)

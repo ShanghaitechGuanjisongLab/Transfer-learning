@@ -25,17 +25,17 @@ ALB = TransferLearning.ImagingData(TransferLearning.AudioLightBaseline());
 Divergence = iDivPhase(ALB, "Transfer");      % 只算 12 h 队列，与原脚本口径一致
 
 [x, y] = iPair(Divergence.DivAll, Divergence.Mouse, "Transfer", SlopeT);
-fprintf('FigS4B：12 h 队列 %d 只鼠（散度 × 学习速度）\n', sum(isfinite(x) & isfinite(y)));
+fprintf([TransferLearning.FigureId(mfilename), '：12 h 队列 %d 只鼠（散度 × 学习速度）\n'], sum(isfinite(x) & isfinite(y)));
 
 %% ---------------- 作图（与 Fig1K 同一样式）----------------
 PanelColor = TransferLearning.Color12h / 255;
-Fig = iPanelFigure('English FigS4B divergence vs learning speed', 3.0, 4.0);
+Fig = iPanelFigure(['English ', TransferLearning.FigureId(mfilename), ' divergence vs learning speed'], 3.0, 4.0);
 [St, PointHandle] = iPanel1K(x, y, PanelColor, '💡12h', 'Divergence');
 fprintf('  n = %d, R = %+.3f, p = %.4g\n', St.N, St.Rho, St.PValue);
 
 TransferLearning.ApplyStandardExportStyle(Fig, 1);
 PointHandle.SizeData = 10;
-SvgPath = TransferLearning.StandardFigureSvgPath('English_FigS4B_DivergenceVsLearningSpeed.svg');
+SvgPath = TransferLearning.StandardFigureSvgPath(['English_', TransferLearning.FigureId(mfilename), '_DivergenceVsLearningSpeed.svg']);
 print(Fig, SvgPath, '-dsvg');
 
 %% ================= 局部函数 =================

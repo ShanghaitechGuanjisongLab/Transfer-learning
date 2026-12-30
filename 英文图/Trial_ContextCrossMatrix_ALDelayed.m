@@ -83,7 +83,7 @@ end
 fprintf('(k/m* = mice with accuracy > 0.5; k/mt = time points above the null 95%% within 1.0-1.5 s; p = the 1.0-1.5 s window as a whole)\n');
 
 %% ---------- figure ----------
-f = figure('Color', 'w', 'Name', 'English FigS2D ALDelayed cue decoder 3x3 context matrix');
+f = figure('Color', 'w', 'Name', ['English ', TransferLearning.FigureId(mfilename), ' ALDelayed cue decoder 3x3 context matrix']);
 f.Units = 'centimeters';
 f.Position(3:4) = [6.75, 6];
 Layout = tiledlayout(f, nCtx, nCtx, 'TileSpacing', 'tight', 'Padding', 'tight');
@@ -150,7 +150,7 @@ for r = 1:nCtx
 	end
 end
 
-svgPath = TransferLearning.ExportStandardFigure(f, 1, 'English_FigS2D_Delayed_ContextCrossMatrix.svg');
+svgPath = TransferLearning.ExportStandardFigure(f, 1, ['English_', TransferLearning.FigureScriptName(mfilename), '.svg']);
 fprintf('Wrote: %s\n', svgPath);
 
 assignin('base', 'Trial_ContextCrossMatrix_ALDelayed_Stats', struct('accM', accM, 'curves', curves, ...

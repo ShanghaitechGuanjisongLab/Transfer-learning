@@ -41,7 +41,7 @@ for iStage = 1:numel(stageLabels)
 		LayerValues(iLayer, :) = values.';
 		values = values(isfinite(values));
 		if numel(values) < 2
-			error('Fig3F:InsufficientMice', '%s / %s has fewer than two valid mice.', stageLabels(iStage), layerLabels(iLayer));
+			error([TransferLearning.FigureId(mfilename), ':InsufficientMice'], '%s / %s has fewer than two valid mice.', stageLabels(iStage), layerLabels(iLayer));
 		end
 		fprintf('%-6s %-8s n=%d, mean=%.4f, SEM=%.4f\n', ...
 			layerLabels(iLayer), stageLabels(iStage), numel(values), mean(values), std(values) / sqrt(numel(values)));
@@ -57,7 +57,7 @@ for iTile = 1:size(plotPairs, 1)
 end
 
 %% 绘图
-f = figure('Color', 'w', 'Name', 'English Fig3F light divergence by layer');
+f = figure('Color', 'w', 'Name', ['English ', TransferLearning.FigureId(mfilename), ' light divergence by layer']);
 f.Units = 'centimeters';
 f.Position(3:4) = [9, 8];
 %% 
@@ -90,7 +90,7 @@ MATLAB.Graphics.UnifyAxesLims(axAll, @ylim);
 if exist('SkipFigurePrint','var') && SkipFigurePrint
 	return;
 end
-svgPath = TransferLearning.StandardFigureSvgPath('English_Fig3F_DivergenceByLayer_NaiveVsTransfer.svg');
+svgPath = TransferLearning.StandardFigureSvgPath(['English_', TransferLearning.FigureId(mfilename), '_DivergenceByLayer_NaiveVsTransfer.svg']);
 print(f, svgPath, '-dsvg');
 fprintf('Wrote: %s\n', svgPath);
 

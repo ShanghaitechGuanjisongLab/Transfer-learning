@@ -22,20 +22,20 @@ DS = UniExp.DataSet(matPath);
 % --- 2) Build group table (Mouse -> Group)
 S = DS.Mice;
 if isempty(S)
-	error('Fig2HcFos:EmptyMiceTable', 'DS.Mice is empty.');
+	error([TransferLearning.FigureId(mfilename), ':EmptyMiceTable'], 'DS.Mice is empty.');
 end
 if ~ismember('Mouse', S.Properties.VariableNames)
 	if ~isempty(S.Properties.RowNames)
 		S.Mouse = string(S.Properties.RowNames);
 	else
-		error('Fig2HcFos:MissingMouse', 'DS.Mice has no Mouse column or RowNames.');
+		error([TransferLearning.FigureId(mfilename), ':MissingMouse'], 'DS.Mice has no Mouse column or RowNames.');
 	end
 end
 S.Mouse = string(S.Mouse);
 needVars = ["ExpressedBrain", "MarkTimes"];
 for k = 1:numel(needVars)
 	if ~ismember(needVars(k), string(S.Properties.VariableNames))
-		error('Fig2HcFos:MissingMiceVar', 'DS.Mice lacks required var: %s', needVars(k));
+		error([TransferLearning.FigureId(mfilename), ':MissingMiceVar'], 'DS.Mice lacks required var: %s', needVars(k));
 	end
 end
 S.Group = string(S.ExpressedBrain);
@@ -49,13 +49,13 @@ S = S(ismember(S.Group, ["Control", "MOp"]), :);
 [~, ia] = unique(S.Mouse, 'stable');
 S = S(ia, :);
 if isempty(S)
-	error('Fig2HcFos:EmptyGroups', 'No mice left after filtering to Control/MOp.');
+	error([TransferLearning.FigureId(mfilename), ':EmptyGroups'], 'No mice left after filtering to Control/MOp.');
 end
 
 % --- 3) Query LightWater behavior blocks -> session level
 B = TransferLearning.BehaviorSessions.iQueryLightWaterBlocks(DS, false);
 if isempty(B)
-	error('Fig2HcFos:EmptyBehavior', 'No LightWater behavior rows found.');
+	error([TransferLearning.FigureId(mfilename), ':EmptyBehavior'], 'No LightWater behavior rows found.');
 end
 B.Mouse = string(B.Mouse);
 B.DateTime = TransferLearning.BehaviorSessions.iNormalizeDateTime(B.DateTime);
@@ -80,7 +80,7 @@ for g = 1:numel(grpOrder)
 end
 LickResult = TransferLearning.Metrics.CFosLickEventSummary();
 %% ================= 出图 =================
-outName = 'English_Fig5C_cFos_BlocksTo50.svg';
+outName = ['English_', TransferLearning.FigureId(mfilename), '_cFos_BlocksTo50.svg'];
 barScale = 2;
 barWcm = 2.5;
 barHcm = 4;

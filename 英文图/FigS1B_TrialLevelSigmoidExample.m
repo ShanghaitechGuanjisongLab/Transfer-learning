@@ -10,8 +10,8 @@ warning('off', 'UniExp:Exception:Block_must_warn');
 
 mouse = "vtf0050";
 [~, TrialTable, Slopes, Excluded] = TransferLearning.Metrics.Fig1BehaviorTrialData();
-assert(~any(Excluded.Mouse==mouse),'FigS1B:ExcludedExample','示例鼠须属于正式分析的保留样本。');
-assert(any(Slopes.Mouse==mouse),'FigS1B:MissingExample','示例鼠缺少正式斜率拟合。');
+assert(~any(Excluded.Mouse==mouse),[TransferLearning.FigureId(mfilename), ':ExcludedExample'],'示例鼠须属于正式分析的保留样本。');
+assert(any(Slopes.Mouse==mouse),[TransferLearning.FigureId(mfilename), ':MissingExample'],'示例鼠缺少正式斜率拟合。');
 Tq = TrialTable(TrialTable.Mouse==mouse & TrialTable.Stimulus=="LightWater",:);
 Tq = Tq(isfinite(Tq.Behavior),:);
 Tq = sortrows(Tq,{'DateTime','BlockUID','TrialIndex'});
@@ -24,7 +24,7 @@ fitTL = fitglm(x,y,'Distribution','binomial','Link','logit');
 kTL = fitTL.Coefficients.Estimate(2);
 midTL = -fitTL.Coefficients.Estimate(1)/kTL;
 lowTL = 0;
-assert(abs(kTL-Slopes.Slope(Slopes.Mouse==mouse))<1e-8,'FigS1B:SlopeMismatch','示例斜率与正式分析不一致。');
+assert(abs(kTL-Slopes.Slope(Slopes.Mouse==mouse))<1e-8,[TransferLearning.FigureId(mfilename), ':SlopeMismatch'],'示例斜率与正式分析不一致。');
 fprintf('%s：%d block / %d trial；逐 trial sigmoid k=%.2f，midpoint=%.2f。\n', ...
 	mouse, nBlock, numel(x), kTL, midTL);
 
@@ -34,7 +34,7 @@ cFit = iBlend(cMain, [0 0 0], 0.20);
 cGray = [0.45 0.45 0.45];
 %% 
 
-fig = figure('Color', 'w', 'Name', 'FigS1B trial-level sigmoid example');
+fig = figure('Color', 'w', 'Name', [TransferLearning.FigureId(mfilename), ' trial-level sigmoid example']);
 fig.Units = 'centimeters';
 fig.Position(3:4) = [4 4];
 ax1 = axes(fig);
@@ -59,7 +59,7 @@ box(ax1, 'off');
 TransferLearning.ApplyStandardExportStyle(fig,1);
 ax1.YTick(ax1.YTick<0|ax1.YTick>1)=[];
 ax1.XTick(ax1.XTick<1)=[];
-svgPath = TransferLearning.StandardFigureSvgPath('English_FigS1B_TrialLevelSigmoidExample.svg');
+svgPath = TransferLearning.StandardFigureSvgPath(['English_', TransferLearning.FigureId(mfilename), '_TrialLevelSigmoidExample.svg']);
 print(fig, svgPath, '-dsvg');
 fprintf('Wrote: %s\n', svgPath);
 

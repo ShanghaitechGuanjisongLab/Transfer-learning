@@ -23,7 +23,7 @@ xs = TransferLearning.Xs;
 if isduration(xs), xsSec = seconds(xs); else, xsSec = double(xs); end
 baseMask = (xsSec >= -3) & (xsSec < 0);
 [idx1s, ok1s] = iFindTimeIndex(xsSec, 1, 0.25);
-if ~ok1s, error('Fig1F:No1s', 'Cannot find sample close to 1s.'); end
+if ~ok1s, error([TransferLearning.FigureId(mfilename), ':No1s'], 'Cannot find sample close to 1s.'); end
 kSigma = 3;
 
 %% --- 计数与几何：两个队列 ---
@@ -41,7 +41,7 @@ end
 %% --- draw：1×2 tiledlayout ---
 figWCm = 7.0;
 figHCm = 4.0;
-f = figure('Color', 'w', 'Name', 'Fig1F Cell Venn (Transfer vs Gap 7d)');
+f = figure('Color', 'w', 'Name', [TransferLearning.FigureId(mfilename), ' Cell Venn (Transfer vs Gap 7d)']);
 f.Units = 'centimeters';
 f.Position(3:4) = [figWCm, figHCm];
 
@@ -60,7 +60,7 @@ for CohortIndex = 1:2
 end
 MATLAB.Graphics.UnifyAxesLims(Axes(:), @xlim, @ylim);
 
-svgPath = TransferLearning.ExportStandardFigure(f, 1, 'English_Fig1F_CellVenn.svg');
+svgPath = TransferLearning.ExportStandardFigure(f, 1, ['English_', TransferLearning.FigureId(mfilename), '_CellVenn.svg']);
 
 %% ========== Local helpers ==========
 
@@ -98,7 +98,7 @@ nAonly = nA - nAB;
 nBonly = nB - nAB;
 nNone = nAll - nA - nB + nAB;
 
-fprintf('=== Fig1F Venn (%s) ===\n', cohortLabel);
+fprintf(['=== ', TransferLearning.FigureId(mfilename), ' Venn (%s) ===\n'], cohortLabel);
 fprintf('All cells        = %d\n', nAll);
 fprintf('A  learned AW active = %d (%.2f%% of all)\n', nA, 100 * nA / nAll);
 fprintf('B  transfer LW active= %d (%.2f%% of all)\n', nB, 100 * nB / nAll);

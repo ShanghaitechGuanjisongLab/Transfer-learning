@@ -47,7 +47,7 @@ classdef(Abstract)TransferLearning
 		ThinLine=0.5;
 		BarColorDivide=1.5;
 		BarScatterSize=3;
-		OtherScatterSize=10;
+		OtherScatterSize=5;
 	end
 	methods(Static)
 		function MS=MeanSem(Data,ReduceDimension,ConcatDimension)

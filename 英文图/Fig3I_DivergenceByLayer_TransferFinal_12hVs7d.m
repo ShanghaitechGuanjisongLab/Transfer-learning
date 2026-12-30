@@ -45,7 +45,7 @@ for iCohort = 1:numel(datasets)
 		PairedData(Valid, :, iLayer) = values(Valid, :);
 		values = values(Valid, :);
 		if size(values, 1) < 2
-			error('Fig3I:InsufficientPairedMice', '%s / %s 有效配对鼠少于 2 只。', ...
+			error([TransferLearning.FigureId(mfilename), ':InsufficientPairedMice'], '%s / %s 有效配对鼠少于 2 只。', ...
 				cohortLabels(iCohort), layerLabels(iLayer));
 		end
 		vTransfer = values(:, 1);
@@ -58,7 +58,7 @@ for iCohort = 1:numel(datasets)
 end
 
 %% ---------- figure ----------
-f = figure('Color', 'w', 'Name', 'English Fig3I transfer-final divergence by layer');
+f = figure('Color', 'w', 'Name', ['English ', TransferLearning.FigureId(mfilename), ' transfer-final divergence by layer']);
 f.Units = 'centimeters';
 f.Position(3:4) = [9, 8];
 layout = tiledlayout(f, 2, 1, 'TileSpacing', 'tight', 'Padding', 'tight');
@@ -93,7 +93,7 @@ MATLAB.Graphics.UnifyAxesLims(axAll, @ylim);
 if exist('SkipFigurePrint','var') && SkipFigurePrint
 	return;
 end
-svgPath = TransferLearning.StandardFigureSvgPath('English_Fig3I_DivergenceByLayer_TransferFinal_12hVs7d.svg');
+svgPath = TransferLearning.StandardFigureSvgPath(['English_', TransferLearning.FigureId(mfilename), '_DivergenceByLayer_TransferFinal_12hVs7d.svg']);
 print(f, svgPath, '-dsvg');
 fprintf('Wrote: %s\n', svgPath);
 
@@ -115,7 +115,7 @@ DivL23 = nan(numel(Mouse), 1);
 DivL5 = nan(numel(Mouse), 1);
 for iSession = 1:numel(Mouse)
 	nts = Signals(Groups == iSession, :);
-	assert(isscalar(unique(nts.DateTime)), 'Fig3I:MultipleSessions', '%s 在 %s 阶段存在多个光水会话。', Mouse(iSession), Stage);
+	assert(isscalar(unique(nts.DateTime)), [TransferLearning.FigureId(mfilename), ':MultipleSessions'], '%s 在 %s 阶段存在多个光水会话。', Mouse(iSession), Stage);
 	trialUIDs = unique(uint64(nts.TrialUID), 'stable');
 	if numel(trialUIDs) < 2, continue; end
 	[CTT, layers] = iBuildCtt(nts, trialUIDs);

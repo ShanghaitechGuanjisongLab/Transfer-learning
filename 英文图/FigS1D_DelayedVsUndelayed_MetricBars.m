@@ -98,7 +98,7 @@ barScale = 2;
 barWcm = 2;
 barHcm = 4;
 barLabel = ["Undelayed", "Delayed"];
-fb = figure('Color', 'w', 'Name', 'FigS1D metric bars blocks-to-50 over slope');
+fb = figure('Color', 'w', 'Name', [TransferLearning.FigureId(mfilename), ' metric bars blocks-to-50 over slope']);
 fb.Units = 'centimeters';
 fb.Position(3:4) = [barWcm barHcm] * barScale;
 Layout = tiledlayout(fb, 2, 1, TileSpacing="tight", Padding="tight");
@@ -117,7 +117,7 @@ MATLAB.Graphics.PLineRetune(TopComparison.PLine, TopComparison.PText);
 MATLAB.Graphics.PLineRetune(BottomComparison.PLine, BottomComparison.PText);
 TopCaps();
 BottomCaps();
-svgPath = TransferLearning.StandardFigureSvgPath('English_FigS1D_DelayedVsUndelayed_MetricBars_BlocksTo50AndSlope.svg');
+svgPath = TransferLearning.StandardFigureSvgPath(['English_', TransferLearning.FigureId(mfilename), '_DelayedVsUndelayed_MetricBars_BlocksTo50AndSlope.svg']);
 print(fb, svgPath, '-dsvg');
 fprintf('Wrote: %s\n', svgPath);
 

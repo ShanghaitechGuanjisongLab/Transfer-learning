@@ -21,7 +21,7 @@ sessionParts = {
 	iAudioSessions(TransferLearning.LAPureBehavior(), "LAPureBehavior", "Transfer", "Final", "Transfer", false)
 };
 allSessions = vertcat(sessionParts{:});
-if isempty(allSessions), error('FigS1G:EmptyData', '没有有效的声水学习会话。'); end
+if isempty(allSessions), error([TransferLearning.FigureId(mfilename), ':EmptyData'], '没有有效的声水学习会话。'); end
 allSessions = TransferLearning.DelayComparison.AddBlockIndex(allSessions);
 % Audio-water Transfer is a separate experiment from the 12 h light-water cohort.
 groupColor = [TransferLearning.ColorNaiveAudio; TransferLearning.ColorSpare(1, :)] / 255;
@@ -57,7 +57,7 @@ metricYlab = ["First block hit rate", "Blocks to 50%"];
 barScale = 2;
 barWcm = 2.0;
 barHcm = 3.75;
-fb = figure('Color', 'w', 'Name', 'FigS1G AudioWater metric bars first block over blocks to 50');
+fb = figure('Color', 'w', 'Name', [TransferLearning.FigureId(mfilename), ' AudioWater metric bars first block over blocks to 50']);
 fb.Units = 'centimeters';
 fb.Position(3:4) = [barWcm barHcm] * barScale;
 Layout = tiledlayout(fb, 2, 1, TileSpacing="tight", Padding="tight");
@@ -74,7 +74,7 @@ MATLAB.Graphics.PLineRetune(TopComparison.PLine, TopComparison.PText);
 MATLAB.Graphics.PLineRetune(BottomComparison.PLine, BottomComparison.PText);
 TopCaps();
 BottomCaps();
-svgPath = TransferLearning.StandardFigureSvgPath('English_FigS1G_AudioWater_MetricBars_FirstBlockAndBlocksTo50.svg');
+svgPath = TransferLearning.StandardFigureSvgPath(['English_', TransferLearning.FigureId(mfilename), '_AudioWater_MetricBars_FirstBlockAndBlocksTo50.svg']);
 print(fb, svgPath, '-dsvg');
 fprintf('Wrote: %s\n', svgPath);
 

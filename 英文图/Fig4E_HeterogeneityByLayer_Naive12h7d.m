@@ -39,10 +39,10 @@ for iL = 1:numel(layers)
 		use = H.Group == cohorts(iG) & H.Layer == layers(iL);
 		n = sum(use);
 		if n < 2
-			error('Fig4E:InsufficientData', '%s / %s has only %d valid mice.', layers(iL), cohorts(iG), n);
+			error([TransferLearning.FigureId(mfilename), ':InsufficientData'], '%s / %s has only %d valid mice.', layers(iL), cohorts(iG), n);
 		end
 		if numel(unique(H.Mouse(use))) ~= n
-			error('Fig4E:DuplicateMouseRow', '%s / %s contains duplicate mouse rows.', layers(iL), cohorts(iG));
+			error([TransferLearning.FigureId(mfilename), ':DuplicateMouseRow'], '%s / %s contains duplicate mouse rows.', layers(iL), cohorts(iG));
 		end
 	end
 end
@@ -58,7 +58,7 @@ for iL = 1:numel(layers)
 end
 %% Plot
 
-f = figure('Color', 'w', 'Name', 'English Fig4E heterogeneity by layer Naive Transfer Gap7d');
+f = figure('Color', 'w', 'Name', ['English ', TransferLearning.FigureId(mfilename), ' heterogeneity by layer Naive Transfer Gap7d']);
 f.Units = 'centimeters';
 CanvasSizeMm = [100, 70];
 f.Position(3:4) = CanvasSizeMm / 10;
@@ -108,7 +108,7 @@ for iTile = 1:numel(axAll)
 	retuneByTile{iTile}();
 end
 MATLAB.Graphics.UnifyAxesLims(axAll, @ylim);
-svgPath = TransferLearning.Style.PrintSizedSvg(f, 'English_Fig4E_HeterogeneityByLayer_Naive12h7d.svg', CanvasSizeMm);
+svgPath = TransferLearning.Style.PrintSizedSvg(f, ['English_', TransferLearning.FigureId(mfilename), '_HeterogeneityByLayer_Naive12h7d.svg'], CanvasSizeMm);
 fprintf('Wrote: %s\n', svgPath);
 
 %% ========== local functions ==========

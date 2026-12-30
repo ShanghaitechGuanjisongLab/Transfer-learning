@@ -21,7 +21,7 @@ assert(all(isfinite(Trend)) && all(isfinite(CI), 'all'), ...
 Stat = AudioWaterBlockDivergenceStats;
 %% 
 
-Figure = figure(Color='w', Name='English FigS4C AudioWater learning divergence', Units='centimeters');
+Figure = figure(Color='w', Name=['English ', TransferLearning.FigureId(mfilename), ' AudioWater learning divergence'], Units='centimeters');
 Figure.Position(3:4) = [3,4];
 hold on;
 box off;
@@ -30,7 +30,7 @@ ylabel('Divergence');
 iPlotTile(AudioWaterBlockDivergence, NewX, Trend, CI);
 title('🔊');
 subtitle(sprintf('R = %.2f, %s', Stat.SpearmanRho, TransferLearning.Style.FormatPValueText(Stat.SpearmanP)));
-SvgPath = TransferLearning.ExportStandardFigure(Figure, 1, 'English_FigS4C_AudioWaterPerformanceVsDivergence.svg');
+SvgPath = TransferLearning.ExportStandardFigure(Figure, 1, ['English_', TransferLearning.FigureId(mfilename), '_AudioWaterPerformanceVsDivergence.svg']);
 fprintf('Wrote: %s\n', SvgPath);
 
 function iPlotTile(T, NewX, YFit, YCI)

@@ -26,14 +26,14 @@ ALB = TransferLearning.AudioLightBaseline();
 Reactivation = iBuildProb_TransferGivenLearnedAudio_1s_PerMouseLayer( ...
 	DataSet = ALB, Source = "AudioLightBaseline", RequireHitMiss = false);
 if isempty(Reactivation)
-	error('FigS4A:EmptyReactivation', '12 h 队列没有可计算的重激活率。');
+	error([TransferLearning.FigureId(mfilename), ':EmptyReactivation'], '12 h 队列没有可计算的重激活率。');
 end
 
 %% ---------------- 作图：MOp2/3 与 MOp5 两个 tile ----------------
 PanelColor = TransferLearning.Color12h / 255;
 LayerNames = ["MOp2/3", "MOp5"];
 ProbabilityFields = ["Prob23", "Prob5"];
-Fig = figure(Color='w', Name='English FigS4A reactivation vs learning speed', Units='centimeters');
+Fig = figure(Color='w', Name=['English ', TransferLearning.FigureId(mfilename), ' reactivation vs learning speed'], Units='centimeters');
 Fig.Position(3:4) = [3.5, 4];
 Layout = tiledlayout(Fig, 1, 2, TileSpacing='tight', Padding='tight');
 Axes = gobjects(1, 2);
@@ -58,7 +58,7 @@ for PointHandle = PointHandles(:).'
 	PointHandle.SizeData = 10;
 end
 
-SvgPath = TransferLearning.StandardFigureSvgPath('English_FigS4A_ReactivationVsLearningSpeed.svg');
+SvgPath = TransferLearning.StandardFigureSvgPath(['English_', TransferLearning.FigureId(mfilename), '_ReactivationVsLearningSpeed.svg']);
 print(Fig, SvgPath, '-dsvg');
 
 %% ================= 局部函数 =================

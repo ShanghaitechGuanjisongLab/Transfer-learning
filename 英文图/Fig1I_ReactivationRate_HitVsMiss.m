@@ -17,7 +17,7 @@ end
 
 R = iBuildProb_TransferGivenLearnedAudio_1s_PerMouseLayer(DataSet=TransferLearning.AudioLightBaseline(), RequireHitMiss=true);
 if isempty(R)
-	error('Fig1I:Empty', 'No valid mice for Reactivation Hit/Miss.');
+	error([TransferLearning.FigureId(mfilename), ':Empty'], 'No valid mice for Reactivation Hit/Miss.');
 end
 
 % 合并 2/3 与 5 层：按 learned-active 细胞数加权（= 两层细胞合并后重算 P(T|L)）
@@ -33,7 +33,7 @@ learnedActiveCells = R.NLearnedActive23 + R.NLearnedActive5;
 nCells = sum(learnedActiveCells(mask), 'omitnan');
 %% 
 
-f = figure('Color','w', 'Name','English Fig1I Reactivation Hit vs Miss');
+f = figure('Color','w', 'Name',['English ', TransferLearning.FigureId(mfilename), ' Reactivation Hit vs Miss']);
 f.Units = 'centimeters';
 f.Position(3:4) = [4,6];   % 30 × 40 mm（与 Fig1J/1K 一致）
 hold on;
@@ -73,7 +73,7 @@ if isfinite(p)
 	end
 end
 
-svgName = "English_Fig1I_ReactivationRate_HitVsMiss.svg";
+svgName = "English_" + TransferLearning.FigureId(mfilename) + "_ReactivationRate_HitVsMiss.svg";
 xticks([1,2]);
 xticklabels({'Hit','Miss'});
 xlim([0.5,2.5]);

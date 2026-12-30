@@ -16,7 +16,7 @@
 % - Keep this file as a script (do NOT convert to function).
 % - Open in MATLAB Editor and Run/F5.
 
-svgName = "English_Fig5K_ModelLayerNeuronTypeHeterogeneityTH.svg";
+svgName = "English_" + TransferLearning.FigureId(mfilename) + "_ModelLayerNeuronTypeHeterogeneityTH.svg";
 
 thisDir = fileparts(mfilename('fullpath'));
 if ~exist('TransferLearning', 'class')
@@ -38,14 +38,14 @@ groupColors = [TransferLearning.Color12h; TransferLearning.ColorTH] / 255;
 %% 
 
 % 规范：两行 bar tile 可选放大 ×2（同中文 63E）；高 8 cm，宽 9 cm；legend 挂 Layout 北侧
-fig = figure('Color', 'w', 'Name', 'English Fig5K model Normal TH heterogeneity');
+fig = figure('Color', 'w', 'Name', ['English ', TransferLearning.FigureId(mfilename), ' model Normal TH heterogeneity']);
 fig.Units = 'centimeters';
 fig.Position(3:4) = [10, 8];
 
 tileLayout = tiledlayout(fig, 2, 1, 'TileSpacing', 'tight', 'Padding', 'tight');
 summaryCells = cell(numel(layerNames), 1);
 optionalCells = cell(numel(layerNames), 1);
-fprintf('=== English Fig5K model Normal vs TH-inhibited heterogeneity ===\n');
+fprintf(['=== English ', TransferLearning.FigureId(mfilename), ' model Normal vs TH-inhibited heterogeneity ===\n']);
 for layerIndex = 1:numel(layerNames)
 	layerName = layerNames(layerIndex);
 	ax = nexttile(tileLayout, layerIndex);

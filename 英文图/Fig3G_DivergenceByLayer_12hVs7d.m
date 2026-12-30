@@ -42,7 +42,7 @@ end
 %% ---------- 画图 ----------
 pairCols = [TransferLearning.Color12h; TransferLearning.Color7d] / 255;
 
-f = figure('Color', 'w', 'Name', 'English Fig3H divergence by layer 12h vs 7d');
+f = figure('Color', 'w', 'Name', ['English ', TransferLearning.FigureId(mfilename), ' divergence by layer 12h vs 7d']);
 f.Units = 'centimeters';
 f.Position(3:4) = [9, 4];
 ax = gca;
@@ -52,7 +52,7 @@ ylabel(ax, 'Divergence');
 TransferLearning.ApplyStandardExportStyle(f, 2);
 MATLAB.Graphics.PLineRetune(Comparisons.PLine, Comparisons.PText);
 CapsizeRetune();
-svgPath = TransferLearning.StandardFigureSvgPath('English_Fig3H_DivergenceByLayer_12hVs7d.svg');
+svgPath = TransferLearning.StandardFigureSvgPath(['English_', TransferLearning.FigureId(mfilename), '_DivergenceByLayer_12hVs7d.svg']);
 print(f, svgPath, '-dsvg');
 
 %% ================= 局部函数 =================

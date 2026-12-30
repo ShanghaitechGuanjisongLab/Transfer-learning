@@ -45,7 +45,7 @@ fprintf('组效应（LMM: Performance ~ Block + Group + (1|Mouse)，block 1-%d�
 figScale = 2;          %导出倍率：90×80 mm、12 pt → 排版缩 1/2 得 45×40 mm、6 pt
 figWmm = 45;
 figHmm = 40;
-f = figure('Color', 'w', 'Name', 'Fig5E TH learning curve (blocks 1-7)');
+f = figure('Color', 'w', 'Name', [TransferLearning.FigureId(mfilename), ' TH learning curve (blocks 1-7)']);
 f.Units = 'centimeters';
 f.Position(3:4) = [figWmm, figHmm] / 10 * figScale;
 hold on;
@@ -89,7 +89,7 @@ ax.YLim(1)=0;
 %先上标准样式（线宽统一成 1 pt），再单独把误差棒调细到 0.5 pt
 TransferLearning.ApplyStandardExportStyle(f, figScale);
 set(findall(f, 'Type', 'line', '-regexp', 'Tag', '^errBar'), 'LineWidth', 0.5 * figScale);
-svgPath = TransferLearning.StandardFigureSvgPath('English_Fig5E_THInhibit_LearningCurve_First7.svg');
+svgPath = TransferLearning.StandardFigureSvgPath(['English_', TransferLearning.FigureId(mfilename), '_THInhibit_LearningCurve_First7.svg']);
 print(f, svgPath, '-dsvg');
 
 %% ================= 局部函数 =================

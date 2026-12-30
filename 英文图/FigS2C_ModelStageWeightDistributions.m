@@ -16,6 +16,6 @@ else
 	save(CacheFile, 'StageWeightValues', 'StageRunInfo', 'Params', '-v7.3');
 end
 Figure = TransferLearning.PlotAllConnectionWeightDistributionsByStage(StageWeightValues);
-Figure.Name = 'English FigS2C stage weight distributions';
-SvgPath = TransferLearning.ExportStandardFigure(Figure, 1, 'English_FigS2C_ModelStageWeightDistributions.svg', HatchModelBars=true);
+Figure.Name = ['English ', TransferLearning.FigureId(mfilename), ' stage weight distributions'];
+SvgPath = TransferLearning.ExportStandardFigure(Figure, 1, ['English_', TransferLearning.FigureId(mfilename), '_ModelStageWeightDistributions.svg'], HatchModelBars=true);
 assignin('base', 'FigS2C_ModelStats', struct('Weights', StageWeightValues, 'RunInfo', StageRunInfo, 'Figure', Figure, 'SvgPath', SvgPath));

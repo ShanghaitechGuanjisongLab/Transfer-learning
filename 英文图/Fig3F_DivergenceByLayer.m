@@ -32,7 +32,7 @@ PairedData = permute(cat(3, DivByLayer{1}{:, layerFields}, DivByLayer{2}{:, laye
 assert(all(isfinite(PairedData), 'all'), '存在缺失的阶段或皮层，不能按完全配对分析。');
 %% 
 
-f = figure('Color', 'w', 'Name', 'English Fig3E audio divergence by layer');
+f = figure('Color', 'w', 'Name', ['English ', TransferLearning.FigureId(mfilename), ' audio divergence by layer']);
 f.Units = 'centimeters';
 f.Position(3:4) = [9, 4];
 ax = gca;
@@ -42,7 +42,7 @@ ylabel(ax, 'Divergence');
 TransferLearning.ApplyStandardExportStyle(f, 2);
 MATLAB.Graphics.PLineRetune(Comparisons.PLine, Comparisons.PText);
 CapsizeRetune();
-svgPath = TransferLearning.StandardFigureSvgPath('English_Fig3E_DivergenceByLayer.svg');
+svgPath = TransferLearning.StandardFigureSvgPath(['English_', TransferLearning.FigureId(mfilename), '_DivergenceByLayer.svg']);
 print(f, svgPath, '-dsvg');
 
 %% ========== local functions ==========

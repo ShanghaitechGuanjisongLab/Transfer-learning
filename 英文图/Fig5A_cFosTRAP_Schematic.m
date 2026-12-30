@@ -94,9 +94,9 @@ Lines(end+1) = iArrow(Col2(2), 305, Col3(1), 305);
 
 Lines(end+1) = '</svg>';
 
-SvgPath = TransferLearning.StandardFigureSvgPath('English_Fig5A_cFosTRAP_Schematic.svg');
+SvgPath = TransferLearning.StandardFigureSvgPath(['English_', TransferLearning.FigureId(mfilename), '_cFosTRAP_Schematic.svg']);
 FileID = fopen(SvgPath, 'w', 'n', 'UTF-8');
-assert(FileID >= 0, '无法写入 Fig5A 示意图 SVG。');
+assert(FileID >= 0, ['无法写入 ', TransferLearning.FigureId(mfilename), ' 示意图 SVG。']);
 FileCleanup = onCleanup(@()fclose(FileID));
 fprintf(FileID, '%s\n', Lines);
 clear FileCleanup;

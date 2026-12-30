@@ -126,7 +126,7 @@ fprintf('色标范围 ±%.2f（= sqrt(max|z|)=sqrt(%.1f)）；|z|>cMax 占 %.2f%
 
 %% 画图
 figW = 9.0; figH = 7; figScale = 2;   % 成品 90 × 90 mm（画布 ×figScale，字号 6 pt）
-f = figure('Color', 'w', 'Name', 'Fig1 learned-active response heatmap 2x3');
+f = figure('Color', 'w', 'Name', [TransferLearning.FigureId(mfilename), ' learned-active response heatmap 2x3']);
 f.Units = 'centimeters';
 f.Position(3:4) = [figW figH] * figScale;
 t = tiledlayout(f, 2, 3, 'TileSpacing', 'compact', 'Padding', 'tight');
@@ -176,6 +176,6 @@ title(t,'🔊💧 Learned-active ensemble');
 cb = colorbar(axForCb);
 cb.Layout.Tile = 'east';
 cb.Label.String = 'z-score';
-p = TransferLearning.ExportStandardFigure(f, figScale, 'English_Fig1E_ResponseHeatmap_2x3.svg');
+p = TransferLearning.ExportStandardFigure(f, figScale, ['English_', TransferLearning.FigureId(mfilename), '_ResponseHeatmap_2x3.svg']);
 %% 
-print(f,TransferLearning.StandardFigureSvgPath('English_Fig1E_ResponseHeatmap_2x3.eps'),'-depsc');
+print(f,TransferLearning.StandardFigureSvgPath(['English_', TransferLearning.FigureId(mfilename), '_ResponseHeatmap_2x3.eps']),'-depsc');

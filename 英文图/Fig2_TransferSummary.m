@@ -60,7 +60,7 @@ Lines = [
 	"</svg>"
 ];
 
-SvgPath = TransferLearning.StandardFigureSvgPath('English_Fig2_TransferSummary.svg');
+SvgPath = TransferLearning.StandardFigureSvgPath(['English_', TransferLearning.FigureId(mfilename), '_TransferSummary.svg']);
 FileID = fopen(SvgPath, 'w', 'n', 'UTF-8');
 assert(FileID >= 0, 'Unable to write the transfer summary SVG: %s', SvgPath);
 FileCleanup = onCleanup(@()fclose(FileID));

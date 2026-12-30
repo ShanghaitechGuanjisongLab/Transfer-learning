@@ -21,7 +21,7 @@ sessionParts = {
 	iAudioSessions(TransferLearning.LAPureBehavior(), "LAPureBehavior", "Transfer", "Final", "Transfer", false)
 };
 allSessions = vertcat(sessionParts{:});
-if isempty(allSessions), error('FigS1F:EmptyData', '没有有效的声水学习会话。'); end
+if isempty(allSessions), error([TransferLearning.FigureId(mfilename), ':EmptyData'], '没有有效的声水学习会话。'); end
 allSessions = TransferLearning.DelayComparison.AddBlockIndex(allSessions);
 % Audio-water Transfer is a separate experiment from the 12 h light-water cohort.
 groupColor = [TransferLearning.ColorNaiveAudio; TransferLearning.ColorSpare(1, :)] / 255;
@@ -63,7 +63,7 @@ fprintf('LMM Group p：block 1-%d = %.4g；全部 block = %.4g\n', maxBlock, pGr
 figScale = 2;
 figWmm = 35;
 figHmm = 40;
-f = figure('Color', 'w', 'Name', 'FigS1F AudioWater learning curve (blocks 1-7)');
+f = figure('Color', 'w', 'Name', [TransferLearning.FigureId(mfilename), ' AudioWater learning curve (blocks 1-7)']);
 f.Units = 'centimeters';
 f.Position(3:4) = [figWmm, figHmm] / 10 * figScale;
 hold on;
@@ -99,7 +99,7 @@ set(findall(f, 'Type', 'line', '-regexp', 'Tag', '^errBar'), 'LineWidth', 0.5 * 
 ax.YLim(1)=0;
 ax.XTick(ax.XTick<1)=[];
 ax.YTick(ax.YTick>1.1)=[];
-svgPath = TransferLearning.StandardFigureSvgPath('English_FigS1F_AudioWater_NaiveVsTransfer_LearningCurve.svg');
+svgPath = TransferLearning.StandardFigureSvgPath(['English_', TransferLearning.FigureId(mfilename), '_AudioWater_NaiveVsTransfer_LearningCurve.svg']);
 print(f, svgPath, '-dsvg');
 
 %% ================= 局部函数 =================

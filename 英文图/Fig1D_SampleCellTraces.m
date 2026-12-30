@@ -20,7 +20,7 @@ kSigma = 3;
 
 D = iCollect(TransferLearning.ImagingData(TransferLearning.AudioLightBaseline()), baseMask, idx1s, kSigma);
 if isempty(D.uid)
-	error('Fig2Sample:NoCells', 'no matched cells across the four conditions');
+	error([TransferLearning.FigureId(mfilename), 'Sample:NoCells'], 'no matched cells across the four conditions');
 end
 
 zN1 = D.M{1}(:, idx1s);
@@ -36,7 +36,7 @@ fprintf('mean z @1s : naiveAO %5.2f | naiveAW %5.2f | learned %5.2f | transfer %
 maskA = (zL > zT) & (zT > zN2) & isfinite(zL) & isfinite(zT) & isfinite(zN2);
 fprintf('cells with z(learned) > z(transfer) > z(naive AW) = %d\n', nnz(maskA));
 if nnz(maskA) == 0
-	warning('Fig2Sample:NoMonotonic', 'no monotonic cell; fallback to max(zL - zT)');
+	warning([TransferLearning.FigureId(mfilename), 'Sample:NoMonotonic'], 'no monotonic cell; fallback to max(zL - zT)');
 	iA = iArgMax(zL - zT);
 else
 	idx = find(maskA);
@@ -66,7 +66,7 @@ xsPlot = xsSec(xMask);
 
 figWCm = 7.5;
 figHCm = 4.0;
-f = figure('Color', 'w', 'Name', 'Fig2 sample cells');
+f = figure('Color', 'w', 'Name', [TransferLearning.FigureId(mfilename), ' sample cells']);
 f.Units = 'centimeters';
 f.Position(3:4) = [figWCm, figHCm];
 
@@ -173,7 +173,7 @@ assignin('base', 'Fig1D_SampleCells', struct('iA', iA, 'iB', iB, 'uid', D.uid, .
 if exist('SkipFigurePrint', 'var') && isequal(SkipFigurePrint, true)
 	svgPath = '';
 else
-	svgPath = TransferLearning.ExportStandardFigure(f, 1, 'English_Fig1D_SampleCellTraces.svg');
+	svgPath = TransferLearning.ExportStandardFigure(f, 1, ['English_', TransferLearning.FigureId(mfilename), '_SampleCellTraces.svg']);
 	fprintf('\nWrote: %s\n', svgPath);
 end
 

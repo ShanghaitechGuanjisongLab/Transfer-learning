@@ -9,7 +9,7 @@ if ~exist('UniExp.DataSet', 'class')
 	end
 end
 PlotData = TransferLearning.ComputeLocalWindowGapDecoderMatrix();
-assert(PlotData.PlotDataVersion == 6 && PlotData.PreDuration == 1.5 && PlotData.PostDuration == 1.5, 'Fig2C:InvalidPlotData', '需要cue前后各1.5 s的解码和±1 s时点概率。');
+assert(PlotData.PlotDataVersion == 6 && PlotData.PreDuration == 1.5 && PlotData.PostDuration == 1.5, [TransferLearning.FigureId(mfilename), ':InvalidPlotData'], '需要cue前后各1.5 s的解码和±1 s时点概率。');
 Source = PlotData.PerMouse;
 TestKeys = ["LearnedAudioWater", "Transfer12hLightWater", "Transfer7dLightWater"];
 TestLabels = [" Learned🔊💧", " Transfer💡💧", " Gap7d💡💧"];
@@ -19,16 +19,16 @@ Selected.PointDelta = Selected.PAtPlus1s - Selected.PAtMinus1s;
 TestRows = cell(1, numel(TestKeys));
 for TestIndex = 1:numel(TestKeys)
 	Rows = Selected(Selected.Test == TestKeys(TestIndex), :);
-	assert(height(Rows) >= 2 && height(Rows) == numel(unique(Rows.Mouse)) && all(isfinite(Rows.PointDelta)), 'Fig2C:InvalidSamples', '%s 需要每鼠一个有效的时点差值。', TestKeys(TestIndex));
+	assert(height(Rows) >= 2 && height(Rows) == numel(unique(Rows.Mouse)) && all(isfinite(Rows.PointDelta)), [TransferLearning.FigureId(mfilename), ':InvalidSamples'], '%s 需要每鼠一个有效的时点差值。', TestKeys(TestIndex));
 	TestRows{TestIndex} = Rows;
 end
 [Matched, LearnedIndex] = ismember(string(TestRows{2}.Mouse), string(TestRows{1}.Mouse));
-assert(all(Matched) && ~any(ismember(string(TestRows{2}.Mouse), string(TestRows{3}.Mouse))), 'Fig2C:InvalidCohorts', 'Transfer 鼠必须都有 Learned 数据，且不能与 Gap7d 鼠重叠。');
+assert(all(Matched) && ~any(ismember(string(TestRows{2}.Mouse), string(TestRows{3}.Mouse))), [TransferLearning.FigureId(mfilename), ':InvalidCohorts'], 'Transfer 鼠必须都有 Learned 数据，且不能与 Gap7d 鼠重叠。');
 PairedValues = [TestRows{1}.PointDelta(LearnedIndex), TestRows{2}.PointDelta];
 IndependentValues = {TestRows{2}.PointDelta.'; TestRows{3}.PointDelta.'};
 
 %% 绘图
-Fig = figure(Name='英文图2C：Learned 训练在三个测试条件下的解码差值', Units='centimeters');
+Fig = figure(Name=['英文图', erase(TransferLearning.FigureId(mfilename), 'Fig'), '：Learned 训练在三个测试条件下的解码差值'], Units='centimeters');
 Fig.Position(3:4) = [5,4];
 Layout = tiledlayout(Fig, 1,2, TileSpacing='tight', Padding='tight'); 
 Axes(1)=nexttile(Layout, 1);
@@ -50,7 +50,7 @@ for ComparisonIndex = 1:height(Comparisons)
 end
 LeftRetune();
 RightRetune();
-SvgPath = TransferLearning.StandardFigureSvgPath('English_Fig2C_LocalWindow_NaiveVsLearnedAudioWater.svg');
+SvgPath = TransferLearning.StandardFigureSvgPath(['English_', TransferLearning.FigureId(mfilename), '_LocalWindow_NaiveVsLearnedAudioWater.svg']);
 print(Fig, SvgPath, '-dsvg');
 
 function [CapsizeRetune,Optional] = PlotComparison(Ax, Values, GroupPair, Colors)

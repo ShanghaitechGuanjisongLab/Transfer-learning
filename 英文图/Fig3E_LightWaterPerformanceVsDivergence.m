@@ -10,12 +10,8 @@ end
 PlotData = load(CachePath, 'ResultAll', 'Stats', 'ModelStats');
 %% 
 
-Figure = figure(Color='w', Name='English Fig3C LightWater learning divergence', Units='centimeters');
-Figure.Position(3:4) = [12, 8];
-Figure.PaperUnits = 'centimeters';
-Figure.PaperPositionMode = 'manual';
-Figure.PaperPosition = [0, 0, 12, 8];
-Figure.PaperSize = [12, 8];
+Figure = figure(Color='w', Name=['English ', TransferLearning.FigureId(mfilename), ' LightWater learning divergence'], Units='centimeters');
+Figure.Position(3:4) = [5, 3.5];
 Layout = tiledlayout(Figure, 1, 2, TileSpacing='tight', Padding='tight');
 Axes = gobjects(1, 2);
 Cohorts = ["Naive", "Transfer"];
@@ -31,29 +27,29 @@ for TileIndex = 1:numel(Cohorts)
 	Stat = PlotData.Stats(PlotData.Stats.Cohort == Cohort & PlotData.Stats.Measure == "All cells", :);
 	hold(Ax, 'on');
 	box(Ax, 'off');
-	grid(Ax, 'off');
 	iPlotTile(Ax, FitModel.Variables, NewX, Trend, CI);
 	title(Ax, "💡 " + Cohort);
 	text(Ax, 0.98, 0.98, {sprintf('R = %.2f', Stat.SpearmanRho), char(TransferLearning.Style.FormatPValueText(Stat.SpearmanP))}, Units='normalized', HorizontalAlignment='right', VerticalAlignment='top');
 end
 xlabel(Layout, 'Hit rate');
 ylabel(Layout, 'Divergence');
-MATLAB.Graphics.UnifyAxesLims(Axes(:), @xlim, @ylim);
+MATLAB.Graphics.UnifyAxesLims(Axes, @xlim, @ylim);
 Axes(2).YAxis.Visible = 'off';
-SvgPath = TransferLearning.ExportStandardFigure(Figure, 2, 'English_Fig3C_LightWaterPerformanceVsDivergence.svg');
+SvgPath = TransferLearning.ExportStandardFigure(Figure, 1, ['English_', TransferLearning.FigureId(mfilename), '_LightWaterPerformanceVsDivergence.svg']);
 fprintf('Wrote: %s\n', SvgPath);
 
 function iPlotTile(Ax, T, NewX, YFit, YCI)
 fill(Ax, [NewX; flipud(NewX)], [YCI(:, 1); flipud(YCI(:, 2))], [0.35, 0.35, 0.35], ...
 	FaceAlpha=0.12, EdgeColor='none', HandleVisibility='off');
 MouseGroups = findgroups(T.Source, T.Mouse);
-for MouseGroup = unique(MouseGroups)'
-	R = T(MouseGroups == MouseGroup, :);
-	R = sortrows(R, 'Performance');
-	HLine = plot(Ax, R.Performance, R.DivergenceAll, '-o', Color=[0.65, 0.65, 0.65], ...
-		MarkerFaceColor='w', MarkerSize=2.6, LineWidth=0.65, HandleVisibility='off');
-	setappdata(HLine, 'TransferLearningPreserveLineWidth', true);
-end
-HFit = plot(Ax, NewX, YFit, '-', Color=[0.2, 0.2, 0.2], LineWidth=2);
+[~, Order] = sortrows([MouseGroups, T.Performance]);
+Order = Order(~ismissing(MouseGroups(Order)));
+Rows = (1:numel(Order))' + MouseGroups(Order) - 1;
+Coordinates = repmat(double(missing), max([0; Rows]), 2);
+Coordinates(Rows, :) = [T.Performance(Order), T.DivergenceAll(Order)];
+HLine = plot(Ax, Coordinates(:, 1), Coordinates(:, 2), Color=[0.65, 0.65, 0.65], ...
+	LineWidth=0.5, HandleVisibility='off',MarkerSize=TransferLearning.OtherScatterSize,Marker='.');
+setappdata(HLine, 'TransferLearningPreserveLineWidth', true);
+HFit = plot(Ax, NewX, YFit, '-', Color=[0.2, 0.2, 0.2], LineWidth=1);
 setappdata(HFit, 'TransferLearningPreserveLineWidth', true);
 end

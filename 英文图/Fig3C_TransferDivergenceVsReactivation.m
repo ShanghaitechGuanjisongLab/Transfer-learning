@@ -5,7 +5,7 @@ outDirUNC = fullfile('\\Data-Server-2\个人数据\张天夫', char(datetime('no
 ALB = TransferLearning.AudioLightBaseline();
 R = iBuildTransferReactivationTable(ALB);
 if isempty(R)
-	error('Fig3:EmptyReuse', 'No valid mice for reactivation summary.');
+	error([TransferLearning.FigureId(mfilename), ':EmptyReuse'], 'No valid mice for reactivation summary.');
 end
 
 xs = TransferLearning.Xs;
@@ -16,7 +16,7 @@ else
 end
 [idx1s, ok1s] = iFindTimeIndex(xsSec, 1, 0.25);
 if ~ok1s
-	error('Fig3:TimeIndexMissing', '找不到 cue 后 1 s 的采样点。');
+	error([TransferLearning.FigureId(mfilename), ':TimeIndexMissing'], '找不到 cue 后 1 s 的采样点。');
 end
 
 Div = iBuildTransferDivergenceTable(ALB, string(R.Mouse), R.DateTimeTransfer, idx1s);
@@ -25,16 +25,17 @@ M = outerjoin(R(:, {'Mouse','DateTimeTransfer','Reactivation'}), Div, 'Keys', 'M
 CohortColor = TransferLearning.Color12h / 255;
 %% 
 
-f = figure('Color', 'w', 'Name', 'English Fig3 transfer divergence vs reactivation');
+f = figure('Color', 'w', 'Name', ['English ', TransferLearning.FigureId(mfilename), ' transfer divergence vs reactivation']);
 f.Units = 'centimeters';
-f.Position(3:4) = [4.5, 4];
+
+f.Position(3:4) = [4,3.5];
 Stats = table("All", nan, nan, nan, 'VariableNames', {'Panel','Rho','PValue','N'});
 
 x = double(M.Divergence);
 y = double(M.Reactivation);
 use = isfinite(x) & isfinite(y);
 
-pointHandle = scatter(x(use), y(use), 5, CohortColor, 'o', 'filled', 'LineWidth', 0.2);
+pointHandle = scatter(x(use), y(use),[], CohortColor, '.');
 hold on;
 if nnz(use) >= 2 && std(x(use)) > 0
 	pFit = polyfit(x(use), y(use), 1);
@@ -60,10 +61,9 @@ Stats.PValue(1) = p;
 Stats.N(1) = nnz(use);
 fprintf('R = %.4f, p = %.4g (n = %d)\n', rho, p, nnz(use));
 
-svgPath = 'English_Fig3D_TransferDivergenceVsReactivation.svg';
+svgPath = ['English_', TransferLearning.FigureId(mfilename('fullpath')), '_TransferDivergenceVsReactivation.svg'];
 title(ax, 'Transfer💡');
 TransferLearning.ApplyStandardExportStyle(f, 1);
-pointHandle.SizeData = 10;
 svgPath = TransferLearning.StandardFigureSvgPath(svgPath);
 print(f, svgPath, '-dsvg');
 
@@ -77,7 +77,7 @@ end
 baseMask = (xsSec >= -3) & (xsSec < 0);
 [idx1s, ok1s] = iFindTimeIndex(xsSec, 1, 0.25);
 if ~ok1s
-	error('Fig3:No1s', 'Cannot find sample close to 1 s.');
+	error([TransferLearning.FigureId(mfilename), ':No1s'], 'Cannot find sample close to 1 s.');
 end
 
 TLearn = DS.TableQuery(["Mouse","DateTime"], Phase="Learned", Stimulus="AudioWater", Design="AudioWater");

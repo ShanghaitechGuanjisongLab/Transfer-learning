@@ -15,7 +15,7 @@
 % - Keep this file as a script (do NOT convert to function).
 % - Open in MATLAB Editor and Run/F5.
 
-svgName = "English_Fig5J_ModelNormalTHInhibitedLearningCurve.svg";
+svgName = "English_" + TransferLearning.FigureId(mfilename) + "_ModelNormalTHInhibitedLearningCurve.svg";
 
 thisDir = fileparts(mfilename('fullpath'));
 if ~exist('TransferLearning', 'class')
@@ -44,7 +44,7 @@ groupP7 = TransferLearning.Style.TwoWayAnovaGroupPValue(anovaTable7, 'Performanc
 
 % ---------- figure ----------
 % 规范：基础高 4 cm；有 legend 放大 ×2 → 8 cm；宽 12 cm（同 Fig5B/4C 英文样式）
-f = figure('Color', 'w', 'Name', 'English Fig5J model Normal TH sigmoid');
+f = figure('Color', 'w', 'Name', ['English ', TransferLearning.FigureId(mfilename), ' model Normal TH sigmoid']);
 f.Units = 'centimeters';
 f.Position(3:4) = [8, 8];
 hold on;

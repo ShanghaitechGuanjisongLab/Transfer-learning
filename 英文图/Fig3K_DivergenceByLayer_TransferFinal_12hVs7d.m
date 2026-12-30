@@ -43,7 +43,7 @@ for iCohort = 1:numel(datasets)
 		values = [transferDiv{transferRows, field}, finalDiv{finalRows, field}];
 		values = values(all(isfinite(values), 2), :);
 		if size(values, 1) < 2
-			error('Fig3K:InsufficientPairedMice', '%s / %s 有效配对鼠少于 2 只。', ...
+			error([TransferLearning.FigureId(mfilename), ':InsufficientPairedMice'], '%s / %s 有效配对鼠少于 2 只。', ...
 				cohortLabels(iCohort), layerLabels(iLayer));
 		end
 		vTransfer = values(:, 1);
@@ -58,7 +58,7 @@ for iCohort = 1:numel(datasets)
 end
 
 %% ---------- figure ----------
-f = figure('Color', 'w', 'Name', 'English Fig3K transfer-final divergence by layer');
+f = figure('Color', 'w', 'Name', ['English ', TransferLearning.FigureId(mfilename), ' transfer-final divergence by layer']);
 f.Units = 'centimeters';
 f.Position(3:4) = [8, 9];
 layout = tiledlayout(f, 2, 1, 'TileSpacing', 'tight', 'Padding', 'tight');
@@ -113,7 +113,7 @@ for iCohort = 1:numel(comparisonsAll)
 	MATLAB.Graphics.PLineRetune(comparisons.PLine, comparisons.PText);
 end
 
-svgPath = TransferLearning.StandardFigureSvgPath('English_Fig3K_DivergenceByLayer_TransferFinal_12hVs7d.svg');
+svgPath = TransferLearning.StandardFigureSvgPath(['English_', TransferLearning.FigureId(mfilename), '_DivergenceByLayer_TransferFinal_12hVs7d.svg']);
 print(f, svgPath, '-dsvg');
 fprintf('Wrote: %s\n', svgPath);
 

@@ -24,20 +24,20 @@ DS = UniExp.DataSet(matPath);
 % --- 2) Build group table (Mouse -> Group)
 S = DS.Mice;
 if isempty(S)
-	error('Fig2HcFos:EmptyMiceTable', 'DS.Mice is empty.');
+	error([TransferLearning.FigureId(mfilename), ':EmptyMiceTable'], 'DS.Mice is empty.');
 end
 if ~ismember('Mouse', S.Properties.VariableNames)
 	if ~isempty(S.Properties.RowNames)
 		S.Mouse = string(S.Properties.RowNames);
 	else
-		error('Fig2HcFos:MissingMouse', 'DS.Mice has no Mouse column or RowNames.');
+		error([TransferLearning.FigureId(mfilename), ':MissingMouse'], 'DS.Mice has no Mouse column or RowNames.');
 	end
 end
 S.Mouse = string(S.Mouse);
 needVars = ["ExpressedBrain", "MarkTimes"];
 for k = 1:numel(needVars)
 	if ~ismember(needVars(k), string(S.Properties.VariableNames))
-		error('Fig2HcFos:MissingMiceVar', 'DS.Mice lacks required var: %s', needVars(k));
+		error([TransferLearning.FigureId(mfilename), ':MissingMiceVar'], 'DS.Mice lacks required var: %s', needVars(k));
 	end
 end
 S.Group = string(S.ExpressedBrain);
@@ -51,13 +51,13 @@ S = S(ismember(S.Group, ["Control", "MOp"]), :);
 [~, ia] = unique(S.Mouse, 'stable');
 S = S(ia, :);
 if isempty(S)
-	error('Fig2HcFos:EmptyGroups', 'No mice left after filtering to Control/MOp.');
+	error([TransferLearning.FigureId(mfilename), ':EmptyGroups'], 'No mice left after filtering to Control/MOp.');
 end
 
 % --- 3) Query LightWater behavior blocks -> session level
 B = TransferLearning.BehaviorSessions.iQueryLightWaterBlocks(DS, false);
 if isempty(B)
-	error('Fig2HcFos:EmptyBehavior', 'No LightWater behavior rows found.');
+	error([TransferLearning.FigureId(mfilename), ':EmptyBehavior'], 'No LightWater behavior rows found.');
 end
 B.Mouse = string(B.Mouse);
 B.DateTime = TransferLearning.BehaviorSessions.iNormalizeDateTime(B.DateTime);
@@ -106,7 +106,7 @@ fprintf('组效应 two-way ANOVA（block 1-%d）p = %.4g\n', maxBlock, pGroup);
 figScale = 2;          %导出倍率：90×80 mm、12 pt → 排版缩 1/2 得 45×40 mm、6 pt
 figWmm = 50;
 figHmm = 40;
-f = figure('Color', 'w', 'Name', 'Fig5B cFos learning curve (blocks 1-7)');
+f = figure('Color', 'w', 'Name', [TransferLearning.FigureId(mfilename), ' cFos learning curve (blocks 1-7)']);
 f.Units = 'centimeters';
 f.Position(3:4) = [figWmm, figHmm] / 10 * figScale;
 hold on;
@@ -150,7 +150,7 @@ iExactPaper(f, figWmm / 10 * figScale, figHmm / 10 * figScale);
 %先上标准样式（所有线宽统一成 1 pt），再单独把误差棒调细到 0.5 pt
 TransferLearning.ApplyStandardExportStyle(f, figScale);
 set(findall(f, 'Type', 'line', '-regexp', 'Tag', '^errBar'), 'LineWidth', 0.5 * figScale);
-svgPath = TransferLearning.StandardFigureSvgPath('English_Fig5B_cFos_LearningCurve.svg');
+svgPath = TransferLearning.StandardFigureSvgPath(['English_', TransferLearning.FigureId(mfilename), '_cFos_LearningCurve.svg']);
 print(f, svgPath, '-dsvg');
 
 %% ================= 局部函数 =================

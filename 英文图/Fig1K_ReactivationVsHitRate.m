@@ -27,7 +27,7 @@ end
 
 R = iBuildProb_TransferGivenLearnedAudio_1s_PerMouseLayer();
 if isempty(R)
-	error('Fig1K:Empty', 'No valid mice for Reactivation.');
+	error([TransferLearning.FigureId(mfilename), ':Empty'], 'No valid mice for Reactivation.');
 end
 
 % 合并2/3和5层数据：按 learned-active 细胞数加权（= 两层细胞合并后重算 P(T|L)）
@@ -41,7 +41,7 @@ nCells = sum(learnedActiveCells(mask), 'omitnan');
 %% 
 
 
-f = figure('Color','w', 'Name','English Fig1K Reactivation vs Hit rate');
+f = figure('Color','w', 'Name',['English ', TransferLearning.FigureId(mfilename), ' Reactivation vs Hit rate']);
 f.Units = 'centimeters';
 f.Position(3:4) = [6,6]; % 30mm x 40mm
 
@@ -91,7 +91,7 @@ end
 
 % Export
 
-svgName = "English_Fig1K_ReactivationVsHitRate.svg";
+svgName = "English_" + TransferLearning.FigureId(mfilename) + "_ReactivationVsHitRate.svg";
 TransferLearning.ApplyStandardExportStyle(f, 2);
 pointHandle.SizeData = 40;  % Match Fig1I_ReactivationRate_HitVsMiss.
 svgPath = TransferLearning.StandardFigureSvgPath(svgName);

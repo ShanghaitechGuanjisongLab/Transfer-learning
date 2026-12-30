@@ -23,7 +23,7 @@ if isduration(xs), xsSec = seconds(xs); else, xsSec = double(xs); end
 
 [idx1s, ok1s] = iFindTimeIndex(xsSec, 1, 0.25);
 if ~ok1s
-	error('EnglishFig4B:No1s', 'Cannot find sample close to 1s.');
+	error(['English', TransferLearning.FigureId(mfilename), ':No1s'], 'Cannot find sample close to 1s.');
 end
 
 %% ===== 1) Build session pairs =====
@@ -88,7 +88,7 @@ for iA = 1:numel(sortedBySD)
 end
 
 if ~found
-	error('EnglishFig4B:NoFeasible', ...
+	error(['English', TransferLearning.FigureId(mfilename), ':NoFeasible'], ...
 		'Cannot find Pair A & B satisfying all constraints.');
 end
 
@@ -167,7 +167,7 @@ fprintf('\nRepresentative session: %s %s, DateTime=%s, Response heterogeneity=%.
 	pairTags(repPairIdx), sessTags(repSessIdx), datestr(repDt, 'yyyy-mm-dd HH:MM'), repSD);
 repMouse = string(SessSpeed.Mouse(pairsIdx(repPairIdx)));
 repNCells = numel(vals{repPairIdx, repSessIdx});
-fprintf('Fig4B stats: representative n=1 mouse (%s), %d cells, Response heterogeneity=%.3f; correlation/significance test not applicable.\n', ...
+fprintf([TransferLearning.FigureId(mfilename), ' stats: representative n=1 mouse (%s), %d cells, Response heterogeneity=%.3f; correlation/significance test not applicable.\n'], ...
 	repMouse, repNCells, repSD);
 
 %% ===== 5) Export representative volshow PNG =====
@@ -241,11 +241,11 @@ uilabel(fig, 'Text', 'Z: Trial', 'FontSize', 6, 'FontColor', [0.1 0.1 0.85], ...
 	'Position', [5, 12, 200, 16], 'BackgroundColor', 'none');
 
 pause(1);
-pngName = 'English_Fig4B_Volshow_Representative.png';
+pngName = ['English_', TransferLearning.FigureId(mfilename), '_Volshow_Representative.png'];
 exportapp(fig, fullfile(outDirUNC, pngName));
 fprintf('Wrote: %s\n', pngName);
 
-cbSvgName = 'English_Fig4B_Volshow_Colorbar.svg';
+cbSvgName = ['English_', TransferLearning.FigureId(mfilename), '_Volshow_Colorbar.svg'];
 iExportVolshowColorbarSVG(vAbs, blueWhiteRed, cbSvgName);
 fprintf('Wrote: %s\n', cbSvgName);
 
@@ -283,7 +283,7 @@ title(ax, 'A representative transfer block');
 xlabel(ax, 'z-score');
 ylabel(ax, {'Prop. of'; 'cells'});
 
-svgN = 'English_Fig4B_Hist_Representative.svg';
+svgN = ['English_', TransferLearning.FigureId(mfilename), '_Hist_Representative.svg'];
 TransferLearning.ExportStandardFigure(fh, 1, svgN);
 fprintf('Wrote: %s\n', svgN);
 

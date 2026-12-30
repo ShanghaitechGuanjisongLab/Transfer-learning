@@ -108,7 +108,7 @@ fprintf('(k/m* = mice with accuracy > 0.5; k/mt = time points above the null 95%
 %% 
 
 % ---------- figure ----------
-f = figure('Color', 'w', 'Name', 'English Fig2A cue decoder 4x4 context cross matrix');
+f = figure('Color', 'w', 'Name', ['English ', TransferLearning.FigureId(mfilename), ' cue decoder 4x4 context cross matrix']);
 f.Units = 'centimeters';
 % 与 3x3 版逐 tile 同尺寸（tile 5.3 x 4.3 cm），行数 x 列数 3 -> 4
 f.Position(3:4) = [9, 8];
@@ -173,7 +173,7 @@ for r = 1:nCtx
 	end
 end
 
-svgPath = TransferLearning.ExportStandardFigure(f, 1, 'English_Fig2A_ContextCrossMatrix.svg');
+svgPath = TransferLearning.ExportStandardFigure(f, 1, ['English_', TransferLearning.FigureScriptName(mfilename), '.svg']);
 fprintf('Wrote: %s\n', svgPath);
 
 assignin('base', 'Trial_ContextCrossMatrixStats', struct('accM', accM, 'curves', curves, ...
