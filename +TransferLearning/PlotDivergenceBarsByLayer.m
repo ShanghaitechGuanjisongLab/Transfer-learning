@@ -3,9 +3,8 @@ LayerCount = numel(LayerLabels);
 GroupPair = cat(3, repmat([1 2], LayerCount, 1), repmat((1:LayerCount).', 1, 2));
 CompareGroups = table(GroupPair);
 ObjectIndependence = table(true, RowNames={'ErrorBars'}, VariableNames={'Compare'});
-ShowScatter = true;
 PAnnotationRanges = table([0.001;0.05;1], ["p<0.001";missing;"n.s."], VariableNames=["UpperBound","Annotation"]);
-[Bars, ErrorBars, CapsizeRetune, Optional] = UniExp.BarScatterCompare2(Data, Ax, ShowScatter, UniExp.Flags.LineType_Patch, CompareGroups=CompareGroups, ObjectIndependence=ObjectIndependence, PAnnotationRanges=PAnnotationRanges);
+[Bars, ErrorBars, CapsizeRetune, Optional] = UniExp.BarScatterCompare(Data, Ax, UniExp.Flags.ShowScatter, UniExp.Flags.LineType_Patch, CompareGroups=CompareGroups, ObjectIndependence=ObjectIndependence, PAnnotationRanges=PAnnotationRanges);
 set(Optional.ScatterLines, Marker='.');
 for BarIndex = 1:numel(Bars)
 	Bars(BarIndex).LineStyle = 'none';

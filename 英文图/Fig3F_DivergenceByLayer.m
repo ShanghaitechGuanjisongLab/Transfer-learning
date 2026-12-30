@@ -19,7 +19,7 @@ miceU = intersect(sessAU.Mouse, sessAWU.Mouse);
 sessAU = sessAU(ismember(sessAU.Mouse, miceU), :);
 sessAWU = sessAWU(ismember(sessAWU.Mouse, miceU), :);
 
-stageLabels = ["Naïve Audio", "Learned Audio"];
+stageLabels = ["Naïve🔊", "Learned🔊"];
 stageColors = [TransferLearning.ColorNaiveAudio; TransferLearning.ColorLearned] / 255;
 layerLabels = ["MOp2/3", "MOp5"];
 layerFields = ["DivL23", "DivL5"];
