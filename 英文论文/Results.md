@@ -50,11 +50,13 @@ The Transfer cohort showed an advantage in both early performance and learning s
 
 Equally reproducible population responses can arise when neurons respond similarly or when a subset responds much more strongly than the rest. We therefore asked whether learning speed tracked the variation in response strength across neurons, which we call response heterogeneity (RH; Figures 4A and 4B).
 
+We quantified learning speed as the slope parameter $k$ of a sigmoid fitted to each mouse's light–water task performance (Figure 4C; see Methods).
+
 Within the Transfer cohort, mice with higher RH learned the light–water association faster. This relationship was evident in both layers (Figure 4D; MOp2/3, R=0.75, p=0.018; MOp5, R=0.82, p=0.011).
 
 The comparison across cohorts revealed a different pattern. Mean RH was higher in the Transfer cohort than in naive mice in both layers, but the difference was significant only in layer 5 (Figure 4E, top). This pattern suggests that differences among layer 5 responses may play a greater role in the increase in learning speed. The Gap 7d cohort did not differ significantly from the Naive cohort in either layer (Figure 4E, bottom), consistent with the absence of a significant difference in learning speed between these cohorts.
 
-These observations raised a mechanistic question: how does learning generate differences in the responses of individual neurons? Following an experimental–computational strategy that compared recurrent-network activity with neural population recordings during motor adaptation (Feulner et al., 2025), we used a recurrent network to examine how learning could reshape synaptic connectivity and generate response heterogeneity.
+Together, these findings highlight the link between higher response heterogeneity in layer 5 of MOp and faster learning of the light–water association (Figure 4F). We next asked how prior learning might increase response heterogeneity in this layer. Following an experimental–computational strategy that compared recurrent-network activity with neural population recordings during motor adaptation (Feulner et al., 2025), we used a recurrent network to examine how learning could reshape synaptic connectivity and generate response heterogeneity.
 
 # 6. Prior learning reshapes connectivity and speeds transfer in a recurrent network
 
