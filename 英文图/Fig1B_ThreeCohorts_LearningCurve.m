@@ -1,6 +1,6 @@
 % Fig1 三组光水学习曲线（与 Fig1C 完全同一数据源）
 %
-% 队列：Naive与12 h包含成像及纯行为；7 d为Vacation7。
+% 队列：Naive与Transfer包含成像及纯行为；Gap 7d为Vacation7。
 % 数据：TransferLearning.Metrics.Fig1BehaviorTrialData 的 Sess 表。
 %       （Session = 每鼠按时间排序的会话序号，即 block）。
 %
@@ -10,7 +10,7 @@
 % 尺寸：排版 45×40 mm、6 pt → 导出 90×80 mm、12 pt。
 
 groupOrder = ["Naive", "Transfer", "7dayTransfer"];
-groupLabel = ["Naive", "12 h", "7 d"];
+groupLabel = ["Naive", "Transfer", "Gap 7d"];
 groupColor = [TransferLearning.ColorNaiveLight; TransferLearning.Color12h; TransferLearning.Color7d] / 255;
 %描边/误差棒颜色：与填充同色为纯实心点；想让点更清楚可改成 groupColor*0.8（会有一圈深描边）
 nG = numel(groupOrder);

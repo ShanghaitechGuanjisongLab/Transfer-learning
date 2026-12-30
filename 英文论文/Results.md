@@ -12,7 +12,7 @@ In the delayed light–water task, mice with prior auditory training also had hi
 
 Transfer also occurred when we reversed the order of the tasks (Figure S1A(iii)). Mice that had recently learned the light–water task had a higher first-block hit rate in the audio–water task and reached the hit-rate threshold in fewer blocks than naive mice (Figures S1F and S1G). Together, these findings suggest that training in one sensory modality can accelerate learning in another when both tasks involve the same action and reward.
 
-# 2. The learned ensemble is reactivated after 12h, but not after 7d
+# 2. The learned ensemble is reactivated more in the Transfer cohort than in the Gap 7d cohort
 
 We next asked whether the light reactivated neurons in primary motor cortex (MOp) that had responded to the audio cue. We used two-photon calcium imaging to track GCaMP6f-expressing neurons in the tongue region of MOp across days (Figures 1A(iv) and S1I).
 

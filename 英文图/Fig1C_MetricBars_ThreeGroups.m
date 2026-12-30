@@ -1,5 +1,5 @@
-% 英文图1C：Naive、12 h、7 d三个队列的首块命中率和学习速度。
-% Naive和12 h纳入成像与纯行为队列；7 d为Vacation7。
+% 英文图1C：Naive、Transfer、Gap 7d三个队列的首块命中率和学习速度。
+% Naive和Transfer纳入成像与纯行为队列；Gap 7d为Vacation7。
 % 学习斜率采用真正逐trial顺序的无惩罚sigmoid，排除含多Stimulus block的整鼠和完全阶跃鼠。
 % 首块命中率使用工具箱自动检验；学习速度使用双侧秩和检验。
 
@@ -11,7 +11,7 @@ end
 [Sess, TrialTable, Slope, Excluded] = TransferLearning.Metrics.Fig1BehaviorTrialData();
 Summ = TransferLearning.Metrics.PerMouseSessionSummary(Sess);
 GroupNames = ["Naive", "Transfer", "7dayTransfer"];
-GroupLabels = ["Naive", "12 h", "7 d"];
+GroupLabels = ["Naive", "Transfer", "Gap 7d"];
 Colors = [TransferLearning.ColorNaiveLight; TransferLearning.Color12h; TransferLearning.Color7d] / 255;
 MetricNames = ["First block hit rate", "Learning speed"];
 MetricTags = ["FirstBlockHitRate", "LearningSpeed"];

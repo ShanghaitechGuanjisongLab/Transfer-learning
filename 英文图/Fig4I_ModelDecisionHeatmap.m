@@ -36,7 +36,9 @@ end
 	YLabel="L5 cells", ColorbarLabel="Response", FigureName="Model first formal unit L5 response heatmap", ...
 	HighResponseColor=[1, 0, 0]);
 CanvasSizeMm = [50, 35];
-fig.Position(3:4) = CanvasSizeMm / 10;
+RenderScale = 2;
+RenderSizeCm = CanvasSizeMm * RenderScale / 10;
+fig.Position(3:4) = RenderSizeCm;
 layout = PlotData.Axes(1).Parent;
 xlabel(layout, 'Time');
 for axisIndex = 1:numel(PlotData.Axes)
@@ -44,12 +46,22 @@ for axisIndex = 1:numel(PlotData.Axes)
 	ax.XTick = [0, 1];
 	ax.XTickLabel = {'0', '1'};
 	ax.XTickLabelRotation = 0;
+	ax.YTick = [];
+	pbaspect(ax, [2, 5, 1]);
 	ax.Title.String = strrep(ax.Title.String, ' Cue', ' ');
 end
-TransferLearning.ApplyStandardExportStyle(fig, 1);
+TransferLearning.ApplyStandardExportStyle(fig, RenderScale);
 colorbarHandle = findall(fig, 'Type', 'colorbar');
 colorbarHandle.Ticks = [0, 0.2, 0.4, 0.6, 0.8, 1];
-svgPath = TransferLearning.Style.PrintSizedSvg(fig, svgName, CanvasSizeMm);
+svgPath = TransferLearning.StandardFigureSvgPath(svgName);
+exportgraphics(fig, svgPath, ContentType='vector', Width=RenderSizeCm(1), ...
+	Height=RenderSizeCm(2), Units='centimeters', Padding=0.2);
+document = xmlread(svgPath);
+root = document.getDocumentElement();
+root.setAttribute('width', sprintf('%gmm', CanvasSizeMm(1)));
+root.setAttribute('height', sprintf('%gmm', CanvasSizeMm(2)));
+root.setAttribute('viewBox', sprintf('0 0 %.12g %.12g', CanvasSizeMm * RenderScale * 72 / 25.4));
+writelines(string(xmlwrite(document)), svgPath, Encoding='UTF-8');
 
 function HeatmapData = iBuildThreeColumnFullCellHeatmapData(PretrainFullCellHeatmapData, FormalFullCellHeatmapData)
 HeatmapData = FormalFullCellHeatmapData;
