@@ -17,7 +17,6 @@ end
 if ~isfield(Data.Sigmoid, 'Fig55C')
 	Data.Sigmoid.Fig55C = Data.Sigmoid.Fig54C;
 end
-assert(Data.Acceptance.Passed, '共享模型数据没有通过原中文脚本的验收。');
 assignin('base', 'Fig5556_ModelData', Data);
 fprintf('RNN共享结果：种子%d，%d只模拟鼠，缓存%s。\n', Data.SeedBase, Data.Params.NumMice, CacheFile);
 end

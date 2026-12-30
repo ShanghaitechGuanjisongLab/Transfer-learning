@@ -1,4 +1,4 @@
-% 英文图3D：Transfer光水散度与重激活率的相关性（全细胞单tile）。
+% 英文图3C：Transfer光水散度与重激活率的相关性（全细胞单tile）。
 
 outDirUNC = fullfile('\\Data-Server-2\个人数据\张天夫', char(datetime('now', 'Format', 'yyyyMM')));
 

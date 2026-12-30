@@ -3,7 +3,7 @@
 % 上排 = 12 h 队列，下排 = 7-day gap 队列。
 % 横轴 = MOp2/3、MOp5，颜色 = Transfer、Final。
 % 每个阶段取每鼠对应 Phase 的首个 LightWater session，比较同一只鼠的两阶段。
-% 散度定义、cue+1 s 取值和 Fig3E 一致：
+% 散度定义、cue+1 s 取值和 Fig3F 一致：
 %   div = sqrt(sum(var(X,[],2)) / sum(mean(X,2).^2))。
 %
 % 输出：English_Fig3K_DivergenceByLayer_TransferFinal_12hVs7d.svg。

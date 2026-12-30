@@ -17,8 +17,8 @@ assert(height(ExampleTrials) == Example.NTrials, [TransferLearning.FigureId(mfil
 	'Trial count for %s does not match the official fit.', Example.Mouse);
 TrialX = (1:height(ExampleTrials))' / median(groupcounts(ExampleTrials.DateTime));
 BlockGroup = findgroups(ExampleTrials.DateTime);
-BlockX = splitapply(@mean, TrialX, BlockGroup);
 BlockP = splitapply(@mean, double(ExampleTrials.Behavior), BlockGroup);
+BlockX = (1:numel(BlockP))';
 
 K = Example.Slope;
 Midpoint = Example.Midpoint;
@@ -33,26 +33,19 @@ TangentP = 0.5 + TangentSlope * (TangentX - Midpoint);
 
 PointColor = 0.25 + 0.75 * TransferLearning.ColorNaiveLight / 255;
 TangentColor = [0.35, 0.35, 0.35];
+%% 
 Figure = figure(Color='w', Name='Naive learning speed example', Units='centimeters');
-CanvasSizeMm = [50, 35];
+%% 
+CanvasSizeMm = [45, 35];
 Figure.Position(3:4) = CanvasSizeMm / 10;
 plot(FitX, FitP, Color=PointColor);
 hold on;
 plot(TangentX, TangentP, '-', Color=TangentColor);
-BlockPoints = scatter(BlockX, BlockP, [], PointColor, 'o', MarkerFaceColor='none');
+BlockPoints = scatter(BlockX, BlockP, TransferLearning.OtherScatterSize, PointColor, '.', MarkerFaceColor='none');
 TangentPoint = plot(Midpoint, 0.5, '.', Color=TangentColor);
 text(mean([Midpoint, TangentX(end)]), 0.5, '~Learning Speed', ...
 	Interpreter='none', Color=TangentColor, VerticalAlignment='middle');
 xlabel('Block');
 ylabel('Hit rate');
-yticks([0, 0.5, 1]);
 box off;
-
-TransferLearning.ApplyStandardExportStyle(Figure, 1);
-BlockPoints.SizeData = 2.5^2;
-BlockPoints.LineWidth = 0.5;
-TangentPoint.MarkerSize = 0.9 * TangentPoint.MarkerSize;
-SvgPath = TransferLearning.Style.PrintSizedSvg(Figure, ['English_', TransferLearning.FigureId(mfilename), '_LearningSpeedExamples.svg'], CanvasSizeMm);
-fprintf('Naive: %s, %d blocks, K = %.6g, midpoint slope = %.6g\n', ...
-	Example.Mouse, Example.NBlocks, K, TangentSlope);
-fprintf('Wrote: %s\n', SvgPath);
+SvgPath = TransferLearning.ExportStandardFigure(Figure,1, ['English_', TransferLearning.FigureId(mfilename), '_LearningSpeedExamples.svg']);

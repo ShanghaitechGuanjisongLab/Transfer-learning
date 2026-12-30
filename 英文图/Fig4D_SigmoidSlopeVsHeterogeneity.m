@@ -44,7 +44,7 @@ heterogeneityTable = heterogeneityTable(ismember(string(heterogeneityTable.Layer
 
 f = figure;
 f.Units = 'centimeters';
-CanvasSizeMm = [50, 35];
+CanvasSizeMm = [45, 35];
 f.Position(3:4) = CanvasSizeMm / 10;
 
 tl = tiledlayout(f, 1, 2, 'TileSpacing', 'tight', 'Padding', 'tight');
@@ -101,8 +101,4 @@ end
 
 title(tl,'💡');
 MATLAB.Graphics.UnifyAxesLims(axAll(:), @ylim);
-TransferLearning.ApplyStandardExportStyle(f, 1);
-for pointHandle = pointHandles(:).'
-	pointHandle.SizeData = 10;  % Half-scale visual size of Fig1K/Fig1I points.
-end
-svgPath = TransferLearning.Style.PrintSizedSvg(f, ['English_', TransferLearning.FigureId(mfilename), '_SigmoidSlopeVsHeterogeneity.svg'], CanvasSizeMm);
+TransferLearning.ExportStandardFigure(f,1, ['English_', TransferLearning.FigureId(mfilename), '_SigmoidSlopeVsHeterogeneity.svg']);

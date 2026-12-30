@@ -1,7 +1,7 @@
-% Fig3E：首个 AudioOnly 与最后一个非 Recall 的 AudioWater 会话分层散度。
+% Fig3F：首个 AudioOnly 与最后一个非 Recall 的 AudioWater 会话分层散度。
 % 两阶段取同鼠交集；每层独立计算 cue+1 s 的逐鼠散度，柱高为均值 ± SEM。
 %
-% 输出：English_Fig3E_DivergenceByLayer.svg。
+% 输出：English_Fig3F_DivergenceByLayer.svg。
 % 保持为脚本，在 MATLAB Editor 中直接 Run/F5。
 
 thisDir = fileparts(mfilename('fullpath'));
@@ -46,7 +46,7 @@ svgPath = TransferLearning.StandardFigureSvgPath(['English_', TransferLearning.F
 print(f, svgPath, '-dsvg');
 
 %% ========== local functions ==========
-% ---------- 分层散度（Fig1E 口径，同 3E） ----------
+% ---------- 分层散度 ----------
 function rows = iSessionDivergenceByLayer(sessTable, stimNames, idxT)
 rows = table(strings(0, 1), nan(0, 1), nan(0, 1), 'VariableNames', {'Mouse', 'DivL23', 'DivL5'});
 for iS = 1:height(sessTable)

@@ -1,4 +1,4 @@
-% English Fig3H：12 h vs 7 d的分层散度柱状图。
+% English Fig3G：Transfer 与 7d gap 队列的分层散度柱状图。
 %
 % 口径与 英文图/Fig_Undelayed_DivergenceBarsByLayer.m、Fig1E 完全一致：
 %   会话 = 各队列【首个 Transfer 期的 LightWater 会话】
@@ -7,9 +7,9 @@
 %   统计：混合效应模型按鼠设置随机截距，两层的队列对比采用单步 max-T 校正。
 %
 % 配色：12 h = Color12h，7 d = Color7d。
-% 版式同 Fig3G 的单排：横轴为 MOp2/3 和 MOp5，右侧图例区分迁移队列。
+% 版式同 Fig3H 的单排：横轴为 MOp2/3 和 MOp5，右侧图例区分迁移队列。
 %
-% 输出（SVG）：English_Fig3H_DivergenceByLayer_12hVs7d.svg
+% 输出（SVG）：English_Fig3G_DivergenceByLayer_12hVs7d.svg
 
 %% ---------- 数据 ----------
 cohName = ["Transfer", "Gap7d"];

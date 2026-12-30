@@ -1,8 +1,8 @@
-% English Fig3F: first-session LightWater divergence in naive and transfer mice.
+% 英文图3H：首个光水会话的分层散度，上排为 Naive 与 Transfer，下排为 Naive 与 7d gap。
 % Top: Naive Light vs Transfer. Bottom: Naive Light vs Gap7d.
-% Following Fig3E, use the z-scored response at cue +1 s and plot mean +/- SEM
+% Following Fig3F, use the z-scored response at cue +1 s and plot mean +/- SEM
 % across mice, with within-layer comparisons in the grouped bar chart.
-% Output: English_Fig3F_DivergenceByLayer_NaiveVsTransfer.svg
+% Output: English_Fig3H_DivergenceByLayer_NaiveVsTransfer.svg
 
 thisDir = fileparts(mfilename('fullpath'));
 addpath(fullfile(thisDir, '..'));

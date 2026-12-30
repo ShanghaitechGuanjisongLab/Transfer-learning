@@ -1,4 +1,4 @@
-% 英文图3G：剔除声水Learned活跃细胞前后，Transfer光水散度的逐鼠配对比较。
+% 英文图3D：剔除声水Learned活跃细胞前后，Transfer光水散度的逐鼠配对比较。
 % 每层用一个 Patch 绘制逐鼠配对线和两组标记。
 ThisDir = fileparts(mfilename('fullpath'));
 if ~exist('TransferLearning', 'class')

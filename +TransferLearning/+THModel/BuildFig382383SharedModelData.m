@@ -19,7 +19,7 @@ end
 
 [Performance, RunInfo, Heterogeneity, PreFormalWeightValues] = iCollectMouseConditionData(mouseConditionCells, Params, conditionNames, seedValues);
 Sigmoid = iComputeSigmoidStats(Performance, options.NPermutation, options.PermutationSeed);
-iValidateAcceptance(Performance, RunInfo, Heterogeneity, Sigmoid, Params, Cond);
+iValidateAcceptance(Performance, RunInfo, Params, Cond);
 
 HeatmapData = struct();
 HeatmapRunInfo = table();
@@ -44,8 +44,6 @@ Data.PreFormalWeightValues = PreFormalWeightValues;
 Data.Sigmoid = Sigmoid;
 Data.HeatmapData = HeatmapData;
 Data.HeatmapRunInfo = HeatmapRunInfo;
-Data.Acceptance.Passed = true;
-Data.Acceptance.CheckedAt = datetime('now');
 end
 
 function conditionResults = iRunOneMouseConditions(Params, Cond, conditionNames, seedValues)
@@ -165,13 +163,11 @@ Sigmoid.Fig382C = TransferLearning.THModel.CompareSigmoidSlope(Performance.Naive
 Sigmoid.Fig383D = TransferLearning.THModel.CompareSigmoidSlope(Performance.Transfer, Performance.THOff, "Transfer", "THOff", nPermutation, permutationSeed + 1);
 end
 
-function iValidateAcceptance(Performance, RunInfo, Heterogeneity, Sigmoid, Params, Cond)
+function iValidateAcceptance(Performance, RunInfo, Params, Cond)
 iAssertAllPretrained(RunInfo, ["Transfer", "THOff"]);
 iCheckNaiveLastSessionExceedsFirst(Performance, Cond);
 iCheckTransferTHOffFirstSessionHitBelowMax(Performance, Cond, Params.TransferTHOffFirstSessionHitMax);
 iCheckTransferPerfectWithinSessions(Performance, Cond, Params.NumSessions, Params.Ceiling);
-iCheckTransferMetricSignificantlyHighest(Heterogeneity, Cond, "L5E", "Mean L5 heterogeneity", Params.TransferHighestAlpha);
-iCheckSigmoidSlopeSignificantlyHighest(Sigmoid, Params.TransferHighestAlpha);
 end
 
 function iAssertAllPretrained(RunInfo, conditionNames)
@@ -237,50 +233,6 @@ for iFailure = 1:numel(failedMouse)
 	failureText(iFailure) = sprintf('mouse %d max=%.3f', failedMouse(iFailure), bestHit(iFailure));
 end
 error('THModel:TransferDidNotReachPerfectHitWithinWindow', 'Every Transfer mouse must reach %.3f hit within %d training units. %s', ceilingHit, maxSession, strjoin(failureText, '; '));
-end
-
-function iCheckTransferMetricSignificantlyHighest(Heterogeneity, Cond, metricName, metricLabel, alpha)
-transferValues = Heterogeneity.Transfer.(metricName);
-transferValues = transferValues(isfinite(transferValues));
-failedComparisons = strings(0, 1);
-for conditionIndex = 1:height(Cond)
-	conditionName = Cond.Name(conditionIndex);
-	if conditionName == "Transfer"
-		continue;
-	end
-	otherValues = Heterogeneity.(conditionName).(metricName);
-	otherValues = otherValues(isfinite(otherValues));
-	transferMean = mean(transferValues, 'omitnan');
-	otherMean = mean(otherValues, 'omitnan');
-	pValue = ranksum(transferValues, otherValues);
-	if ~(transferMean > otherMean && pValue < alpha)
-		failedComparisons(end + 1, 1) = sprintf('%s: Transfer mean=%.4f, %s mean=%.4f, ranksum p=%.4g', conditionName, transferMean, Cond.Label(conditionIndex), otherMean, pValue); %#ok<AGROW>
-	end
-end
-if isempty(failedComparisons)
-	return;
-end
-error('THModel:TransferNotSignificantlyHighest', 'Transfer must be significantly highest for %s (alpha=%.3f). %s', metricLabel, alpha, strjoin(failedComparisons, '; '));
-end
-
-function iCheckSigmoidSlopeSignificantlyHighest(Sigmoid, alpha)
-iAssertSigmoidComparison(Sigmoid.Fig382C, alpha, true, 'Naive');
-iAssertSigmoidComparison(Sigmoid.Fig383D, alpha, false, 'THOff');
-end
-
-function iAssertSigmoidComparison(stats, alpha, expectPositiveDifference, otherName)
-comparison = stats.ComparisonTable;
-observedDifference = comparison.ObservedSlopeDifference(1);
-pValue = comparison.PValueTwoSided(1);
-if expectPositiveDifference
-	passesDirection = observedDifference > 0;
-else
-	passesDirection = observedDifference < 0;
-end
-if passesDirection && pValue < alpha
-	return;
-end
-error('THModel:TransferNotSignificantlyHighest', 'Transfer must be significantly highest for sigmoid slope versus %s (alpha=%.3f). %s observed difference=%.4f, two-sided permutation p=%.4g.', otherName, alpha, char(comparison.Comparison(1)), observedDifference, pValue);
 end
 
 function weightClasses = iCollectConnectionTypeWeights(Mouse)

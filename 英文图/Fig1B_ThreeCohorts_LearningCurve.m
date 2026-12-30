@@ -95,13 +95,10 @@ end
 hPt = gobjects(nG, 1);
 xFit = linspace(1, maxBlock, 200).';
 for g = 1:nG
-	%绘制顺序：阴影带在最下、虚线拟合、均值连线、实心点在最上
+	%绘制顺序：阴影带、虚线拟合、带实心点的均值线
 	plot( xFit, iSigmoidFromParams(FIT{g}.ParamRaw, xFit), '--', ...
 		'Color', groupColor(g, :) * 0.65, 'LineWidth', 1, 'Tag', 'fitLine');
-	plot(X{g}, MU{g}, '-', 'Color', groupColor(g, :), 'LineWidth', 1, 'Tag', 'connLine');
-	hPt(g) = plot(X{g}, MU{g}, 'o', 'LineStyle', 'none', 'Tag', 'dataPt', ...
-		'MarkerSize', markerSize, 'MarkerFaceColor', groupColor(g, :), ...
-		'MarkerEdgeColor', 'none');
+	hPt(g) = plot(X{g}, MU{g}, '-o', Color=groupColor(g, :), LineWidth=1, Tag='dataPt', MarkerSize=markerSize, MarkerFaceColor=groupColor(g, :), MarkerEdgeColor='none');
 end
 ax=gca;
 xlabel('Block');

@@ -60,9 +60,9 @@ end
 
 f = figure('Color', 'w', 'Name', ['English ', TransferLearning.FigureId(mfilename), ' heterogeneity by layer Naive Transfer Gap7d']);
 f.Units = 'centimeters';
-CanvasSizeMm = [100, 70];
+CanvasSizeMm = [90, 70];
 f.Position(3:4) = CanvasSizeMm / 10;
-layout = tiledlayout(f, 2, 1, 'TileSpacing', 'tight', 'Padding', 'compact');
+layout = tiledlayout(f, 2, 1, 'TileSpacing', 'tight', 'Padding', 'tight');
 plotPairs = [1, 2; 1, 3];
 displayLabels = ["Naive", "Transfer", "Gap 7d"];
 axAll = gobjects(size(plotPairs, 1), 1);
@@ -108,8 +108,8 @@ for iTile = 1:numel(axAll)
 	retuneByTile{iTile}();
 end
 MATLAB.Graphics.UnifyAxesLims(axAll, @ylim);
-svgPath = TransferLearning.Style.PrintSizedSvg(f, ['English_', TransferLearning.FigureId(mfilename), '_HeterogeneityByLayer_Naive12h7d.svg'], CanvasSizeMm);
-fprintf('Wrote: %s\n', svgPath);
+%% 
+print(f,TransferLearning.StandardFigureSvgPath(['English_', TransferLearning.FigureId(mfilename), '_HeterogeneityByLayer_Naive12h7d.svg']),'-dsvg');
 
 %% ========== local functions ==========
 function T = iCohortRH(DataSet, Sessions, Cohort)

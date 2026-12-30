@@ -76,7 +76,7 @@ xPad = 0.06 * (max(x(mask)) - min(x(mask)));
 xlabel(ax, 'Reactivation');
 ylabel(ax, 'First block hit rate');
 
-% ---- 顶部彩色标题（对应 Fig3d 的 'CS period'）----
+% ---- 顶部彩色标题 ----
 title(ax, 'Transfer', 'Color', colData);
 
 % ---- 统计结果写在左上角 ----
