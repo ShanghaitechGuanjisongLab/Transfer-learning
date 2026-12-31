@@ -49,34 +49,9 @@ for g = 1:nG
 		numel(unique(string(S.Mouse))), max(ub), FIT{g}.Slope);
 end
 
-%% 统计：两两 two-way ANOVA（Group × Block，block 1–maxBlock）
-%因变量为逐鼠逐 block 的命中率；组效应 p 取自 anovan（mouse 未作为随机效应建模，
-%与 Fig61B 既有的「two-way ANOVA Group P (blocks 1-7)」口径一致）。
-Tb = table();
-for g = 1:nG
-	S = Sess(string(Sess.Group) == groupOrder(g), :);
-	b = double(S.Session);
-	p = double(S.Performance);
-	m = string(S.Mouse);
-	ok = isfinite(b) & isfinite(p) & b >= 1 & b <= maxBlock;
-	Tb = [Tb; table(repmat(groupOrder(g), nnz(ok), 1), m(ok), b(ok), p(ok), ...
-		'VariableNames', {'Group', 'Mouse', 'Block', 'Y'})]; %#ok<AGROW>
-end
-pairIdx = [1 2; 1 3; 2 3];
-pGroup = nan(3, 1);
-fprintf('\n=== 两两 two-way ANOVA（Group × Block）===\n');
-for k = 1:3
-	Q = Tb(ismember(Tb.Group, groupOrder(pairIdx(k, :))), :);
-	panova = anovan(Q.Y, {categorical(Q.Group), Q.Block}, 'Model', 'interaction', ...
-		'display', 'off', 'varnames', {'Group', 'Block'});
-	pGroup(k) = panova(1);
-	fprintf('  %-13s vs %-13s Group p=%.4g  交互 p=%.4g  (n=%d)\n', ...
-		groupOrder(pairIdx(k, 1)), groupOrder(pairIdx(k, 2)), ...
-		panova(1), panova(3), height(Q));
-end
-
 %% 画图
-f = figure('Color', 'w', 'Name', 'Fig1 three cohorts learning curve');
+FigureId = TransferLearning.FigureId(mfilename);
+f = figure('Color', 'w', 'Name', [FigureId, ' three cohorts learning curve']);
 f.Units = 'centimeters';
 f.Position(3:4) = [9,8];
 hold on;
@@ -111,9 +86,9 @@ title('💡💧');
 %先上标准样式（所有线宽会被统一成 1 pt），再把虚线拟合线调细
 TransferLearning.ApplyStandardExportStyle(f, 2);
 set(findall(f, 'Type', 'line', '-regexp', 'Tag', '^fitLine'), 'LineWidth', 0.6 * 2);
-svgPath = TransferLearning.StandardFigureSvgPath('English_Fig1B_ThreeCohorts_LearningCurve.svg');
+svgPath = TransferLearning.StandardFigureSvgPath(['English_', FigureId, '_ThreeCohorts_LearningCurve.svg']);
 print(f, svgPath, '-dsvg');
-print(f,TransferLearning.StandardFigureSvgPath('English_Fig1B_ThreeCohorts_LearningCurve.emf'),'-dmeta');
+print(f,TransferLearning.StandardFigureSvgPath(['English_', FigureId, '_ThreeCohorts_LearningCurve.emf']),'-dmeta');
 
 %% ---------------------------------------------------------------
 function [yCells, sCells, xCells] = iBuildBandCells(meanCell, semCell)
@@ -147,7 +122,7 @@ use = isfinite(xObs) & isfinite(yObs);
 xObs = xObs(use);
 yObs = yObs(use);
 if isempty(xObs)
-	error('Fig1B:NoDataForGroup', 'No valid session data for group %s.', char(groupName));
+	error([TransferLearning.FigureId(mfilename), ':NoDataForGroup'], 'No valid session data for group %s.', char(groupName));
 end
 p0 = [log(1); median(xObs, 'omitnan')];
 obj = @(p) sum((yObs - iSigmoidFromParams(p, xObs)).^2, 'omitnan');

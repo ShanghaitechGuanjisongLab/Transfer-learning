@@ -24,8 +24,11 @@ for Mouse = reshape(TransferMice, 1, [])
 		BlockUID = uint64(TransferBlocks.BlockUID(BlockIndex));
 		Rows = find(uint64(TransferData.Trials.BlockUID) == BlockUID & string(TransferData.Trials.Stimulus) == "LightWater");
 		Tags = TransferData.Trials.TrialTags(Rows);
-		Tags(cellfun(@(Tag) isempty(Tag) || ~istable(Tag) || ~ismember('CD2', Tag.Properties.VariableNames), Tags)) = [];
+		Keep = cellfun(@(Tag) istable(Tag) && ~isempty(Tag) && ismember('CD2', Tag.Properties.VariableNames), Tags);
+		Tags = Tags(Keep);
 		if isempty(Tags), continue; end
+		Ranges = TransferData.Trials.SampleRange(Rows(Keep), :);
+		CueSample = double(Ranges.Tag) - double(Ranges.Start) + 1;
 		TagLengths = cellfun(@height, Tags);
 		SeriesInterval = TransferDateMap.SeriesInterval(find(TransferDateMap.Mouse == Mouse & TransferMapDates == LastDate, 1));
 		Groups = findgroups(repmat(SeriesInterval, numel(Tags), 1), TagLengths);
@@ -33,13 +36,15 @@ for Mouse = reshape(TransferMice, 1, [])
 			GroupRows = find(Groups == TagGroup);
 			Signals = cellfun(@(Tag) Tag.CD2(:), Tags(GroupRows), 'UniformOutput', false);
 			TagMatrix = horzcat(Signals{:});
-			TagCutoff = mean2(TagMatrix) + std2(TagMatrix);
-			for GroupRow = reshape(GroupRows, 1, [])
-				Tag = Tags{GroupRow};
-				TagWindow = uint16([4, 6] ./ seconds(SeriesInterval));
-				TagWindow = max(1, min(height(Tag), TagWindow));
-				PostWaterWithLick(end + 1) = any(Tag.CD2(TagWindow(1):TagWindow(2)) > TagCutoff); %#ok<AGROW>
-			end
+			SamplePeriod = seconds(SeriesInterval);
+			TimeFromWater = ((1:size(TagMatrix, 1))' - CueSample(GroupRows).') * SamplePeriod - 1;
+			Window = TimeFromWater >= 0 & TimeFromWater < 2;
+			Complete = TimeFromWater(1, :) <= 0 & TimeFromWater(end, :) + SamplePeriod >= 2 & any(Window, 1) & all(~Window | isfinite(TagMatrix), 1);
+			if ~any(Complete), continue; end
+			Samples = TagMatrix(:, Complete);
+			Samples = Samples(isfinite(Samples));
+			TagCutoff = mean2(Samples) + std2(Samples);
+			PostWaterWithLick = [PostWaterWithLick, any(Window(:, Complete) & TagMatrix(:, Complete) > TagCutoff, 1)];
 		end
 	end
 	if isempty(PostWaterWithLick), continue; end
@@ -99,8 +104,11 @@ for Mouse = reshape(unique(Mice.Mouse), 1, [])
 			for TrialIndex = 1:height(BlockTrials)
 				TrialStart = BlockTrials.TrialStart(TrialIndex);
 				NextStart = TrialStarts(TrialStarts > TrialStart + 1e-6);
-				if isempty(NextStart), continue; end
-				StopTime = NextStart(1);
+				if isempty(NextStart)
+					StopTime = Inf;
+				else
+					StopTime = NextStart(1);
+				end
 				CueTime = BlockTrials.CueTime(TrialIndex);
 				if ~isfinite(CueTime), CueMissing = CueMissing + 1; continue; end
 				EventWindow = EventTimes >= TrialStart - 0.01 & EventTimes < StopTime;
@@ -117,6 +125,7 @@ for Mouse = reshape(unique(Mice.Mouse), 1, [])
 				Assignments(LickMask) = Assignments(LickMask) + 1;
 				if numel(WaterTimes) ~= 1, WaterMissing = WaterMissing + 1; continue; end
 				WaterTime = WaterTimes(1);
+				if min(StopTime, max(EventTimes)) < WaterTime + 2, continue; end
 				PostWaterWithLick(end + 1) = any(InTrial >= WaterTime & InTrial < WaterTime + 2); %#ok<AGROW>
 			end
 			DuplicateAssignments = DuplicateAssignments + nnz(Assignments > 1);

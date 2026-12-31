@@ -1,4 +1,4 @@
-% FigS4C数据依赖：声水学习的逐block散度、Spearman相关与普通线性回归。
+% FigS4C数据依赖：声水学习的逐block散度与命中率重复测量相关。
 % Same baseline z-scoring, +1 s divergence and statistical tests as the
 % LightWater data script. Sources: ALB, ALInterspersed, Vacation7 and THInhibit.
 % AudioOnly calibration is excluded. Begin after each mouse's last Naive
@@ -34,7 +34,7 @@ for i = 1:numel(DSs)
 	ResultAll = [ResultAll; iBlockDivergenceTable(Sess(Sess.Source == sourceNames(i), :), DSs{i}, idx1s)]; %#ok<AGROW>
 end
 ResultAll = sortrows(ResultAll, {'Mouse','DateTime'});
-[Stats, Model] = iTestAssociation(ResultAll);
+[Stats, Model] = TransferLearning.Metrics.FitBlockDivergence(ResultAll, "DivergenceAll");
 fprintf('\n=== AudioWater Naive -> Learned block coverage ===\n');
 fprintf('Behavior blocks: %d; mice: %d; valid all-cell blocks: %d\n', ...
 	height(ResultAll), numel(unique(ResultAll.Mouse)), nnz(isfinite(ResultAll.DivergenceAll)));
@@ -48,8 +48,7 @@ if any(ResultAll.Status ~= "OK")
 end
 fprintf('\n=== AudioWater divergence versus behavior ===\n');
 disp(Stats);
-Stats.Properties.UserData = "AudioWaterLearningOLSBlockSpearman";
-cachePath = TransferLearning.CachePath('Fig3E_AudioWater_BlockDivergenceData_Results.mat');
+cachePath = TransferLearning.CachePath('FigS4C_AudioWater_BlockDivergenceData_RmCorr_Results.mat');
 save(cachePath, 'ResultAll', 'Stats', 'Model');
 fprintf('Wrote: %s\n', cachePath);
 assignin('base', 'AudioWaterBlockDivergence', ResultAll);
@@ -200,20 +199,6 @@ for iC = 1:nKeep
 	ctt(iC, :, :) = traceCell{iC};
 end
 status = "OK";
-end
-
-function [Stats, Model] = iTestAssociation(T)
-use = isfinite(T.DivergenceAll) & isfinite(T.Performance) & T.DivergenceAll > 0;
-T = T(use, :);
-[SpearmanRho, SpearmanP] = corr(T.Performance, T.DivergenceAll, Type='Spearman', Tail='both');
-Model = fitlm(T, 'DivergenceAll ~ Performance');
-SlopeIndex = strcmp(Model.CoefficientNames, 'Performance');
-SlopeCI = coefCI(Model);
-Stats = table(height(T), numel(unique(T.Mouse)), SpearmanRho, SpearmanP, ...
-	Model.Coefficients.Estimate(SlopeIndex), ...
-	SlopeCI(SlopeIndex, 1), SlopeCI(SlopeIndex, 2), Model.Coefficients.pValue(SlopeIndex), ...
-	'VariableNames', {'NBlocks','NMiceModel','SpearmanRho','SpearmanP', ...
-	'OLSSlope','OLSSlopeCI95Low','OLSSlopeCI95High','OLSP'});
 end
 
 function phase = iModalPhase(phases)

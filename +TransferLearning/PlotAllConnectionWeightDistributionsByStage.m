@@ -10,7 +10,7 @@ end
 naiveColor = TransferLearning.ColorNaiveAudio / 255;
 afterPretrainColor = TransferLearning.ColorLearned / 255;
 pretrainFirstBlockColor = (naiveColor + afterPretrainColor) / 2;
-stageNames = ["Naive", "After 1 block", "After 8 blocks"];
+stageNames = ["Naive", "After 1 block", "After pretraining"];
 stageFields = ["Naive", "PretrainFirstBlock", "AfterPretrain"];
 stageColors = [naiveColor; pretrainFirstBlockColor; afterPretrainColor];
 

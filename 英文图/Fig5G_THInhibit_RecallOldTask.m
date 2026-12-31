@@ -68,11 +68,12 @@ LegendHandle.Orientation = 'vertical';
 LegendHandle.Box = 'off';
 ylabel('Hit rate');
 box off;
+Ax=gca;
 
 TransferLearning.ApplyStandardExportStyle(figureHandle, 2);
-drawnow;
 MATLAB.Graphics.PLineRetune(comparisons.PLine, comparisons.PText);
 CapsizeRetune();
+Ax.YTick(yticks>1.1)=[];
 svgPath = TransferLearning.StandardFigureSvgPath(['English_', TransferLearning.FigureId(mfilename), '_THInhibit_RecallOldTask.svg']);
 print(figureHandle, svgPath, '-dsvg');
 fprintf('Wrote: %s\n', svgPath);

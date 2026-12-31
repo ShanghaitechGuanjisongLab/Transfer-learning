@@ -1,13 +1,13 @@
 % 英文图3E：Naive与Transfer光水学习的逐block散度与命中率。
 % 缺少数据、模型或统计量时，运行对应的数据生产脚本。
-% 浅灰线连接同一小鼠的多个block，深灰线与阴影为普通线性回归及95%置信区间。
+% 浅灰线连接同一小鼠的多个block，深灰线与阴影为按block数加权的平均拟合线及95%置信区间。
 
 ThisDir = fileparts(mfilename('fullpath'));
-CachePath = TransferLearning.CachePath('Fig3G_LightWater_NaiveTransfer_BlockDivergenceData_TrialQC2_Results.mat');
+CachePath = TransferLearning.CachePath('Fig3E_LightWater_NaiveTransfer_BlockDivergenceData_TrialQC2_RmCorr_Results.mat');
 if ~isfile(CachePath)
 	run(fullfile(ThisDir, 'BlockDivergenceData_LightWater.m'));
 end
-PlotData = load(CachePath, 'ResultAll', 'Stats', 'ModelStats');
+PlotData = load(CachePath, 'Stats', 'ModelStats');
 %% 
 
 Figure = figure(Color='w', Name=['English ', TransferLearning.FigureId(mfilename), ' LightWater learning divergence'], Units='centimeters');
@@ -20,16 +20,12 @@ for TileIndex = 1:numel(Cohorts)
 	Ax = nexttile(Layout);
 	Axes(TileIndex) = Ax;
 	FitModel = PlotData.ModelStats.(Cohort).DivergenceAll;
-	ObservedHitRates = FitModel.Variables.Performance;
-	NewX = linspace(min(ObservedHitRates), max(ObservedHitRates), 101)';
-	[Trend, CI] = predict(FitModel, table(NewX, VariableNames={'Performance'}));
-	assert(all(isfinite(Trend)) && all(isfinite(CI), 'all'), '光水趋势预测含非有限值。');
 	Stat = PlotData.Stats(PlotData.Stats.Cohort == Cohort & PlotData.Stats.Measure == "All cells", :);
 	hold(Ax, 'on');
 	box(Ax, 'off');
-	iPlotTile(Ax, FitModel.Variables, NewX, Trend, CI);
+	iPlotTile(Ax, FitModel.Variables, Stat.HitRate{1}, Stat.Trend{1}, Stat.CI{1});
 	title(Ax, "💡 " + Cohort);
-	text(Ax, 0.98, 0.98, {sprintf('R = %.2f', Stat.SpearmanRho), char(TransferLearning.Style.FormatPValueText(Stat.SpearmanP))}, Units='normalized', HorizontalAlignment='right', VerticalAlignment='top');
+	text(Ax, 0.98, 0.98, {sprintf('R = %.2f', Stat.R), char(TransferLearning.Style.FormatPValueText(Stat.P))}, Units='normalized', HorizontalAlignment='right', VerticalAlignment='top');
 end
 xlabel(Layout, 'Hit rate');
 ylabel(Layout, 'Divergence');

@@ -1,4 +1,4 @@
-% 英文图3E：Naive与Transfer光水学习的逐block散度、Spearman相关与普通线性回归。
+% 英文图3E：Naive与Transfer光水学习的逐block散度与命中率重复测量相关。
 % 散度使用 QueryNTS ZScore(1:24) 标准化后的 cue+1 s 响应。
 
 if ~exist('TransferLearning', 'class') || ~exist('UniExp.DataSet', 'class')
@@ -45,7 +45,8 @@ ModelStats = struct();
 for Cohort = unique(Cohorts, 'stable')
 	CohortRows = ResultAll(ResultAll.Cohort == Cohort, :);
 	for iM = 1:numel(measureNames)
-		[StatRow, Model] = iTestAssociation(CohortRows, measureNames(iM), measureLabels(iM));
+		[StatRow, Model] = TransferLearning.Metrics.FitBlockDivergence(CohortRows, measureNames(iM));
+		StatRow.Measure = measureLabels(iM);
 		StatRow.Cohort = Cohort;
 		Stats = [Stats; StatRow]; %#ok<AGROW>
 		ModelStats.(Cohort).(measureNames(iM)) = Model;
@@ -64,7 +65,7 @@ disp(ResultAll(ResultAll.Status ~= "OK", {'Mouse','Source','DateTime','Block','P
 fprintf('\n=== 光水学习：block 散度与命中率 ===\n');
 disp(Stats);
 
-cachePath = TransferLearning.CachePath('Fig3G_LightWater_NaiveTransfer_BlockDivergenceData_TrialQC2_Results.mat');
+cachePath = TransferLearning.CachePath('Fig3E_LightWater_NaiveTransfer_BlockDivergenceData_TrialQC2_RmCorr_Results.mat');
 save(cachePath, 'ResultAll', 'Stats', 'ModelStats');
 fprintf('Wrote: %s\n', cachePath);
 assignin('base', 'LightWaterBlockDivergence', ResultAll);
@@ -248,20 +249,6 @@ elseif status23 == "OK" || status5 == "OK"
 else
 	status = statusAll;
 end
-end
-
-function [Stats, Model] = iTestAssociation(T, measure, label)
-use = isfinite(T.(measure)) & isfinite(T.Performance) & T.(measure) > 0;
-T = T(use, :);
-[SpearmanRho, SpearmanP] = corr(T.Performance, T.(measure), Type='Spearman', Tail='both');
-Model = fitlm(T, string(measure) + " ~ Performance");
-SlopeIndex = strcmp(Model.CoefficientNames, 'Performance');
-SlopeCI = coefCI(Model);
-Stats = table(string(label), height(T), numel(unique(T.Mouse)), SpearmanRho, SpearmanP, ...
-	Model.Coefficients.Estimate(SlopeIndex), ...
-	SlopeCI(SlopeIndex, 1), SlopeCI(SlopeIndex, 2), Model.Coefficients.pValue(SlopeIndex), ...
-	'VariableNames', {'Measure','NBlocks','NMiceModel','SpearmanRho','SpearmanP', ...
-	'OLSSlope','OLSSlopeCI95Low','OLSSlopeCI95High','OLSP'});
 end
 
 function phase = iModalPhase(phases)

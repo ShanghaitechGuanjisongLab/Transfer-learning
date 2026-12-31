@@ -25,6 +25,6 @@ for GroupIndex = 1:2
 end
 xticks(Ax, 1:2);
 xticklabels(Ax, {'Transfer','cFos inhibition'});
-ylabel(Ax, 'Hit rate after water');
+ylabel(Ax, 'Lick probability after water');
 box(Ax, 'off');
 end
