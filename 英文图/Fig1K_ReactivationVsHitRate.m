@@ -43,7 +43,7 @@ nCells = sum(learnedActiveCells(mask), 'omitnan');
 
 f = figure('Color','w', 'Name',['English ', TransferLearning.FigureId(mfilename), ' Reactivation vs Hit rate']);
 f.Units = 'centimeters';
-f.Position(3:4) = [6,6]; % 30mm x 40mm
+f.Position(3:4) = [3,3];
 
 hold on;
 ax=gca;
@@ -58,26 +58,24 @@ colData = TransferLearning.Color12h / 255;
 colFit  = [0.62 0.62 0.62];      % 淡灰色拟合线
 
 
-pointHandle = scatter(ax, x(mask), y(mask), 'o', 'MarkerFaceColor', colData, ...
-	'MarkerEdgeColor', 'none');
+pointHandle = scatter(ax, x(mask), y(mask), [], colData, Marker='.');
 
 % ---- 线性拟合线（淡灰细线；不画置信带，显著性以 Spearman 为准）----
 if nnz(mask) >= 3 && std(x(mask)) > 0
 	pFit = polyfit(x(mask), y(mask), 1);
 	xf = linspace(min(x(mask)), max(x(mask)), 60)';
-	hFit = plot(ax, xf, polyval(pFit, xf), '-', 'Color', colFit, 'LineWidth', 0.5);
+	hFit = plot(ax, xf, polyval(pFit, xf), '-', 'Color', colFit);
 	setappdata(hFit, 'TransferLearningPreserveLineWidth', true);
 end
 
 % ---- 轴样式：L 形、朝外刻度、无上/右框 ----
 ax.Box = 'off';
 % 轴限留边：略低于 0 起始，散点不贴轴、原点两个 0 也不会挤在同一个角上
-xPad = 0.06 * (max(x(mask)) - min(x(mask)));
 xlabel(ax, 'Reactivation');
 ylabel(ax, 'First block hit rate');
 
 % ---- 顶部彩色标题 ----
-title(ax, 'Transfer', 'Color', colData);
+title(ax, 'Transfer💡💧', 'Color', colData);
 
 % ---- 统计结果写在左上角 ----
 if isfinite(p) && isfinite(rho)
@@ -92,8 +90,7 @@ end
 % Export
 
 svgName = "English_" + TransferLearning.FigureId(mfilename) + "_ReactivationVsHitRate.svg";
-TransferLearning.ApplyStandardExportStyle(f, 2);
-pointHandle.SizeData = 40;  % Match Fig1I_ReactivationRate_HitVsMiss.
+TransferLearning.ApplyStandardExportStyle(f, 1);
 svgPath = TransferLearning.StandardFigureSvgPath(svgName);
 print(f, svgPath, '-dsvg');
 

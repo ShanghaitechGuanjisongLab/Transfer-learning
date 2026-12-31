@@ -19,7 +19,7 @@ box off;
 xlabel('Hit rate');
 ylabel('Divergence');
 iPlotTile(PlotData.Model.Variables, Stat.HitRate{1}, Stat.Trend{1}, Stat.CI{1});
-title('🔊');
+title('🔊💧');
 subtitle(sprintf('R = %.2f, %s', Stat.R, TransferLearning.Style.FormatPValueText(Stat.P)));
 SvgPath = TransferLearning.ExportStandardFigure(Figure, 1, ['English_', TransferLearning.FigureId(mfilename), '_AudioWaterPerformanceVsDivergence.svg']);
 fprintf('Wrote: %s\n', SvgPath);

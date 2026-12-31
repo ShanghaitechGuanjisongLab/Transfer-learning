@@ -44,7 +44,7 @@ heterogeneityTable = heterogeneityTable(ismember(string(heterogeneityTable.Layer
 
 f = figure;
 f.Units = 'centimeters';
-CanvasSizeMm = [45, 35];
+CanvasSizeMm = [50, 35];
 f.Position(3:4) = CanvasSizeMm / 10;
 
 tl = tiledlayout(f, 1, 2, 'TileSpacing', 'tight', 'Padding', 'tight');
@@ -71,14 +71,14 @@ for iL = 1:numel(layers)
 		'VariableNames', {'Layer','TransferN','SpearmanRho','SpearmanP'})]; %#ok<AGROW>
 
 	pLabel = char(TransferLearning.Style.FormatPValueText(p));
-	statLabel = {pLabel, sprintf('ρ = %.2f', rho)};
+	statLabel = {pLabel, sprintf('R = %.2f', rho)};
 
 	ax = nexttile(tl, iL);
 	hold(ax, 'on');
 	box(ax, 'off');
 
 	maskT = use & (dataL.Group == "Transfer");
-	pointHandles(iL) = scatter(ax, dataL.Heterogeneity(maskT), dataL.Slope(maskT), 10, colorT, 'filled');
+	pointHandles(iL) = scatter(ax, dataL.Heterogeneity(maskT), dataL.Slope(maskT), 10, colorT, Marker='.');
 	if iL == 1
 		ylabel(ax, 'Learning speed');
 	else
@@ -99,6 +99,6 @@ for iL = 1:numel(layers)
 	fprintf('R=%.3f, p=%.4g\n', rho, p);
 end
 
-title(tl,'💡');
+title(tl,'💡💧');
 MATLAB.Graphics.UnifyAxesLims(axAll(:), @ylim);
 TransferLearning.ExportStandardFigure(f,1, ['English_', TransferLearning.FigureId(mfilename), '_SigmoidSlopeVsHeterogeneity.svg']);

@@ -60,7 +60,7 @@ In the model, a broader distribution of synaptic weights after Cue A learning ma
 
 Does reactivating the auditory ensemble help mice respond to the light? We inhibited MOp neurons tagged during performance of the learned audio–water task and compared these mice with controls tagged in the home cage (Figure 5A). Despite the same auditory training history, mice with the auditory ensemble inhibited had lower hit rates during early light–water learning (Figure 5B) and a higher estimated number of blocks to reach the hit-rate threshold (Figure 5C, top). These findings support a role for the previously active MOp ensemble in early performance on the new task.
 
-In contrast, we detected no significant effect of MOp cFos-cell inhibition on the probability of licking within 2 s after water delivery in the last light–water block (Figure 5C, bottom). Every mouse in both the inhibited and standard Transfer cohorts licked within this window on every trial.
+In contrast, we detected no significant effect of MOp cFos-cell inhibition on the probability of licking within 2s after water delivery in the last light–water block (Figure 5C, bottom). Every mouse in both the inhibited and standard Transfer cohorts licked within this window on every trial.
 
 # 8. Thalamic inhibition reduces layer 5 RH and learning speed
 

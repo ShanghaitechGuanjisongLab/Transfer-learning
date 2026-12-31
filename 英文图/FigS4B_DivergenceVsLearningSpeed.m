@@ -30,7 +30,7 @@ fprintf([TransferLearning.FigureId(mfilename), '：12 h 队列 %d 只鼠（散�
 %% ---------------- 作图（与 Fig1K 同一样式）----------------
 PanelColor = TransferLearning.Color12h / 255;
 Fig = iPanelFigure(['English ', TransferLearning.FigureId(mfilename), ' divergence vs learning speed'], 3.0, 4.0);
-[St, PointHandle] = iPanel1K(x, y, PanelColor, '💡12h', 'Divergence');
+[St, PointHandle] = iPanel1K(x, y, PanelColor, 'Transfer💡💧', 'Divergence');
 fprintf('  n = %d, R = %+.3f, p = %.4g\n', St.N, St.Rho, St.PValue);
 
 TransferLearning.ApplyStandardExportStyle(Fig, 1);
@@ -56,7 +56,7 @@ x = x(ok); y = y(ok);
 n = numel(x);
 hold on;
 
-PointHandle = scatter(x, y, 'o', 'MarkerFaceColor', col, 'MarkerEdgeColor', 'none');
+PointHandle = scatter(x, y, [], col, Marker='.');
 
 rho = NaN; pv = NaN;
 if n >= 3 && std(x) > 0 && std(y) > 0

@@ -35,7 +35,7 @@ x = double(M.Divergence);
 y = double(M.Reactivation);
 use = isfinite(x) & isfinite(y);
 
-pointHandle = scatter(x(use), y(use),[], CohortColor, '.');
+pointHandle = scatter(x(use), y(use), [], CohortColor, Marker='.');
 hold on;
 if nnz(use) >= 2 && std(x(use)) > 0
 	pFit = polyfit(x(use), y(use), 1);

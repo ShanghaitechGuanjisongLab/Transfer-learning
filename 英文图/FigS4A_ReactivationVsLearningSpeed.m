@@ -50,7 +50,7 @@ for LayerIndex = 1:2
 end
 xlabel(Layout, 'Reactivation');
 ylabel(Layout, 'Learning speed');
-title(Layout,'Transfer💡');
+title(Layout,'Transfer💡💧');
 TransferLearning.ApplyStandardExportStyle(Fig,1);
 MATLAB.Graphics.UnifyAxesLims(Axes,@ylim);
 Axes(2).YAxis.Visible=false;
@@ -77,7 +77,7 @@ X = double(X(Use));
 Y = double(Y(Use));
 N = numel(X);
 hold(Ax, 'on');
-PointHandle = scatter(Ax, X, Y, 5, Color, 'o', 'filled', LineWidth=0.2);
+PointHandle = scatter(Ax, X, Y, 5, Color, Marker='.', LineWidth=0.2);
 if N >= 2 && std(X) > 0
 	P = polyfit(X, Y, 1);
 	XFit = linspace(min(X), max(X), 60).';
